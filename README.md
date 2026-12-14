@@ -105,7 +105,7 @@ python -m trackviz.viz.video passage 1996435 21220 21281 passing_options movemen
 
 ## Models
 
-- Pitch control and positional optimisation (databallpy)
+- Pitch control and simulated annealing (databallpy)
 - Pressing Intensity and formations (unravelsports)
 - Accessible space, dangerous accessible space and cover shadows (accessible-space)
 - Voronoi regions and team shape (mplsoccer)

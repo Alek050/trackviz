@@ -511,8 +511,9 @@ edge: the title, the chips, the score under them and the caption start on its le
 chips' row and the score's share one width, the narrower stretched to the wider. The title stops
 where the logo starts, on as many even lines as it needs, and the header grows for them; the
 caption stops where the credit starts, the same way, its last line on the credit's baseline. The
-legend's band keeps GAP_IN from the pitch's bottom edge, starts on its left edge and never passes
-its right, and the logo and the credit end on its right edge; a legend beside the pitch tops its
+legend's band keeps GAP_IN from the pitch's bottom edge, or from the last an upright half shows
+past the halfway line, as the timeline's strip does, starts on its left edge and never passes its
+right, and the logo and the credit end on its right edge; a legend beside the pitch tops its
 top edge and ends on the figure's right one, and the logo's ink and the credit start where its text
 starts. The logo's ink tops the title's capitals, so it sits boxed in the top right corner, its
 glow drawn beyond it (`furniture.header`, `furniture.logo_left`). Text is placed by its ink, not

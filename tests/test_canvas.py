@@ -114,8 +114,8 @@ def test_a_window_lies_in_the_whole_pitch_s_box_and_a_half_stands_upright(figure
              (_canvas(figure, 105, 68, title, chips=chips, window="right", vertical=False),
               (-pad, 52.5 + pad, -34 - pad, 34 + pad)))
     upright = (34 + pad) * np.array([-1, 1, 0, 0]) + (0, 0, -pad, 52.5 + pad)
-    standing = ((_canvas(figure, 105, 68, title, chips=chips, window="right"), 1, upright),
-                (_canvas(figure, 105, 68, title, chips=chips, window="left"), -1, upright))
+    standing = ((_canvas(figure, 105, 68, LONGEST, chips=chips, window="right"), 1, upright),
+                (_canvas(figure, 105, 68, LONGEST, chips=chips, window="left"), -1, upright))
     for c, sense, shown in [(c, 0, shown) for c, shown in lying] + list(standing):
         assert c.turn == sense
         assert c.ax.get_xlim() + c.ax.get_ylim() == pytest.approx(tuple(shown))
@@ -175,12 +175,24 @@ def test_a_canvas_comes_out_at_a_standard_size_in_its_narrowest_cases(figure):
         canvas.canvas(105, 68, "x", size="A4")
 
 
+def test_an_upright_half_s_band_lies_clear_of_the_pitch_past_the_halfway_line(figure):
+    """Either half upright shows PAD_M of the other past the halfway line, its touchlines, its
+    circle and whoever stands there, so the band starts GAP_IN under the last of it, flat or on
+    turf; under the whole pitch, where nothing is drawn past the touchline, GAP_IN under that."""
+    for kw in ({"window": "right"}, {"window": "left"}, {"window": "right", "turf": True}, {}):
+        c = _canvas(figure, 105, 68, LONGEST, chips=CHIPS, bug=BUG, **kw)
+        band, fh = c.legend.ax.get_position(), c.fig.get_size_inches()[1]
+        low = _inches(c)[1] if c.turn else c.edges[1]
+        assert band.y1 * fh + canvas.GAP_IN == pytest.approx(low), kw
+
+
 def test_the_timeline_s_strip_lies_under_the_pitch_in_the_narrowest_cases(figure):
     """With a strip (`trackviz.viz.timeline.STRIP_IN`), under the column, no legend, an upright
     half with the column, and a band under a short title: the strip runs from the pitch's left
-    line to its right one, GAP_IN under its bottom line and over the band, and the pitch keeps
-    MIN_PITCH of the height. Read off the rendered pixels with the column, the strip's ink starts
-    on the left goal line, within two pixels at 100 dpi."""
+    line to its right one, GAP_IN under its bottom line, or under what an upright half shows past
+    the halfway line, and over the band, and the pitch keeps MIN_PITCH of the height. Read off the
+    rendered pixels with the column, the strip's ink starts on the left goal line, within two
+    pixels at 100 dpi."""
     from trackviz.viz import timeline
     s = timeline.STRIP_IN
     for kw in ({"legend": "side"}, {"legend": False}, {"window": "right", "legend": "side"},
@@ -191,7 +203,7 @@ def test_the_timeline_s_strip_lies_under_the_pitch_in_the_narrowest_cases(figure
         x, y, w, h = c.strip
         assert e[3] - e[1] >= canvas.MIN_PITCH * fh
         assert (x, x + w, h) == pytest.approx((e[0], e[2], s))
-        assert y + h + canvas.GAP_IN == pytest.approx(e[1], abs=1e-6) or c.turn
+        assert y + h + canvas.GAP_IN == pytest.approx(_inches(c)[1] if c.turn else e[1])
         if c.legend and c.legend.flow == "across":
             band = c.legend.ax.get_position()
             assert (band.y0 + band.height) * fh + canvas.GAP_IN == pytest.approx(y)

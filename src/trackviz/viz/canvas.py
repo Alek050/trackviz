@@ -179,6 +179,9 @@ def canvas(length: float, width: float, title: str, chips: tuple[str, ...] = (),
     # keeps GAP_IN from the pitch as the eye sees it, its lines or the turf's edge
     room = (0.0,) * 4 if turf else turn.rooms(pitch.rooms(length, width, laid), s)
     span_x, span_y = shown[1] - shown[0], shown[3] - shown[2]
+    # what lies under the pitch takes that room only where it is empty, outside the pitch: past the
+    # halfway line of an upright half the touchlines, the circle and the players go on
+    empty = room[1] if -shown[2] >= (length if s else width) / 2 else 0.0
 
     def layout(frame: tuple[float, float], lines: int, notes: int) -> dict | None:
         """Where everything goes in a `frame` (width, height) in inches, for a title of `lines`
@@ -190,7 +193,7 @@ def canvas(length: float, width: float, title: str, chips: tuple[str, ...] = (),
         foot_top = PAD_BOTTOM_IN + (top - bottom + max(notes - 1, 0) * lead) / 72 + PAD_IN
         below = (foot_top + (GAP_IN + band if place == "bottom" else 0.0)
                  + (GAP_IN + strip if strip else 0.0))
-        drop = room[1] if place == "bottom" or strip else 0.0
+        drop = empty if place == "bottom" or strip else 0.0
 
         def wide(per_m: float) -> float:
             # the room round the lines may sit in the margin, never past the frame

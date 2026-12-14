@@ -1,0 +1,154 @@
+# The documentation site, gathered and built by `python docs/site/build.py`, which writes the pages
+# this reads into build/docs.
+[project]
+site_name = "trackviz"
+site_description = "Visualise football tracking models in 2D and 3D."
+site_author = "Jaime Oriol"
+site_url = "https://jaime-oriol.github.io/trackviz/"
+repo_url = "https://github.com/jaime-oriol/trackviz"
+repo_name = "trackviz"
+copyright = "MIT. Data by SkillCorner Open Data, MIT."
+docs_dir = "build/docs"
+site_dir = "build/site"
+# pages that link to each other's files, so the site also opens from disk
+use_directory_urls = false
+extra_css = ["assets/site.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Quick start" = "start.md" },
+  { "Gallery" = "gallery.md" },
+  { "3D viewer" = "viewer.md" },
+  { "Your own model" = "your_model.md" },
+  { "Reference" = [
+    { "Layers and scenes" = [
+      { "layers" = "reference/trackviz.layers.md" },
+      { "scene" = "reference/trackviz.scene.md" },
+      { "maps" = "reference/trackviz.maps.md" },
+      { "presets" = "reference/trackviz.presets.md" },
+      { "style" = "reference/trackviz.style.md" },
+    ] },
+    { "Drawing" = [
+      { "viz" = "reference/trackviz.viz.md" },
+      { "viz.canvas" = "reference/trackviz.viz.canvas.md" },
+      { "viz.theme" = "reference/trackviz.viz.theme.md" },
+      { "viz.video" = "reference/trackviz.viz.video.md" },
+      { "viz.who" = "reference/trackviz.viz.who.md" },
+      { "viz.pitch" = "reference/trackviz.viz.pitch.md" },
+      { "viz.players" = "reference/trackviz.viz.players.md" },
+      { "viz.per_player" = "reference/trackviz.viz.per_player.md" },
+      { "viz.per_pair" = "reference/trackviz.viz.per_pair.md" },
+      { "viz.surface" = "reference/trackviz.viz.surface.md" },
+      { "viz.marks" = "reference/trackviz.viz.marks.md" },
+      { "viz.paths" = "reference/trackviz.viz.paths.md" },
+      { "viz.timeline" = "reference/trackviz.viz.timeline.md" },
+      { "viz.furniture" = "reference/trackviz.viz.furniture.md" },
+      { "viz.turn" = "reference/trackviz.viz.turn.md" },
+    ] },
+    { "Models" = [
+      { "accessible_space" = "reference/trackviz.accessible_space.md" },
+      { "block" = "reference/trackviz.block.md" },
+      { "dominant_regions" = "reference/trackviz.dominant_regions.md" },
+      { "engagements" = "reference/trackviz.engagements.md" },
+      { "formations" = "reference/trackviz.formations.md" },
+      { "marking" = "reference/trackviz.marking.md" },
+      { "movement" = "reference/trackviz.movement.md" },
+      { "obso" = "reference/trackviz.obso.md" },
+      { "offside" = "reference/trackviz.offside.md" },
+      { "passing_options" = "reference/trackviz.passing_options.md" },
+      { "phases" = "reference/trackviz.phases.md" },
+      { "pitch_control" = "reference/trackviz.pitch_control.md" },
+      { "player_view" = "reference/trackviz.player_view.md" },
+      { "possession" = "reference/trackviz.possession.md" },
+      { "pressing" = "reference/trackviz.pressing.md" },
+      { "pressure" = "reference/trackviz.pressure.md" },
+      { "runs" = "reference/trackviz.runs.md" },
+      { "vision" = "reference/trackviz.vision.md" },
+      { "xg" = "reference/trackviz.xg.md" },
+    ] },
+    { "Moving players" = [
+      { "whatif" = "reference/trackviz.whatif.md" },
+      { "annealing" = "reference/trackviz.annealing.md" },
+      { "recompute" = "reference/trackviz.recompute.md" },
+    ] },
+    { "Data" = [
+      { "trackviz" = "reference/trackviz.md" },
+      { "io" = "reference/trackviz.io.md" },
+      { "io.skillcorner" = "reference/trackviz.io.skillcorner.md" },
+      { "io.kloppy" = "reference/trackviz.io.kloppy.md" },
+      { "cache" = "reference/trackviz.cache.md" },
+      { "config" = "reference/trackviz.config.md" },
+      { "events" = "reference/trackviz.events.md" },
+      { "kinematics" = "reference/trackviz.kinematics.md" },
+      { "orientation" = "reference/trackviz.orientation.md" },
+      { "pose" = "reference/trackviz.pose.md" },
+      { "refits" = "reference/trackviz.refits.md" },
+      { "timeline" = "reference/trackviz.timeline.md" },
+    ] },
+    { "3D" = [
+      { "viewer" = "reference/trackviz.viewer.md" },
+      { "viewer.page" = "reference/trackviz.viewer.page.md" },
+      { "viewer.layers" = "reference/trackviz.viewer.layers.md" },
+      { "viewer.data" = "reference/trackviz.viewer.data.md" },
+      { "viewer.pack" = "reference/trackviz.viewer.pack.md" },
+      { "avatar" = "reference/trackviz.avatar.md" },
+      { "ball" = "reference/trackviz.ball.md" },
+      { "kit" = "reference/trackviz.kit.md" },
+      { "kitcolours" = "reference/trackviz.kitcolours.md" },
+      { "rotations" = "reference/trackviz.rotations.md" },
+      { "strides" = "reference/trackviz.strides.md" },
+    ] },
+  ] },
+  { "Licence" = "licence.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "assets/trackviz-mark-on-dark.svg"
+favicon = "assets/trackviz-mark-on-dark.svg"
+font.text = "Inter"
+font.code = "JetBrains Mono"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[project.plugins.offline]
+[project.plugins.search]
+[project.plugins.autorefs]
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+extensions = ["docs/site/docstrings.py:Docstrings"]
+show_source = false
+show_root_heading = false
+show_root_toc_entry = false
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_signature_annotations = true
+heading_level = 2
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}

@@ -1,0 +1,96 @@
+match 1996435, 40 frames with a player on the ball (seed 0), 3 seeds each; budget 500 proposals, long run 5000
+
+Tuned on 20 frames, mean share of the best gain at the budget:
+pass 1, among its 7 variants
+variant
+step 1 m, x0.9            0.974
+step 0.5 m, x0.9          0.914
+step 0.5 m, climb only    0.905
+step 1 m, stretched       0.845
+step 0.5 m, stretched     0.809
+step 0.2 m, x0.9          0.649
+step 0.2 m, stretched     0.575
+pass 2, among its 11 variants
+variant
+step 1 m, x0.9, 100 scattered    0.938
+step 1 m, x0.9, 50 scattered     0.935
+step 1.5 m, x0.9                 0.921
+step 1 m, x0.9                   0.913
+step 2 m, x0.9                   0.903
+step 0.5 m, x0.9                 0.857
+step 0.5 m, climb only           0.848
+step 1 m, stretched              0.791
+step 0.5 m, stretched            0.758
+step 0.2 m, x0.9                 0.613
+step 0.2 m, stretched            0.541
+chosen, pass by pass: step 1 m, x0.9; step 1 m, x0.9, 100 scattered
+
+── step 1 m, x0.9 ──
+all frames: 120 runs on 40 frames
+  danger on the frame, m²: median 0.75, quartiles 0.14 to 6.64, under 1 m² on 57%
+  drop at 500: median 38.9% of the frame's danger, quartiles 31.9% to 49.5%; 0.284 m²
+  share of the long run's drop reached at 500: median 92.3%, quartiles 88.9% to 95.1% (120 runs)
+  against a random search at 500: lower danger on 95% of frames, 2 behind it, the furthest by 0.914 m²; median difference per frame +0.049 m²; the random search's drop, median 28.7%
+tuned on: 60 runs on 20 frames
+  danger on the frame, m²: median 0.75, quartiles 0.19 to 6.73, under 1 m² on 55%
+  drop at 500: median 37.0% of the frame's danger, quartiles 29.3% to 45.9%; 0.284 m²
+  share of the long run's drop reached at 500: median 92.2%, quartiles 88.4% to 95.1% (60 runs)
+  against a random search at 500: lower danger on 95% of frames, 1 behind it, the furthest by 0.886 m²; median difference per frame +0.081 m²; the random search's drop, median 23.8%
+not tuned on: 60 runs on 20 frames
+  danger on the frame, m²: median 0.74, quartiles 0.14 to 4.18, under 1 m² on 60%
+  drop at 500: median 41.9% of the frame's danger, quartiles 35.3% to 53.1%; 0.293 m²
+  share of the long run's drop reached at 500: median 92.5%, quartiles 89.2% to 95.4% (60 runs)
+  against a random search at 500: lower danger on 95% of frames, 1 behind it, the furthest by 0.914 m²; median difference per frame +0.043 m²; the random search's drop, median 32.5%
+lowest danger found, share of the long run's drop, by proposals (median):
+50      0.451
+100     0.631
+200     0.785
+300     0.863
+500     0.923
+1000    0.971
+2000    0.988
+5000    1.000
+seconds per run of 500 beside the other workers, not a timing: median 5.9
+runs a patience of 200 could end before 500, with no new best up to 200 or from there to 300: 0 of 120
+
+── step 1 m, x0.9, 100 scattered ──
+all frames: 120 runs on 40 frames
+  danger on the frame, m²: median 0.75, quartiles 0.14 to 6.64, under 1 m² on 57%
+  drop at 500: median 41.9% of the frame's danger, quartiles 31.6% to 54.6%; 0.276 m²
+  share of the long run's drop reached at 500: median 92.5%, quartiles 88.6% to 95.7% (120 runs)
+  against a random search at 500: lower danger on 100% of frames, 0 behind it; median difference per frame +0.058 m²; the random search's drop, median 28.7%
+tuned on: 60 runs on 20 frames
+  danger on the frame, m²: median 0.75, quartiles 0.19 to 6.73, under 1 m² on 55%
+  drop at 500: median 36.7% of the frame's danger, quartiles 29.7% to 48.9%; 0.276 m²
+  share of the long run's drop reached at 500: median 91.6%, quartiles 87.4% to 95.5% (60 runs)
+  against a random search at 500: lower danger on 100% of frames, 0 behind it; median difference per frame +0.092 m²; the random search's drop, median 23.8%
+not tuned on: 60 runs on 20 frames
+  danger on the frame, m²: median 0.74, quartiles 0.14 to 4.18, under 1 m² on 60%
+  drop at 500: median 45.6% of the frame's danger, quartiles 35.6% to 56.6%; 0.297 m²
+  share of the long run's drop reached at 500: median 92.9%, quartiles 89.1% to 95.8% (60 runs)
+  against a random search at 500: lower danger on 100% of frames, 0 behind it; median difference per frame +0.049 m²; the random search's drop, median 32.5%
+lowest danger found, share of the long run's drop, by proposals (median):
+50      0.471
+100     0.540
+200     0.769
+300     0.858
+500     0.925
+1000    0.968
+2000    0.989
+5000    1.000
+seconds per run of 500 beside the other workers, not a timing: median 7.0
+runs a patience of 200 could end before 500, with no new best up to 200 or from there to 300: 0 of 120
+
+databallpy as shipped: moves the frame on 0% of 120 runs
+
+── one change put back, on the 20 frames tuned on, 60 runs ──
+copy, nothing reverted: the default's own score on 60 of 60 runs
+the default: mean share of the best gain 0.938
+accepted against the best: mean share of the best gain 0.911; against the default, lower danger on 22 runs, higher on 36, the same on 2; its drop minus the default's, median -0.001 m², mean -0.031, from -2.238 to +2.186; higher danger in the mean of a frame's seeds on 13 of 20 frames
+databallpy's temperature: mean share of the best gain 0.843; against the default, lower danger on 8 runs, higher on 52, the same on 0; its drop minus the default's, median -0.014 m², mean -0.179, from -2.587 to +0.161; higher danger in the mean of a frame's seeds on 20 of 20 frames
+
+── the toy case, a defender 5 m from a spot, 300 steps of up to 0.2 m, 10 seeds ──
+nothing put back: within 0.1 m of the spot on 10 of 10 seeds
+accepted against the best: within 0.1 m of the spot on 10 of 10 seeds
+databallpy's temperature: within 0.1 m of the spot on 10 of 10 seeds
+both put back: within 0.1 m of the spot on 3 of 10 seeds

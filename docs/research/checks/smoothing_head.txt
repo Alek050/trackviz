@@ -1,0 +1,21 @@
+sheet smoothing.prereg.md sha256 b0ad3660ce68f499d7730a2e7fadab40f312fdb3e65a8b19d9fe062ee6f38ae4
+One Euro on the head, exploratory. A 90 degree turn in 0.6 s and back, with noise of 29.5 degrees, the nose's median stated radius of 7.3 cm at the median nose-to-ears lever of 12.9 cm
+
+| filter | error on the turn, degrees | lag on it, ms | lag on the measured heads, ms | their total turning, of the unsmoothed |
+|---|---:|---:|---:|---:|
+| unsmoothed | 29.50 | 0 | 0 | 100% |
+| centred savgol 7/2 | 15.89 | 0 | 0 | 64% |
+| one euro, mincutoff 0.5, beta 0 | 18.58 | 120 | 80 | 32% |
+| one euro, mincutoff 0.5, beta 0.01 | 17.34 | 120 | 80 | 33% |
+| one euro, mincutoff 0.5, beta 0.1 | 13.44 | 80 | 80 | 40% |
+| one euro, mincutoff 0.5, beta 1 | 18.33 | 40 | 40 | 56% |
+| one euro, mincutoff 1, beta 0 | 14.19 | 80 | 80 | 42% |
+| one euro, mincutoff 1, beta 0.01 | 13.95 | 80 | 80 | 43% |
+| one euro, mincutoff 1, beta 0.1 | 13.21 | 40 | 40 | 46% |
+| one euro, mincutoff 1, beta 1 | 18.64 | 40 | 40 | 59% |
+| one euro, mincutoff 2, beta 0 | 14.03 | 40 | 40 | 54% |
+| one euro, mincutoff 2, beta 0.01 | 14.07 | 40 | 40 | 54% |
+| one euro, mincutoff 2, beta 0.1 | 14.55 | 40 | 40 | 55% |
+| one euro, mincutoff 2, beta 1 | 19.47 | 40 | 40 | 64% |
+
+400 runs of 250 pose frames or more of the measured head; a lag is the shift of the best correlation of the angular velocities, in steps of 40 ms

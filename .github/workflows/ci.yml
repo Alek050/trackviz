@@ -1,0 +1,17 @@
+# Lint and the tests that need no data. The SkillCorner data is not in the repo, so every test
+# marked requires_data skips here and runs where the data is (README.md, "Installation").
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]" "pandas==2.3.3"
+      - run: ruff check src tests docs
+      - run: pytest tests -q -n auto

@@ -1,0 +1,1156 @@
+{
+ "source": "https://github.com/SkillCorner/opendata",
+ "data_commit": "4340d274572876239c154c90bc507a9b3250a656",
+ "n_matches": 20,
+ "steps": {
+  "n": 19305943,
+  "p99": 6.41,
+  "p99_9": 8.03,
+  "p99_99": 9.52,
+  "limit": 12.0,
+  "above_limit": 522,
+  "max": 243.4
+ },
+ "matches": [
+  {
+   "match_id": 1874553,
+   "date": "2024-11-23",
+   "fixture": "Brisbane FC 2-3 Adelaide United",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 60301,
+    "frames_without_period": 19,
+    "frames_with_22": 44244,
+    "frames_with_none": 16038,
+    "frames_other": 0,
+    "player_frames": 973368,
+    "pct_player_frames_detected": 57.94,
+    "pct_frames_ball_detected": 60.37,
+    "distinct_player_ids": 32,
+    "max_abs_x": 57.2,
+    "max_abs_y": 39.4,
+    "ball_z": {
+     "tracked_frames": 44244,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 221,
+     "above_0_5": 12412,
+     "above_2": 4246,
+     "max": 12.15
+    }
+   },
+   "dynamic_events": {
+    "rows": 4915,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2543,
+     "player_possession": 959,
+     "on_ball_engagement": 878,
+     "off_ball_run": 535
+    }
+   },
+   "phases_of_play": {
+    "rows": 423,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 140,
+     "chaotic | chaotic": 87,
+     "finish | low_block": 82,
+     "build_up | high_block": 55,
+     "direct | defending_direct": 32,
+     "set_play | defending_set_play": 15,
+     "transition | defending_transition": 7,
+     "quick_break | defending_quick_break": 5
+    }
+   }
+  },
+  {
+   "match_id": 1886347,
+   "date": "2024-11-30",
+   "fixture": "Auckland FC 2-0 Newcastle",
+   "pitch": [
+    104.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59061,
+    "frames_without_period": 19,
+    "frames_with_22": 43458,
+    "frames_with_none": 15584,
+    "frames_other": 0,
+    "player_frames": 956076,
+    "pct_player_frames_detected": 59.28,
+    "pct_frames_ball_detected": 60.53,
+    "distinct_player_ids": 29,
+    "max_abs_x": 58.3,
+    "max_abs_y": 37.2,
+    "ball_z": {
+     "tracked_frames": 43458,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 277,
+     "above_0_5": 11251,
+     "above_2": 3187,
+     "max": 13.97
+    }
+   },
+   "dynamic_events": {
+    "rows": 5115,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2573,
+     "player_possession": 990,
+     "on_ball_engagement": 957,
+     "off_ball_run": 595
+    }
+   },
+   "phases_of_play": {
+    "rows": 449,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 156,
+     "finish | low_block": 94,
+     "chaotic | chaotic": 82,
+     "build_up | high_block": 66,
+     "direct | defending_direct": 25,
+     "set_play | defending_set_play": 21,
+     "quick_break | defending_quick_break": 4,
+     "transition | defending_transition": 1
+    }
+   }
+  },
+  {
+   "match_id": 1899585,
+   "date": "2024-12-07",
+   "fixture": "Auckland FC 2-1 Wellington P FC",
+   "pitch": [
+    104.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 60530,
+    "frames_without_period": 19,
+    "frames_with_22": 40681,
+    "frames_with_none": 19830,
+    "frames_other": 0,
+    "player_frames": 894982,
+    "pct_player_frames_detected": 55.19,
+    "pct_frames_ball_detected": 52.58,
+    "distinct_player_ids": 30,
+    "max_abs_x": 57.6,
+    "max_abs_y": 38.0,
+    "ball_z": {
+     "tracked_frames": 40681,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 136,
+     "above_0_5": 12739,
+     "above_2": 4635,
+     "max": 13.99
+    }
+   },
+   "dynamic_events": {
+    "rows": 4565,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2266,
+     "on_ball_engagement": 934,
+     "player_possession": 898,
+     "off_ball_run": 467
+    }
+   },
+   "phases_of_play": {
+    "rows": 438,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 144,
+     "chaotic | chaotic": 94,
+     "finish | low_block": 82,
+     "build_up | high_block": 51,
+     "direct | defending_direct": 36,
+     "set_play | defending_set_play": 16,
+     "transition | defending_transition": 9,
+     "quick_break | defending_quick_break": 6
+    }
+   }
+  },
+  {
+   "match_id": 1925299,
+   "date": "2024-12-21",
+   "fixture": "Brisbane FC 0-1 Perth Glory",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 61301,
+    "frames_without_period": 19,
+    "frames_with_22": 47942,
+    "frames_with_none": 13340,
+    "frames_other": 0,
+    "player_frames": 1054724,
+    "pct_player_frames_detected": 57.88,
+    "pct_frames_ball_detected": 63.0,
+    "distinct_player_ids": 32,
+    "max_abs_x": 57.9,
+    "max_abs_y": 41.0,
+    "ball_z": {
+     "tracked_frames": 47942,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 227,
+     "above_0_5": 15812,
+     "above_2": 5240,
+     "max": 13.33
+    }
+   },
+   "dynamic_events": {
+    "rows": 5222,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2734,
+     "player_possession": 1054,
+     "on_ball_engagement": 936,
+     "off_ball_run": 498
+    }
+   },
+   "phases_of_play": {
+    "rows": 483,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 160,
+     "chaotic | chaotic": 96,
+     "finish | low_block": 95,
+     "build_up | high_block": 66,
+     "direct | defending_direct": 42,
+     "set_play | defending_set_play": 13,
+     "quick_break | defending_quick_break": 9,
+     "transition | defending_transition": 2
+    }
+   }
+  },
+  {
+   "match_id": 1927964,
+   "date": "2024-12-22",
+   "fixture": "Western Sydney 4-1 Wellington P FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59070,
+    "frames_without_period": 19,
+    "frames_with_22": 44759,
+    "frames_with_none": 14292,
+    "frames_other": 0,
+    "player_frames": 984698,
+    "pct_player_frames_detected": 61.45,
+    "pct_frames_ball_detected": 64.69,
+    "distinct_player_ids": 32,
+    "max_abs_x": 59.1,
+    "max_abs_y": 39.0,
+    "ball_z": {
+     "tracked_frames": 44759,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 227,
+     "above_0_5": 7706,
+     "above_2": 2599,
+     "max": 13.32
+    }
+   },
+   "dynamic_events": {
+    "rows": 5656,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 3071,
+     "player_possession": 1140,
+     "on_ball_engagement": 915,
+     "off_ball_run": 530
+    }
+   },
+   "phases_of_play": {
+    "rows": 426,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 169,
+     "finish | low_block": 93,
+     "build_up | high_block": 65,
+     "chaotic | chaotic": 54,
+     "direct | defending_direct": 19,
+     "set_play | defending_set_play": 11,
+     "transition | defending_transition": 9,
+     "quick_break | defending_quick_break": 6
+    }
+   }
+  },
+  {
+   "match_id": 1953632,
+   "date": "2024-12-31",
+   "fixture": "CC Mariners 1-1 Melbourne City",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59250,
+    "frames_without_period": 19,
+    "frames_with_22": 43912,
+    "frames_with_none": 15319,
+    "frames_other": 0,
+    "player_frames": 966064,
+    "pct_player_frames_detected": 62.11,
+    "pct_frames_ball_detected": 59.14,
+    "distinct_player_ids": 30,
+    "max_abs_x": 57.3,
+    "max_abs_y": 39.2,
+    "ball_z": {
+     "tracked_frames": 43912,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 124,
+     "above_0_5": 12175,
+     "above_2": 3892,
+     "max": 14.7
+    }
+   },
+   "dynamic_events": {
+    "rows": 4776,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2563,
+     "player_possession": 979,
+     "on_ball_engagement": 775,
+     "off_ball_run": 459
+    }
+   },
+   "phases_of_play": {
+    "rows": 418,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 150,
+     "build_up | high_block": 69,
+     "chaotic | chaotic": 63,
+     "finish | low_block": 63,
+     "direct | defending_direct": 40,
+     "set_play | defending_set_play": 20,
+     "transition | defending_transition": 8,
+     "quick_break | defending_quick_break": 5
+    }
+   }
+  },
+  {
+   "match_id": 1959846,
+   "date": "2025-01-10",
+   "fixture": "Melbourne V FC 3-4 Western United",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 58541,
+    "frames_without_period": 9,
+    "frames_with_22": 42739,
+    "frames_with_none": 15793,
+    "frames_other": 0,
+    "player_frames": 940258,
+    "pct_player_frames_detected": 57.05,
+    "pct_frames_ball_detected": 59.49,
+    "distinct_player_ids": 30,
+    "max_abs_x": 58.2,
+    "max_abs_y": 43.0,
+    "ball_z": {
+     "tracked_frames": 42739,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 242,
+     "above_0_5": 11558,
+     "above_2": 4254,
+     "max": 12.12
+    }
+   },
+   "dynamic_events": {
+    "rows": 4669,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2362,
+     "player_possession": 946,
+     "on_ball_engagement": 870,
+     "off_ball_run": 491
+    }
+   },
+   "phases_of_play": {
+    "rows": 468,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 145,
+     "finish | low_block": 96,
+     "chaotic | chaotic": 95,
+     "build_up | high_block": 69,
+     "direct | defending_direct": 26,
+     "set_play | defending_set_play": 17,
+     "transition | defending_transition": 14,
+     "quick_break | defending_quick_break": 6
+    }
+   }
+  },
+  {
+   "match_id": 1986691,
+   "date": "2025-01-26",
+   "fixture": "Western Sydney 0-1 Auckland FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59090,
+    "frames_without_period": 19,
+    "frames_with_22": 43076,
+    "frames_with_none": 15995,
+    "frames_other": 0,
+    "player_frames": 947672,
+    "pct_player_frames_detected": 58.84,
+    "pct_frames_ball_detected": 57.57,
+    "distinct_player_ids": 32,
+    "max_abs_x": 56.1,
+    "max_abs_y": 39.9,
+    "ball_z": {
+     "tracked_frames": 43076,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 194,
+     "above_0_5": 12775,
+     "above_2": 4457,
+     "max": 12.35
+    }
+   },
+   "dynamic_events": {
+    "rows": 4434,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2244,
+     "player_possession": 915,
+     "on_ball_engagement": 809,
+     "off_ball_run": 466
+    }
+   },
+   "phases_of_play": {
+    "rows": 420,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 138,
+     "chaotic | chaotic": 79,
+     "finish | low_block": 78,
+     "build_up | high_block": 61,
+     "set_play | defending_set_play": 26,
+     "direct | defending_direct": 20,
+     "transition | defending_transition": 10,
+     "quick_break | defending_quick_break": 8
+    }
+   }
+  },
+  {
+   "match_id": 1996435,
+   "date": "2025-02-01",
+   "fixture": "Sydney FC 4-1 Adelaide United",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 57621,
+    "frames_without_period": 19,
+    "frames_with_22": 43531,
+    "frames_with_none": 14071,
+    "frames_other": 0,
+    "player_frames": 957682,
+    "pct_player_frames_detected": 65.8,
+    "pct_frames_ball_detected": 60.22,
+    "distinct_player_ids": 30,
+    "max_abs_x": 58.2,
+    "max_abs_y": 38.6,
+    "ball_z": {
+     "tracked_frames": 43531,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 212,
+     "above_0_5": 11657,
+     "above_2": 4038,
+     "max": 12.11
+    }
+   },
+   "dynamic_events": {
+    "rows": 5171,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2626,
+     "on_ball_engagement": 1025,
+     "player_possession": 1005,
+     "off_ball_run": 515
+    }
+   },
+   "phases_of_play": {
+    "rows": 442,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 154,
+     "finish | low_block": 85,
+     "build_up | high_block": 81,
+     "chaotic | chaotic": 72,
+     "direct | defending_direct": 21,
+     "set_play | defending_set_play": 19,
+     "transition | defending_transition": 7,
+     "quick_break | defending_quick_break": 3
+    }
+   }
+  },
+  {
+   "match_id": 1996436,
+   "date": "2025-02-01",
+   "fixture": "Auckland FC 2-1 Macarthur FC",
+   "pitch": [
+    104.0,
+    68.0
+   ],
+   "players_on_sheet": 35,
+   "tracking": {
+    "frames": 60280,
+    "frames_without_period": 19,
+    "frames_with_22": 43066,
+    "frames_with_none": 17195,
+    "frames_other": 0,
+    "player_frames": 947452,
+    "pct_player_frames_detected": 55.39,
+    "pct_frames_ball_detected": 54.39,
+    "distinct_player_ids": 31,
+    "max_abs_x": 57.0,
+    "max_abs_y": 38.9,
+    "ball_z": {
+     "tracked_frames": 43066,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 305,
+     "above_0_5": 14779,
+     "above_2": 5696,
+     "max": 12.86
+    }
+   },
+   "dynamic_events": {
+    "rows": 3923,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 1954,
+     "player_possession": 786,
+     "on_ball_engagement": 754,
+     "off_ball_run": 429
+    }
+   },
+   "phases_of_play": {
+    "rows": 383,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 113,
+     "chaotic | chaotic": 90,
+     "finish | low_block": 76,
+     "build_up | high_block": 36,
+     "set_play | defending_set_play": 28,
+     "direct | defending_direct": 28,
+     "transition | defending_transition": 9,
+     "quick_break | defending_quick_break": 3
+    }
+   }
+  },
+  {
+   "match_id": 2006229,
+   "date": "2025-03-07",
+   "fixture": "Melbourne City 2-0 Macarthur FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59270,
+    "frames_without_period": 19,
+    "frames_with_22": 44171,
+    "frames_with_none": 15080,
+    "frames_other": 0,
+    "player_frames": 971762,
+    "pct_player_frames_detected": 62.92,
+    "pct_frames_ball_detected": 60.54,
+    "distinct_player_ids": 32,
+    "max_abs_x": 57.5,
+    "max_abs_y": 40.5,
+    "ball_z": {
+     "tracked_frames": 44171,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 180,
+     "above_0_5": 12961,
+     "above_2": 4527,
+     "max": 13.12
+    }
+   },
+   "dynamic_events": {
+    "rows": 4949,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2550,
+     "player_possession": 979,
+     "on_ball_engagement": 926,
+     "off_ball_run": 494
+    }
+   },
+   "phases_of_play": {
+    "rows": 445,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 151,
+     "chaotic | chaotic": 83,
+     "finish | low_block": 78,
+     "build_up | high_block": 69,
+     "direct | defending_direct": 38,
+     "set_play | defending_set_play": 15,
+     "quick_break | defending_quick_break": 6,
+     "transition | defending_transition": 5
+    }
+   }
+  },
+  {
+   "match_id": 2006363,
+   "date": "2025-03-08",
+   "fixture": "Melbourne V FC 3-0 CC Mariners",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 59101,
+    "frames_without_period": 29,
+    "frames_with_22": 44347,
+    "frames_with_none": 14725,
+    "frames_other": 0,
+    "player_frames": 975634,
+    "pct_player_frames_detected": 52.99,
+    "pct_frames_ball_detected": 61.18,
+    "distinct_player_ids": 32,
+    "max_abs_x": 57.7,
+    "max_abs_y": 47.4,
+    "ball_z": {
+     "tracked_frames": 44347,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 330,
+     "above_0_5": 11892,
+     "above_2": 3801,
+     "max": 13.07
+    }
+   },
+   "dynamic_events": {
+    "rows": 4979,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2535,
+     "player_possession": 976,
+     "on_ball_engagement": 932,
+     "off_ball_run": 536
+    }
+   },
+   "phases_of_play": {
+    "rows": 439,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 141,
+     "finish | low_block": 95,
+     "chaotic | chaotic": 72,
+     "build_up | high_block": 69,
+     "direct | defending_direct": 25,
+     "set_play | defending_set_play": 20,
+     "transition | defending_transition": 12,
+     "quick_break | defending_quick_break": 5
+    }
+   }
+  },
+  {
+   "match_id": 2007448,
+   "date": "2025-03-15",
+   "fixture": "Perth Glory 1-3 Brisbane FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 58081,
+    "frames_without_period": 19,
+    "frames_with_22": 44283,
+    "frames_with_none": 13779,
+    "frames_other": 0,
+    "player_frames": 974226,
+    "pct_player_frames_detected": 53.98,
+    "pct_frames_ball_detected": 59.57,
+    "distinct_player_ids": 29,
+    "max_abs_x": 58.1,
+    "max_abs_y": 45.7,
+    "ball_z": {
+     "tracked_frames": 44283,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 337,
+     "above_0_5": 13035,
+     "above_2": 4655,
+     "max": 12.96
+    }
+   },
+   "dynamic_events": {
+    "rows": 4310,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2165,
+     "player_possession": 863,
+     "on_ball_engagement": 784,
+     "off_ball_run": 498
+    }
+   },
+   "phases_of_play": {
+    "rows": 417,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 131,
+     "finish | low_block": 82,
+     "chaotic | chaotic": 75,
+     "build_up | high_block": 56,
+     "direct | defending_direct": 41,
+     "set_play | defending_set_play": 19,
+     "transition | defending_transition": 10,
+     "quick_break | defending_quick_break": 3
+    }
+   }
+  },
+  {
+   "match_id": 2007721,
+   "date": "2025-03-16",
+   "fixture": "Auckland FC 2-2 CC Mariners",
+   "pitch": [
+    104.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 57571,
+    "frames_without_period": 29,
+    "frames_with_22": 46297,
+    "frames_with_none": 11245,
+    "frames_other": 0,
+    "player_frames": 1018534,
+    "pct_player_frames_detected": 59.58,
+    "pct_frames_ball_detected": 64.52,
+    "distinct_player_ids": 32,
+    "max_abs_x": 59.0,
+    "max_abs_y": 40.0,
+    "ball_z": {
+     "tracked_frames": 46297,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 58,
+     "above_0_5": 15059,
+     "above_2": 5289,
+     "max": 14.04
+    }
+   },
+   "dynamic_events": {
+    "rows": 4831,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2542,
+     "player_possession": 959,
+     "on_ball_engagement": 810,
+     "off_ball_run": 520
+    }
+   },
+   "phases_of_play": {
+    "rows": 430,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 143,
+     "finish | low_block": 88,
+     "chaotic | chaotic": 84,
+     "direct | defending_direct": 42,
+     "build_up | high_block": 40,
+     "set_play | defending_set_play": 16,
+     "transition | defending_transition": 15,
+     "quick_break | defending_quick_break": 2
+    }
+   }
+  },
+  {
+   "match_id": 2010085,
+   "date": "2025-04-05",
+   "fixture": "Melbourne City 1-0 CC Mariners",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 58991,
+    "frames_without_period": 19,
+    "frames_with_22": 45521,
+    "frames_with_none": 13451,
+    "frames_other": 0,
+    "player_frames": 1001462,
+    "pct_player_frames_detected": 55.37,
+    "pct_frames_ball_detected": 64.43,
+    "distinct_player_ids": 32,
+    "max_abs_x": 56.0,
+    "max_abs_y": 39.1,
+    "ball_z": {
+     "tracked_frames": 45521,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 241,
+     "above_0_5": 14095,
+     "above_2": 5308,
+     "max": 14.37
+    }
+   },
+   "dynamic_events": {
+    "rows": 4633,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2470,
+     "player_possession": 935,
+     "on_ball_engagement": 809,
+     "off_ball_run": 419
+    }
+   },
+   "phases_of_play": {
+    "rows": 423,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 137,
+     "chaotic | chaotic": 87,
+     "finish | low_block": 78,
+     "build_up | high_block": 61,
+     "direct | defending_direct": 38,
+     "set_play | defending_set_play": 12,
+     "transition | defending_transition": 8,
+     "quick_break | defending_quick_break": 2
+    }
+   }
+  },
+  {
+   "match_id": 2011166,
+   "date": "2025-04-12",
+   "fixture": "Wellington P FC 2-3 Melbourne V FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 71851,
+    "frames_without_period": 12559,
+    "frames_with_22": 39015,
+    "frames_with_none": 20277,
+    "frames_other": 0,
+    "player_frames": 858330,
+    "pct_player_frames_detected": 52.42,
+    "pct_frames_ball_detected": 43.53,
+    "distinct_player_ids": 32,
+    "max_abs_x": 63.5,
+    "max_abs_y": 40.3,
+    "ball_z": {
+     "tracked_frames": 39015,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 271,
+     "above_0_5": 14498,
+     "above_2": 5069,
+     "max": 13.09
+    }
+   },
+   "dynamic_events": {
+    "rows": 4034,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2012,
+     "on_ball_engagement": 808,
+     "player_possession": 757,
+     "off_ball_run": 457
+    }
+   },
+   "phases_of_play": {
+    "rows": 441,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 127,
+     "chaotic | chaotic": 107,
+     "finish | low_block": 81,
+     "build_up | high_block": 51,
+     "direct | defending_direct": 36,
+     "set_play | defending_set_play": 22,
+     "quick_break | defending_quick_break": 9,
+     "transition | defending_transition": 8
+    }
+   }
+  },
+  {
+   "match_id": 2013725,
+   "date": "2025-04-27",
+   "fixture": "Western United 1-0 Sydney FC",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 70251,
+    "frames_without_period": 13459,
+    "frames_with_22": 44992,
+    "frames_with_none": 11800,
+    "frames_other": 0,
+    "player_frames": 989824,
+    "pct_player_frames_detected": 53.95,
+    "pct_frames_ball_detected": 50.62,
+    "distinct_player_ids": 30,
+    "max_abs_x": 57.8,
+    "max_abs_y": 38.8,
+    "ball_z": {
+     "tracked_frames": 44992,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 238,
+     "above_0_5": 15051,
+     "above_2": 5346,
+     "max": 12.41
+    }
+   },
+   "dynamic_events": {
+    "rows": 4706,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2353,
+     "player_possession": 922,
+     "on_ball_engagement": 916,
+     "off_ball_run": 515
+    }
+   },
+   "phases_of_play": {
+    "rows": 481,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 145,
+     "chaotic | chaotic": 125,
+     "finish | low_block": 63,
+     "build_up | high_block": 59,
+     "direct | defending_direct": 43,
+     "set_play | defending_set_play": 20,
+     "transition | defending_transition": 13,
+     "quick_break | defending_quick_break": 13
+    }
+   }
+  },
+  {
+   "match_id": 2015213,
+   "date": "2025-05-03",
+   "fixture": "Western United 4-2 Auckland FC",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 72101,
+    "frames_without_period": 12199,
+    "frames_with_22": 48542,
+    "frames_with_none": 11360,
+    "frames_other": 0,
+    "player_frames": 1067924,
+    "pct_player_frames_detected": 52.54,
+    "pct_frames_ball_detected": 50.8,
+    "distinct_player_ids": 32,
+    "max_abs_x": 56.7,
+    "max_abs_y": 43.3,
+    "ball_z": {
+     "tracked_frames": 48542,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 261,
+     "above_0_5": 17975,
+     "above_2": 6170,
+     "max": 12.93
+    }
+   },
+   "dynamic_events": {
+    "rows": 4613,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2309,
+     "player_possession": 883,
+     "on_ball_engagement": 866,
+     "off_ball_run": 555
+    }
+   },
+   "phases_of_play": {
+    "rows": 490,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 163,
+     "chaotic | chaotic": 121,
+     "build_up | high_block": 76,
+     "finish | low_block": 60,
+     "direct | defending_direct": 42,
+     "set_play | defending_set_play": 12,
+     "transition | defending_transition": 9,
+     "quick_break | defending_quick_break": 7
+    }
+   }
+  },
+  {
+   "match_id": 2016236,
+   "date": "2025-05-09",
+   "fixture": "Western United 3-2 Adelaide United",
+   "pitch": [
+    106.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 71101,
+    "frames_without_period": 11059,
+    "frames_with_22": 43883,
+    "frames_with_none": 16159,
+    "frames_other": 0,
+    "player_frames": 965426,
+    "pct_player_frames_detected": 49.1,
+    "pct_frames_ball_detected": 49.98,
+    "distinct_player_ids": 32,
+    "max_abs_x": 58.2,
+    "max_abs_y": 39.2,
+    "ball_z": {
+     "tracked_frames": 43883,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 408,
+     "above_0_5": 13294,
+     "above_2": 4942,
+     "max": 14.36
+    }
+   },
+   "dynamic_events": {
+    "rows": 4718,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2400,
+     "player_possession": 959,
+     "on_ball_engagement": 906,
+     "off_ball_run": 453
+    }
+   },
+   "phases_of_play": {
+    "rows": 485,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 148,
+     "chaotic | chaotic": 124,
+     "finish | low_block": 81,
+     "build_up | high_block": 60,
+     "direct | defending_direct": 39,
+     "set_play | defending_set_play": 16,
+     "transition | defending_transition": 12,
+     "quick_break | defending_quick_break": 5
+    }
+   }
+  },
+  {
+   "match_id": 2017461,
+   "date": "2025-05-17",
+   "fixture": "Melbourne V FC 0-1 Auckland FC",
+   "pitch": [
+    105.0,
+    68.0
+   ],
+   "players_on_sheet": 36,
+   "tracking": {
+    "frames": 71451,
+    "frames_without_period": 12999,
+    "frames_with_22": 40404,
+    "frames_with_none": 18048,
+    "frames_other": 0,
+    "player_frames": 888888,
+    "pct_player_frames_detected": 51.16,
+    "pct_frames_ball_detected": 44.61,
+    "distinct_player_ids": 32,
+    "max_abs_x": 60.1,
+    "max_abs_y": 40.9,
+    "ball_z": {
+     "tracked_frames": 40404,
+     "missing": 0,
+     "outside_tracked": 0,
+     "zero": 355,
+     "above_0_5": 14172,
+     "above_2": 5260,
+     "max": 14.27
+    }
+   },
+   "dynamic_events": {
+    "rows": 4142,
+    "cols": 322,
+    "has_epv": true,
+    "event_types": {
+     "passing_option": 2036,
+     "on_ball_engagement": 835,
+     "player_possession": 805,
+     "off_ball_run": 466
+    }
+   },
+   "phases_of_play": {
+    "rows": 433,
+    "cols": 44,
+    "pairs": {
+     "create | medium_block": 125,
+     "chaotic | chaotic": 112,
+     "finish | low_block": 73,
+     "direct | defending_direct": 44,
+     "build_up | high_block": 36,
+     "set_play | defending_set_play": 22,
+     "transition | defending_transition": 17,
+     "quick_break | defending_quick_break": 4
+    }
+   }
+  }
+ ]
+}

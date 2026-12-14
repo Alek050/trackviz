@@ -1,0 +1,33 @@
+20 matches
+failed fits: 2
+  match               variant                                                       error
+2007721 shaw-glickman|5s|None AxisError: axis 1 is out of bounds for array of dimension 1
+2011166 shaw-glickman|5s|None AxisError: axis 1 is out of bounds for array of dimension 1
+                               changes_per_min  flips_per_player_min  exact  back  thin_in  thin_out  n_organised  matches
+variant                                                                                                                   
+provider|frame|mode 5 s                  9.944                 4.145  0.367 0.756    0.000     0.000        21255       20
+provider|5s|None                         9.769                 4.284  0.366 0.758    0.000     0.000        21255       20
+provider|2s|None                        13.278                 5.677  0.360 0.758    0.000     0.000        21255       20
+provider|frame|mode 2 s                 13.941                 5.827  0.359 0.755    0.000     0.000        21255       20
+provider|frame|mode 1 s                 16.086                 6.743  0.357 0.755    0.000     0.000        21255       20
+provider|frame|None                     18.757                 7.975  0.357 0.755    0.000     0.000        21255       20
+provider|possession|None                 4.155                 1.895  0.322 0.741    0.000     0.000        21255       20
+provider|frame|0.2                      10.843                 4.721  0.303 0.727    0.000     0.000        21255       20
+mplsoccer|frame|mode 5 s                12.805                 4.639  0.302 0.748    0.340     0.133        21255       20
+mplsoccer|5s|None                       12.072                 4.732  0.297 0.744    0.340     0.131        21255       20
+mplsoccer|frame|mode 2 s                18.482                 6.636  0.290 0.742    0.338     0.132        21255       20
+mplsoccer|2s|None                       17.160                 6.429  0.288 0.741    0.336     0.131        21255       20
+mplsoccer|frame|mode 1 s                21.627                 7.785  0.287 0.741    0.337     0.131        21255       20
+mplsoccer|frame|None                    26.338                 9.469  0.286 0.741    0.337     0.131        21255       20
+mplsoccer|possession|None                4.986                 2.074  0.270 0.719    0.342     0.129        21255       20
+mplsoccer|frame|0.2                     14.617                 5.498  0.245 0.697    0.290     0.141        21255       20
+shaw-glickman|5s|None                   10.059                 4.416  0.221 0.708    0.304     0.130        19404       18
+shaw-glickman|frame|mode 5 s            10.285                 4.301  0.220 0.707    0.304     0.133        21255       20
+shaw-glickman|frame|mode 2 s            14.432                 6.088  0.213 0.698    0.300     0.132        21255       20
+shaw-glickman|frame|mode 1 s            16.559                 7.091  0.212 0.698    0.300     0.132        21255       20
+shaw-glickman|frame|None                19.352                 8.437  0.211 0.697    0.300     0.132        21255       20
+shaw-glickman|2s|None                   13.659                 5.915  0.211 0.699    0.301     0.132        21255       20
+shaw-glickman|possession|None            4.382                 1.970  0.202 0.686    0.347     0.135        21255       20
+shaw-glickman|frame|0.2                 11.147                 4.986  0.180 0.655    0.260     0.142        21255       20
+
+possession EFPI reads against the phases', frames in play: 83.3% of 622,408; by match 76.4% to 87.9%

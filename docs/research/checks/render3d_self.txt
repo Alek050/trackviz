@@ -1,0 +1,43 @@
+── measured bodies, each band of the leg ──
+feet                               n= 3396: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+shins                              n= 3396: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+knees                              n= 3396: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+thighs, lowest quarter             n= 3396: p50  0.00, p99  3.18, max  5.98 cm;   359 over 1 cm,   160 over 2 cm,    49 over 3 cm,     2 over 5 cm
+thighs, second quarter             n= 3396: p50  0.00, p99  4.50, max  9.12 cm;   967 over 1 cm,   598 over 2 cm,   282 over 3 cm,    20 over 5 cm
+thighs, third quarter              n= 3396: p50  0.51, p99  4.68, max  9.35 cm;  1450 over 1 cm,   897 over 2 cm,   408 over 3 cm,    21 over 5 cm
+thighs, top quarter                n= 3396: p50  0.00, p99  0.00, max  5.25 cm;     4 over 1 cm,     3 over 2 cm,     2 over 3 cm,     1 over 5 cm
+── measured bodies, from the feet up to a band ──
+up to the shins                    n= 3396: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+up to the knees                    n= 3396: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+up to the thighs, lowest quarter   n= 3396: p50  0.00, p99  3.18, max  5.98 cm;   359 over 1 cm,   160 over 2 cm,    49 over 3 cm,     2 over 5 cm
+up to the thighs, second quarter   n= 3396: p50  0.00, p99  4.50, max  9.12 cm;   967 over 1 cm,   598 over 2 cm,   282 over 3 cm,    20 over 5 cm
+up to the thighs, third quarter    n= 3396: p50  0.51, p99  4.68, max  9.35 cm;  1450 over 1 cm,   897 over 2 cm,   408 over 3 cm,    22 over 5 cm
+up to the thighs, top quarter      n= 3396: p50  0.51, p99  4.68, max  9.35 cm;  1450 over 1 cm,   897 over 2 cm,   408 over 3 cm,    22 over 5 cm
+── estimated bodies, each band of the leg ──
+feet                               n=  806: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+shins                              n=  806: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+knees                              n=  806: p50  0.00, p99  0.00, max  1.08 cm;     1 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+thighs, lowest quarter             n=  806: p50  0.00, p99  4.97, max  7.11 cm;   111 over 1 cm,    64 over 2 cm,    37 over 3 cm,     8 over 5 cm
+thighs, second quarter             n=  806: p50  0.00, p99  6.93, max  9.04 cm;   250 over 1 cm,   163 over 2 cm,    89 over 3 cm,    31 over 5 cm
+thighs, third quarter              n=  806: p50  0.92, p99  7.04, max  8.13 cm;   392 over 1 cm,   232 over 2 cm,   133 over 3 cm,    33 over 5 cm
+thighs, top quarter                n=  806: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+── estimated bodies, from the feet up to a band ──
+up to the shins                    n=  806: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+up to the knees                    n=  806: p50  0.00, p99  0.00, max  1.08 cm;     1 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+up to the thighs, lowest quarter   n=  806: p50  0.00, p99  4.97, max  7.11 cm;   111 over 1 cm,    64 over 2 cm,    37 over 3 cm,     8 over 5 cm
+up to the thighs, second quarter   n=  806: p50  0.00, p99  6.93, max  9.04 cm;   250 over 1 cm,   163 over 2 cm,    89 over 3 cm,    31 over 5 cm
+up to the thighs, third quarter    n=  806: p50  0.92, p99  7.04, max  9.04 cm;   392 over 1 cm,   232 over 2 cm,   133 over 3 cm,    33 over 5 cm
+up to the thighs, top quarter      n=  806: p50  0.92, p99  7.04, max  9.04 cm;   392 over 1 cm,   232 over 2 cm,   133 over 3 cm,    33 over 5 cm
+── measured bodies, up to the knees, by the body's speed ──
+under 2 m/s                        n= 1127: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+2 to 4 m/s                         n= 1477: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+4 m/s or more                      n=  792: p50  0.00, p99  0.00, max  0.00 cm;     0 over 1 cm,     0 over 2 cm,     0 over 3 cm,     0 over 5 cm
+── the deepest crossings up to the knees, a line a player ──
+R. Grant                1.08 cm on pose frame 94, in the knees, estimated; over 2 cm on 0 frames, 0 of them measured
+J. Courtney-Perkins     0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured
+A. Ouahim               0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured
+C. Hollman              0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured
+J. Lolley               0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured
+H. Devenish-Meares      0.00 cm on pose frame 0, in the feet, estimated; over 2 cm on 0 frames, 0 of them measured
+Léo Sena                0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured
+P. Klimala              0.00 cm on pose frame 0, in the feet, measured; over 2 cm on 0 frames, 0 of them measured

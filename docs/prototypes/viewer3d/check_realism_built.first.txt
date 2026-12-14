@@ -1,0 +1,74 @@
+── window 0: tracking frames 10-546 ──
+PASS  the ball meets the body at 36 touches, its centre 12.0 to 12.7 cm from the boot, or from the body in the air (a radius is 11, within 2)
+PASS  the ball's centre is nearer a body than its radius on 0 of 1340 frames: []; not counted, the player at whose feet it is within 2 frames of his touch, whose own body it overlaps on 3: [(733, 5.3), (781, 7.2), (782, 10.4)]
+PASS  nothing touching it, the ball gains at most 0.017 m/s across the turf over 27 flights (up to 0.05)
+PASS  20 bounces, none faster after it; across the turf 2.5 to 1.5 m/s at 621.0; 5.5 to 3.3 m/s at 690.3; 3.1 to 3.1 m/s at 705.0; 12.2 to 7.3 m/s at 733.7; 17.3 to 10.4 m/s at 830.7; 7.6 to 7.6 m/s at 864.5; 6.5 to 6.5 m/s at 886.2; 5.9 to 5.9 m/s at 900.5; 9.5 to 8.1 m/s at 935.3; 7.9 to 7.2 m/s at 939.4; 12.9 to 7.7 m/s at 1131.3; 12.8 to 10.6 m/s at 1145.2; 9.9 to 8.6 m/s at 1152.1; 8.3 to 7.5 m/s at 1156.3; 17.7 to 13.9 m/s at 1179.0; 12.5 to 9.8 m/s at 1193.6; 8.9 to 8.9 m/s at 1204.2; 8.3 to 8.3 m/s at 1211.9; 8.0 to 8.0 m/s at 1217.7; 7.7 to 7.7 m/s at 1221.9
+PASS  every bounce of the flights lands on the turf, where the page draws it from the flight; on the nearest of the window's 25 samples a second the ball's underside is 0.0 to 8.4 cm over it
+PASS  the ball comes off the body at 25 contacts with a flight either side, 7 of them in the air: its velocity changes by 1.0 m/s at the least (1 or more) and 14.8 at the median, at 89 degrees from the way out of the body at the most (under 90); in the air its centre comes no nearer the toucher's own body than 12.0 cm within 2 frames of his touch (a radius is 11)
+      drawn off the tracking across the turf by a median 1.22 and at most 5.26 m, in height by at most 1.95
+FAIL  kick by E. Alagich: the touch +2 pose frames from the event (within 3); the boot moves the ball's way at 9.0 m/s, the ball leaves at 19.3 and came at 0.3, which asks 11.8 or more of the boot
+FAIL  kick by E. Cox: the touch -2 pose frames from the event (within 3); the boot moves the ball's way at 6.3 m/s, the ball leaves at 26.8 and came at 3.7, which asks 17.7 or more of the boot
+PASS  kick by K. Shaw: the touch +0 pose frames from the event (within 3); off his head, no boot to read
+PASS  kick by D. Pierias: the touch +2 pose frames from the event (within 3); off his head, no boot to read
+PASS  kick by Léo Sena: the touch -2 pose frames from the event (within 3); off his head, no boot to read
+FAIL  kick by S. Mauk: the touch +5 pose frames from the event (within 3); off his body, no boot to read
+PASS  kick by S. Mauk: the touch +1 pose frames from the event (within 3); off his body, no boot to read
+FAIL  kick by Léo Sena: the touch +0 pose frames from the event (within 3); the boot moves the ball's way at 8.2 m/s, the ball leaves at 14.6 and came at 3.5, which asks 10.2 or more of the boot
+FAIL  kick by J. Courtney-Perkins: the touch +3 pose frames from the event (within 3); the boot moves the ball's way at 11.6 m/s, the ball leaves at 25.2 and came at -0.1, which asks 15.3 or more of the boot
+PASS  kick by E. Cox: the touch +3 pose frames from the event (within 3); off his body, no boot to read
+FAIL  kick by B. Vriends: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 8.3 m/s, the ball leaves at 16.1 and came at 1.5, which asks 10.4 or more of the boot
+FAIL  kick by P. Kikianis: the touch +2 pose frames from the event (within 3); the boot moves the ball's way at 8.7 m/s, the ball leaves at 17.8 and came at 2.6, which asks 11.8 or more of the boot
+FAIL  kick by F. Talladira: the touch +2 pose frames from the event (within 3); the boot moves the ball's way at 8.0 m/s, the ball leaves at 13.8 and came at 0.5, which asks 8.6 or more of the boot
+FAIL  kick by J. Yull: the touch -1 pose frames from the event (within 3); the boot moves the ball's way at 6.3 m/s, the ball leaves at 11.8 and came at -2.5, which asks 7.1 or more of the boot
+FAIL  kick by E. Alagich: the touch +2 pose frames from the event (within 3); the boot moves the ball's way at 10.7 m/s, the ball leaves at 19.9 and came at -3.5, which asks 12.1 or more of the boot
+PASS  kick by R. Grant: the touch -2 pose frames from the event (within 3); the boot moves the ball's way at 11.8 m/s, the ball leaves at 14.3 and came at 5.3, which asks 10.7 or more of the boot
+PASS  of 3899 body-frames at 4 m/s or more, 34% are off the turf (10% or more asked); over the bodies that rest on their boots the highest boot stands 9.4 cm over it (up to 10), 0 body-frames resting on another part
+      PASS as the sheet words it, over every body: the highest boot stands 9.4 cm over the turf
+PASS  the deepest vertex of a drawn body lies -0.3 cm under the turf, A. Goodwin at pose frame 346 (up to 3); over 3 cm under it on 0 of 29480 body-frames
+FAIL  the deepest a foot, a shin or a knee of a drawn body lies under the skin of its other leg is 6.2 cm, P. Kikianis at pose frame 805, in the shins (up to 2); over it on 329 of 29480 body-frames, 192 of them measured; up the thighs, where one presses on the other, over it on 26% of them
+PASS  a boot of a body on the turf: its stillest point moves a median 0.3 mm a frame, and over 10 cm on 5% of 12046 steps (up to 15%); walking 4%; running 9%; sprinting 14%; counting the steps in a flight too, 12% of 13997
+PASS  the fastest turn of a measured body's shoulder or hip line as drawn is 793 deg/s, P. Kikianis at pose frame 307 (up to 900); over it on 0 of 18190 steps ; 99% of steps under 338
+      38.1% of body-frames have no pose, 46% of them at 2 m/s or more
+      limbs against the root, median m/s, measured and with no pose, by the body's speed: 0 to 0.5 m/s 0.29 and 0.20; 0.5 to 1 m/s 0.44 and 0.31; 1 to 2 m/s 0.61 and 0.57; 2 to 4 m/s 0.83 and 0.80; 4 to inf m/s 1.15 and 1.08
+PASS  every player moves: of 5166 body-frames with no pose at 2 m/s or more, the faster boot moves against the tracked point at under 25% of the body's speed on 6% (up to 15%); over 100% of 4002 whole seconds of them a boot reaches 50% of it (90% or more); of their 3085 steps on the turf 8% have no still boot point (up to 15%)
+      over every step of a body with no pose on the turf, moving or not, 5% of 8145 have no still boot point
+17 of 28 checks pass
+── window 1: tracking frames 546-1082 ──
+FAIL  the ball meets the body at 63 touches, its centre 12.0 to 13.3 cm from the boot, or from the body in the air (a radius is 11, within 2)
+FAIL  the ball's centre is nearer a body than its radius on 1 of 1340 frames: [(1152, 9.8)]; not counted, the player at whose feet it is within 2 frames of his touch, whose own body it overlaps on 10: [(140, 6.5), (141, 6.3), (186, 10.4), (671, 10.4), (913, 10.0), (1018, 10.4), (1141, 10.2), (1158, 10.2), (1231, 9.7), (1232, 2.4)]
+FAIL  nothing touching it, the ball gains at most 0.120 m/s across the turf over 59 flights (up to 0.05)
+PASS  13 bounces, none faster after it; across the turf 22.9 to 20.8 m/s at 58.1; 19.7 to 18.2 m/s at 65.6; 17.5 to 16.4 m/s at 71.2; 16.0 to 15.1 m/s at 75.4; 21.0 to 16.2 m/s at 698.7; 14.7 to 11.7 m/s at 714.8; 4.0 to 2.4 m/s at 720.7; 7.8 to 4.7 m/s at 790.2; 2.7 to 1.6 m/s at 953.1; 1.6 to 1.6 m/s at 972.7; 1.2 to 0.9 m/s at 1153.3; 16.5 to 14.2 m/s at 1163.8; 13.7 to 12.6 m/s at 1170.1
+PASS  every bounce of the flights lands on the turf, where the page draws it from the flight; on the nearest of the window's 25 samples a second the ball's underside is 0.2 to 7.6 cm over it
+FAIL  the ball comes off the body at 58 contacts with a flight either side, 7 of them in the air: its velocity changes by 1.6 m/s at the least (1 or more) and 7.0 at the median, at 77 degrees from the way out of the body at the most (under 90); in the air its centre comes no nearer the toucher's own body than 10.0 cm within 2 frames of his touch (a radius is 11); failing (pose frame, player, part, m/s, degrees, cm): [(914, 'J. Barnett', 'body', 11.1, 22, 10.0)]
+      drawn off the tracking across the turf by a median 0.68 and at most 4.38 m, in height by at most 2.11
+FAIL  kick by H. Devenish-Meares: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 9.6 m/s, the ball leaves at 24.7 and came at 1.0, which asks 15.4 or more of the boot
+FAIL  kick by Z. de Jesus: the touch -4 pose frames from the event (within 3); the boot moves the ball's way at 5.8 m/s, the ball leaves at 11.2 and came at 0.1, which asks 6.8 or more of the boot
+FAIL  kick by R. Grant: the touch +2 pose frames from the event (within 3); the boot moves the ball's way at 8.4 m/s, the ball leaves at 14.9 and came at 4.0, which asks 10.6 or more of the boot
+FAIL  kick by H. Devenish-Meares: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 6.8 m/s, the ball leaves at 11.5 and came at 0.2, which asks 7.0 or more of the boot
+FAIL  kick by C. Hollman: the touch +0 pose frames from the event (within 3); the boot moves the ball's way at 6.9 m/s, the ball leaves at 11.8 and came at -4.8, which asks 7.1 or more of the boot
+FAIL  kick by R. Grant: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 6.2 m/s, the ball leaves at 11.0 and came at 0.4, which asks 6.8 or more of the boot
+FAIL  kick by H. Devenish-Meares: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 6.3 m/s, the ball leaves at 12.2 and came at -4.4, which asks 7.4 or more of the boot
+FAIL  kick by C. Hollman: the touch -1 pose frames from the event (within 3); the boot moves the ball's way at 6.2 m/s, the ball leaves at 12.5 and came at 1.8, which asks 8.3 or more of the boot
+FAIL  kick by Léo Sena: the touch +3 pose frames from the event (within 3); the boot moves the ball's way at 13.3 m/s, the ball leaves at 24.8 and came at 1.4, which asks 15.6 or more of the boot
+FAIL  kick by J. Courtney-Perkins: the touch -5 pose frames from the event (within 3); off his body, no boot to read
+FAIL  kick by B. Vriends: the touch -4 pose frames from the event (within 3); off his body, no boot to read
+FAIL  kick by D. Pierias: the touch +4 pose frames from the event (within 3); the boot moves the ball's way at 3.8 m/s, the ball leaves at 4.6 and came at 0.8, which asks 3.1 or more of the boot
+FAIL  kick by J. Courtney-Perkins: the touch +1 pose frames from the event (within 3); the boot moves the ball's way at 5.5 m/s, the ball leaves at 12.1 and came at 0.4, which asks 7.5 or more of the boot
+FAIL  kick by Léo Sena: the touch +5 pose frames from the event (within 3); the boot moves the ball's way at 6.5 m/s, the ball leaves at 12.9 and came at -3.2, which asks 7.8 or more of the boot
+FAIL  kick by A. Ouahim: the touch +3 pose frames from the event (within 3); the boot moves the ball's way at 3.8 m/s, the ball leaves at 6.7 and came at -7.0, which asks 4.1 or more of the boot
+FAIL  kick by C. Hollman: the touch +5 pose frames from the event (within 3); the boot moves the ball's way at 3.6 m/s, the ball leaves at 10.0 and came at 1.3, which asks 6.5 or more of the boot
+FAIL  kick by A. Ouahim: the touch -1 pose frames from the event (within 3); the boot moves the ball's way at 4.2 m/s, the ball leaves at 12.7 and came at 1.3, which asks 8.2 or more of the boot
+FAIL  kick by Léo Sena: the touch +3 pose frames from the event (within 3); the boot moves the ball's way at 8.0 m/s, the ball leaves at 13.9 and came at 1.1, which asks 8.9 or more of the boot
+FAIL  kick by J. Courtney-Perkins: the touch +3 pose frames from the event (within 3); the boot moves the ball's way at 5.7 m/s, the ball leaves at 10.4 and came at 1.0, which asks 6.7 or more of the boot
+PASS  of 3190 body-frames at 4 m/s or more, 35% are off the turf (10% or more asked); over the bodies that rest on their boots the highest boot stands 9.4 cm over it (up to 10), 56 body-frames resting on another part
+      FAIL as the sheet words it, over every body: the highest boot stands 40.6 cm over the turf
+FAIL  the deepest vertex of a drawn body lies 5.5 cm under the turf, E. Alagich at pose frame 14 (up to 3); over 3 cm under it on 14 of 29480 body-frames
+FAIL  the deepest a foot, a shin or a knee of a drawn body lies under the skin of its other leg is 10.2 cm, Léo Sena at pose frame 305, in the shins (up to 2); over it on 363 of 29480 body-frames, 242 of them measured; up the thighs, where one presses on the other, over it on 26% of them
+PASS  a boot of a body on the turf: its stillest point moves a median 0.3 mm a frame, and over 10 cm on 5% of 15280 steps (up to 15%); walking 3%; running 8%; sprinting 11%; counting the steps in a flight too, 11% of 17705
+PASS  the fastest turn of a measured body's shoulder or hip line as drawn is 752 deg/s, R. Grant at pose frame 850 (up to 900); over it on 0 of 22364 steps ; 99% of steps under 309
+      24.0% of body-frames have no pose, 23% of them at 2 m/s or more
+      limbs against the root, median m/s, measured and with no pose, by the body's speed: 0 to 0.5 m/s 0.37 and 0.28; 0.5 to 1 m/s 0.46 and 0.41; 1 to 2 m/s 0.59 and 0.57; 2 to 4 m/s 0.82 and 0.78; 4 to inf m/s 1.11 and 0.90
+PASS  every player moves: of 1597 body-frames with no pose at 2 m/s or more, the faster boot moves against the tracked point at under 25% of the body's speed on 4% (up to 15%); over 100% of 862 whole seconds of them a boot reaches 50% of it (90% or more); of their 1001 steps on the turf 9% have no still boot point (up to 15%)
+      over every step of a body with no pose on the turf, moving or not, 7% of 5296 have no still boot point
+6 of 31 checks pass
+0 of 2 windows pass every line; failing lines by window: {0: 11, 1: 25}

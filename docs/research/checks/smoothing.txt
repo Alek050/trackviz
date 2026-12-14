@@ -1,0 +1,203 @@
+sheet smoothing.prereg.md sha256 b0ad3660ce68f499d7730a2e7fadab40f312fdb3e65a8b19d9fe062ee6f38ae4
+Known tracks, m/s: the largest error on the constant one, the root mean squared error on the others, 10 frames off each end, and the speed drawn half a second after the halt
+
+| configuration | constant | start | stop | after the halt | cut |
+|---|---:|---:|---:|---:|---:|
+| central difference | 0.000 | 0.021 | 0.022 | 0.000 | 0.075 |
+| savgol 5/2 | 0.000 | 0.028 | 0.042 | 0.000 | 0.150 |
+| savgol 5/4 | 0.000 | 0.022 | 0.016 | 0.000 | 0.052 |
+| savgol 7/2 | 0.000 | 0.045 | 0.065 | 0.000 | 0.239 |
+| savgol 7/4 | 0.000 | 0.017 | 0.024 | 0.000 | 0.081 |
+| savgol 9/2 | 0.000 | 0.064 | 0.092 | 0.000 | 0.333 |
+| savgol 9/4 | 0.000 | 0.021 | 0.032 | 0.000 | 0.115 |
+| savgol 11/2 | 0.000 | 0.086 | 0.123 | 0.000 | 0.423 |
+| savgol 11/4 | 0.000 | 0.027 | 0.041 | 0.000 | 0.162 |
+| savgol 15/2 | 0.000 | 0.135 | 0.193 | 0.024 | 0.584 |
+| savgol 15/4 | 0.000 | 0.041 | 0.061 | 0.028 | 0.272 |
+| savgol 21/2 | 0.000 | 0.223 | 0.317 | 0.130 | 0.785 |
+| savgol 21/4 | 0.000 | 0.067 | 0.097 | 0.081 | 0.430 |
+| butterworth 2/0.5 Hz | 0.000 | 0.104 | 0.156 | 0.069 | 0.576 |
+| butterworth 2/0.75 Hz | 0.000 | 0.062 | 0.088 | 0.061 | 0.383 |
+| butterworth 2/1 Hz | 0.000 | 0.042 | 0.063 | 0.033 | 0.272 |
+| butterworth 2/1.5 Hz | 0.000 | 0.027 | 0.040 | 0.002 | 0.159 |
+| butterworth 2/2 Hz | 0.000 | 0.021 | 0.031 | 0.002 | 0.112 |
+| butterworth 2/3 Hz | 0.000 | 0.019 | 0.025 | 0.001 | 0.084 |
+| butterworth 4/0.5 Hz | 0.003 | 0.106 | 0.129 | 0.131 | 0.599 |
+| butterworth 4/0.75 Hz | 0.000 | 0.057 | 0.088 | 0.070 | 0.394 |
+| butterworth 4/1 Hz | 0.000 | 0.041 | 0.061 | 0.030 | 0.271 |
+| butterworth 4/1.5 Hz | 0.000 | 0.025 | 0.038 | 0.011 | 0.146 |
+| butterworth 4/2 Hz | 0.000 | 0.020 | 0.030 | 0.005 | 0.101 |
+| butterworth 4/3 Hz | 0.000 | 0.019 | 0.024 | 0.001 | 0.081 |
+| rts 1/-9 | 2.930 | 3.785 | 3.134 | 1.271 | 3.422 |
+| rts 1/-7 | 0.794 | 3.135 | 2.898 | 2.539 | 3.026 |
+| rts 1/-5 | 0.181 | 2.879 | 2.735 | 2.708 | 2.861 |
+| rts 1/-3 | 0.024 | 2.637 | 2.544 | 2.592 | 2.701 |
+| rts 1/-1 | 0.004 | 0.810 | 0.980 | 1.010 | 1.437 |
+| rts 1/1 | 0.000 | 0.153 | 0.187 | 0.053 | 0.577 |
+| rts 1/3 | 0.000 | 0.125 | 0.129 | 0.003 | 0.242 |
+| rts 1/5 | 0.000 | 0.125 | 0.126 | 0.001 | 0.212 |
+| rts 1/7 | 0.000 | 0.125 | 0.126 | 0.001 | 0.211 |
+| rts 1/9 | 0.000 | 0.125 | 0.126 | 0.001 | 0.211 |
+| rts 1/12 | 0.000 | 0.125 | 0.126 | 0.001 | 0.211 |
+| rts 1/16 | 0.000 | 0.125 | 0.126 | 0.001 | 0.211 |
+| rts 2/-9 | 1.771 | 3.516 | 3.084 | 3.356 | 3.153 |
+| rts 2/-7 | 2.099 | 2.784 | 2.567 | 3.096 | 2.834 |
+| rts 2/-5 | 0.713 | 1.442 | 1.419 | 1.673 | 1.833 |
+| rts 2/-3 | 0.122 | 0.953 | 0.986 | 1.034 | 1.386 |
+| rts 2/-1 | 0.017 | 0.643 | 0.849 | 0.782 | 1.279 |
+| rts 2/1 | 0.000 | 0.158 | 0.289 | 0.058 | 0.808 |
+| rts 2/3 | 0.000 | 0.056 | 0.083 | 0.077 | 0.376 |
+| rts 2/5 | 0.000 | 0.020 | 0.031 | 0.009 | 0.112 |
+| rts 2/7 | 0.000 | 0.027 | 0.021 | 0.001 | 0.076 |
+| rts 2/9 | 0.000 | 0.031 | 0.020 | 0.001 | 0.072 |
+| rts 2/12 | 0.000 | 0.031 | 0.020 | 0.001 | 0.072 |
+| rts 2/16 | 0.000 | 0.031 | 0.020 | 0.001 | 0.072 |
+| rts 3/-9 | 4.411 | 3.701 | 3.081 | 3.688 | 3.278 |
+| rts 3/-7 | 1.617 | 1.628 | 1.719 | 2.357 | 2.210 |
+| rts 3/-5 | 0.516 | 0.840 | 1.156 | 1.404 | 1.514 |
+| rts 3/-3 | 0.261 | 0.694 | 0.990 | 1.030 | 1.389 |
+| rts 3/-1 | 0.043 | 0.544 | 0.813 | 0.678 | 1.274 |
+| rts 3/1 | 0.000 | 0.205 | 0.411 | 0.029 | 0.929 |
+| rts 3/3 | 0.000 | 0.105 | 0.127 | 0.135 | 0.594 |
+| rts 3/5 | 0.000 | 0.045 | 0.070 | 0.048 | 0.307 |
+| rts 3/7 | 0.000 | 0.020 | 0.032 | 0.013 | 0.117 |
+| rts 3/9 | 0.000 | 0.022 | 0.017 | 0.004 | 0.058 |
+| rts 3/12 | 0.000 | 0.041 | 0.013 | 0.001 | 0.046 |
+| rts 3/16 | 0.000 | 0.041 | 0.013 | 0.001 | 0.046 |
+| spline gcv | 0.000 | 0.018 | 0.014 | 0.000 | 0.047 |
+| spline 1e-05 | 0.000 | 0.024 | 0.015 | 0.000 | 0.049 |
+| spline 0.0001 | 0.000 | 0.018 | 0.020 | 0.000 | 0.067 |
+| spline 0.001 | 0.000 | 0.023 | 0.034 | 0.002 | 0.130 |
+| spline 0.01 | 0.000 | 0.047 | 0.068 | 0.045 | 0.299 |
+| spline 0.1 | 0.000 | 0.102 | 0.152 | 0.071 | 0.565 |
+| spline 1 | 0.000 | 0.257 | 0.420 | 0.189 | 0.909 |
+| whittaker 2/reml | 0.000 | 0.021 | 0.022 | 0.000 | 0.075 |
+| whittaker 2/0.1 | 0.000 | 0.020 | 0.025 | 0.000 | 0.088 |
+| whittaker 2/1 | 0.000 | 0.025 | 0.037 | 0.003 | 0.145 |
+| whittaker 2/10 | 0.000 | 0.048 | 0.070 | 0.043 | 0.305 |
+| whittaker 2/100 | 0.000 | 0.103 | 0.154 | 0.067 | 0.568 |
+| whittaker 2/1000 | 0.000 | 0.259 | 0.421 | 0.191 | 0.910 |
+| whittaker 3/reml | 0.000 | 0.019 | 0.022 | 0.000 | 0.075 |
+| whittaker 3/0.1 | 0.000 | 0.019 | 0.026 | 0.001 | 0.090 |
+| whittaker 3/1 | 0.000 | 0.023 | 0.035 | 0.005 | 0.132 |
+| whittaker 3/10 | 0.000 | 0.036 | 0.054 | 0.019 | 0.232 |
+| whittaker 3/100 | 0.000 | 0.059 | 0.086 | 0.069 | 0.388 |
+| whittaker 3/1000 | 0.000 | 0.102 | 0.135 | 0.113 | 0.583 |
+
+69 of 80 configurations within 0.05 m/s of the constant track; off it and left out of the data: ['rts 1/-9', 'rts 1/-7', 'rts 1/-5', 'rts 2/-9', 'rts 2/-7', 'rts 2/-5', 'rts 2/-3', 'rts 3/-9', 'rts 3/-7', 'rts 3/-5', 'rts 3/-3']
+1925299: 302,617 rows of 32 players; left out, configurations with no number on some row: ['whittaker 2/reml']; rows with a speed past the limit in some configuration: 1
+1996435: 311,180 rows of 30 players; left out, configurations with no number on some row: ['whittaker 2/reml']; rows with a speed past the limit in some configuration: 1
+
+Mean squared difference to the reference, m²/s², the present filter savgol 11/2; a velocity of zero scores 7.1866, 7.8813
+
+| configuration | family | 1925299 | 1996435 |
+|---|---|---:|---:|
+| central difference | control | 0.27595 | 0.19508 |
+| savgol 5/2 | Savitzky-Golay | 0.27383 | 0.19357 |
+| savgol 5/4 | Savitzky-Golay | 0.27740 | 0.19635 |
+| savgol 7/2 | Savitzky-Golay | 0.27232 | 0.19294 |
+| savgol 7/4 | Savitzky-Golay | 0.27611 | 0.19505 |
+| savgol 9/2 | Savitzky-Golay | 0.27135 | 0.19318 |
+| savgol 9/4 | Savitzky-Golay | 0.27564 | 0.19454 |
+| savgol 11/2 | Savitzky-Golay | 0.27138 | 0.19458 |
+| savgol 11/4 | Savitzky-Golay | 0.27526 | 0.19430 |
+| savgol 15/2 | Savitzky-Golay | 0.27601 | 0.20255 |
+| savgol 15/4 | Savitzky-Golay | 0.27426 | 0.19381 |
+| savgol 21/2 | Savitzky-Golay | 0.29830 | 0.23118 |
+| savgol 21/4 | Savitzky-Golay | 0.27257 | 0.19367 |
+| butterworth 2/0.5 Hz | Butterworth | 0.27383 | 0.19860 |
+| butterworth 2/0.75 Hz | Butterworth | 0.27210 | 0.19328 |
+| butterworth 2/1 Hz | Butterworth | 0.27347 | 0.19340 |
+| butterworth 2/1.5 Hz | Butterworth | 0.27474 | 0.19398 |
+| butterworth 2/2 Hz | Butterworth | 0.27512 | 0.19425 |
+| butterworth 2/3 Hz | Butterworth | 0.27553 | 0.19466 |
+| butterworth 4/0.5 Hz | Butterworth | 0.27490 | 0.19827 |
+| butterworth 4/0.75 Hz | Butterworth | 0.27382 | 0.19410 |
+| butterworth 4/1 Hz | Butterworth | 0.27474 | 0.19409 |
+| butterworth 4/1.5 Hz | Butterworth | 0.27516 | 0.19424 |
+| butterworth 4/2 Hz | Butterworth | 0.27528 | 0.19438 |
+| butterworth 4/3 Hz | Butterworth | 0.27561 | 0.19476 |
+| rts 1/-3 | Kalman RTS | 2.91708 | 3.05482 |
+| rts 1/-1 | Kalman RTS | 0.61534 | 0.59463 |
+| rts 1/1 | Kalman RTS | 0.27627 | 0.20224 |
+| rts 1/3 | Kalman RTS | 0.27773 | 0.19841 |
+| rts 1/5 | Kalman RTS | 0.27905 | 0.19988 |
+| rts 1/7 | Kalman RTS | 0.27926 | 0.20009 |
+| rts 1/9 | Kalman RTS | 0.27927 | 0.20009 |
+| rts 1/12 | Kalman RTS | 0.27927 | 0.20009 |
+| rts 1/16 | Kalman RTS | 0.27927 | 0.20009 |
+| rts 2/-1 | Kalman RTS | 0.62719 | 0.60744 |
+| rts 2/1 | Kalman RTS | 0.29327 | 0.22340 |
+| rts 2/3 | Kalman RTS | 0.27406 | 0.19412 |
+| rts 2/5 | Kalman RTS | 0.27701 | 0.19555 |
+| rts 2/7 | Kalman RTS | 0.27915 | 0.19901 |
+| rts 2/9 | Kalman RTS | 0.28015 | 0.20017 |
+| rts 2/12 | Kalman RTS | 0.28018 | 0.20020 |
+| rts 2/16 | Kalman RTS | 0.28018 | 0.20020 |
+| rts 3/-1 | Kalman RTS | 0.64229 | 0.62086 |
+| rts 3/1 | Kalman RTS | 0.32581 | 0.26208 |
+| rts 3/3 | Kalman RTS | 0.27486 | 0.19785 |
+| rts 3/5 | Kalman RTS | 0.27495 | 0.19427 |
+| rts 3/7 | Kalman RTS | 0.27591 | 0.19472 |
+| rts 3/9 | Kalman RTS | 0.27740 | 0.19710 |
+| rts 3/12 | Kalman RTS | 0.28150 | 0.20278 |
+| rts 3/16 | Kalman RTS | 0.28154 | 0.20282 |
+| spline gcv | smoothing spline | 0.27590 | 0.19480 |
+| spline 1e-05 | smoothing spline | 0.27772 | 0.19670 |
+| spline 0.0001 | smoothing spline | 0.27644 | 0.19532 |
+| spline 0.001 | smoothing spline | 0.27539 | 0.19436 |
+| spline 0.01 | smoothing spline | 0.27318 | 0.19331 |
+| spline 0.1 | smoothing spline | 0.27346 | 0.19813 |
+| spline 1 | smoothing spline | 0.32624 | 0.26482 |
+| whittaker 2/0.1 | Whittaker-Henderson | 0.27548 | 0.19459 |
+| whittaker 2/1 | Whittaker-Henderson | 0.27476 | 0.19399 |
+| whittaker 2/10 | Whittaker-Henderson | 0.27283 | 0.19318 |
+| whittaker 2/100 | Whittaker-Henderson | 0.27354 | 0.19834 |
+| whittaker 2/1000 | Whittaker-Henderson | 0.32663 | 0.26530 |
+| whittaker 3/reml | Whittaker-Henderson | 0.27518 | 0.19421 |
+| whittaker 3/0.1 | Whittaker-Henderson | 0.27540 | 0.19450 |
+| whittaker 3/1 | Whittaker-Henderson | 0.27510 | 0.19419 |
+| whittaker 3/10 | Whittaker-Henderson | 0.27458 | 0.19393 |
+| whittaker 3/100 | Whittaker-Henderson | 0.27313 | 0.19368 |
+| whittaker 3/1000 | Whittaker-Henderson | 0.27395 | 0.19752 |
+
+| family | chosen on | configuration | scored on |
+|---|---|---|---|
+| Savitzky-Golay | 1925299 | savgol 9/2 | 1996435 |
+| Savitzky-Golay | 1996435 | savgol 7/2 | 1925299 |
+| Butterworth | 1925299 | butterworth 2/0.75 Hz | 1996435 |
+| Butterworth | 1996435 | butterworth 2/0.75 Hz | 1925299 |
+| Kalman RTS | 1925299 | rts 2/3 | 1996435 |
+| Kalman RTS | 1996435 | rts 2/3 | 1925299 |
+| smoothing spline | 1925299 | spline 0.01 | 1996435 |
+| smoothing spline | 1996435 | spline 0.01 | 1925299 |
+| Whittaker-Henderson | 1925299 | whittaker 2/10 | 1996435 |
+| Whittaker-Henderson | 1996435 | whittaker 2/10 | 1925299 |
+
+d, the chosen configuration's mean squared difference less the present filter's on the scoring match, both folds pooled, with its 95% interval over 1000 resamples of players; the configuration that would ship, the lowest over both matches, with the share of arrows it changes by more than 0.30 m/s over 20 matches and the speed it draws after the known halt (savgol 11/2: 0.000 m/s)
+
+| family | d [95%] | d, hard accelerations [95%] | would ship | arrows changed | of the hard | after the halt |
+|---|---:|---:|---|---:|---:|---:|
+| Savitzky-Golay | -0.00025 [-0.00069, +0.00026] | +0.00230 [+0.00029, +0.00473] | savgol 9/2 | 0.03% | 0.09% | 0.000 |
+| Butterworth | -0.00030 [-0.00071, +0.00015] | +0.00249 [+0.00065, +0.00466] | butterworth 2/0.75 Hz | 0.06% | 0.06% | 0.061 |
+| Kalman RTS | +0.00108 [+0.00045, +0.00177] | +0.00726 [+0.00439, +0.01067] | rts 2/3 | 0.09% | 0.57% | 0.077 |
+| smoothing spline | +0.00024 [-0.00036, +0.00089] | +0.00534 [+0.00260, +0.00844] | spline 0.01 | 0.16% | 0.57% | 0.045 |
+| Whittaker-Henderson | +0.00000 [-0.00056, +0.00061] | +0.00443 [+0.00188, +0.00731] | whittaker 2/10 | 0.14% | 0.44% | 0.043 |
+| control, central difference | +0.00251 [+0.00170, +0.00339] | | | 0.85% | 3.24% | 0.000 |
+
+The same d against the reference over other spans, deciding nothing:
+  1 pose frames each side: Savitzky-Golay -0.00018, Butterworth -0.00023, Kalman RTS +0.00120, smoothing spline +0.00036, Whittaker-Henderson +0.00011
+  5 pose frames each side: Savitzky-Golay +0.00059, Butterworth +0.00062, Kalman RTS +0.00246, smoothing spline +0.00159, Whittaker-Henderson +0.00127
+
+Read early or late, the mean squared difference less the unshifted one's:
+  savgol 11/2: -2 frames +0.07489, -1 frames +0.01472, +1 frames +0.03102, +2 frames +0.10697
+  central difference: -2 frames +0.08229, -1 frames +0.01660, +1 frames +0.03374, +2 frames +0.11607
+  each scores best unshifted: the two clocks are aligned
+
+Verdict, from the sheet's rule:
+  Savitzky-Golay: does not improve on the present filter, loses on the hard accelerations, changes fewer than one arrow in 22
+  Butterworth: does not improve on the present filter, loses on the hard accelerations, draws more speed after the halt, changes fewer than one arrow in 22
+  Kalman RTS: does not improve on the present filter, loses on the hard accelerations, draws more speed after the halt, changes fewer than one arrow in 22
+  smoothing spline: does not improve on the present filter, loses on the hard accelerations, changes fewer than one arrow in 22
+  Whittaker-Henderson: does not improve on the present filter, loses on the hard accelerations, changes fewer than one arrow in 22
+  no family replaces savgol 11/2, which stays

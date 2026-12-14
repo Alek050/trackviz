@@ -1,0 +1,8 @@
+sheet smoothing.prereg.md sha256 b0ad3660ce68f499d7730a2e7fadab40f312fdb3e65a8b19d9fe062ee6f38ae4
+tracking: 20 matches, 19,334,986 player rows, 29,565 runs of a median 480 frames; 99.93% of the rows in runs of 51 frames or more
+  power of the step between two frames under 0.5 Hz 99.3%, under 1 Hz 99.9%; its lowest point between 0.9 and 1.5 Hz at 1.17 Hz
+  (m/s)²/Hz at 0.25 Hz 1.27179, 0.5 Hz 0.08024, 1 Hz 0.00138, 2 Hz 0.00038, 3 Hz 0.00061, 5 Hz 0.00038
+  from 3 Hz up, 1.11 times the power that rounding to the centimetre gives alone
+  autocorrelation of the second differences at lags 1 to 5, mean over the matches +0.41, +0.60, +0.50, +0.44, +0.37; lowest in any match +0.35 (white noise: -0.67, +0.17, 0)
+pose 1925299: 304,998 frames in common, a median 0.22 m from the tracked point; coherence with it 0.98 at 0.16 Hz, 0.95 at 0.31 Hz, 0.38 at 0.62 Hz, 0.02 at 0.94 Hz; its step's power over the tracking's at 1, 2, 3 and 5 Hz 10, 87, 38, 62
+pose 1996435: 313,024 frames in common, a median 0.20 m from the tracked point; coherence with it 0.99 at 0.16 Hz, 0.98 at 0.31 Hz, 0.53 at 0.62 Hz, 0.03 at 0.94 Hz; its step's power over the tracking's at 1, 2, 3 and 5 Hz 9, 83, 36, 56

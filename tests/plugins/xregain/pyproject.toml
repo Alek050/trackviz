@@ -1,0 +1,18 @@
+[project]
+name = "trackviz-xregain"
+version = "0.1.0"
+description = "A toy xRegain, the plugin trackviz's tests draw through its entry point."
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["trackviz[models]"]
+
+# the one line that makes the layer trackviz's: the registry reads this group
+[project.entry-points."trackviz.layers"]
+xregain = "trackviz_xregain:CounterPress"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["trackviz_xregain"]

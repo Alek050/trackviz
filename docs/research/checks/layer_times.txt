@@ -1,0 +1,25 @@
+match 1996435 loaded in 0.22 s; 31 tracked frames from 28063 to 28213, every 5
+layer                    first s  median ms   p90 ms  outputs
+accessible_space            0.16       21.8     22.9  Surface
+arrival_pressure            0.00        0.4      2.9  PerFrame
+block                       0.07        1.6      1.8  Marks
+cover_shadow                0.21      155.3    160.3  PerPlayer
+defensive_lines             0.00        0.4      1.8  Marks
+dominant_regions            0.00        1.9      2.1  Marks
+engagements                 0.00        1.2     12.3  PerPair
+formations                  0.16        1.8      2.3  Marks, PerPlayer
+last_line                   0.00        0.8      1.5  Marks
+marking                     0.01        4.4      5.5  PerPair
+movement                    0.00        1.4      1.4  Paths
+obso                        0.01        8.0      9.0  Surface
+offside                     0.02        3.0      3.1  Marks
+options_in_view             0.00        3.4     13.3  Marks
+pass_lines                  0.00        0.4      8.6  Marks, Marks
+passing_options             0.00        4.3     24.8  PerPair
+phases                      0.00        0.2      0.2  Marks
+pitch_control               0.01        5.1      5.3  Surface
+possession                  0.00        0.6      1.4  PerPlayer
+pressing_intensity          0.72        2.5      3.6  PerPair
+runs                        0.01       10.4     16.6  Paths
+vision                      0.47      410.4    427.0  Surface, Marks, PerPlayer
+22 of 22 layers ran

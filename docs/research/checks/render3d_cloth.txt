@@ -1,0 +1,12 @@
+3474 of the mesh's 20087 vertices are cloth, 2334 the shirt's; 2257 hang free, on a leash of a median 3.7 cm; 9965 edges
+simulated: 191 pose frames of 22 bodies, any point not a number: False
+the free points lie a median 1.98 cm from where they are drawn, p95 5.00; 24.7% of them at the end of their leash
+edges between two free points, as drawn: stretched a median -0.5%, p95 +15.5, p99 +33.0; 10.2% of them over 10%
+edges between two free points, simulated: stretched a median +0.2%, p95 +8.1, p99 +16.9; 3.3% of them over 10%
+the cloth inside the bare body, as drawn, over 60 bodies: 0.60% of its points deeper than 2 mm, the deepest 2.5 cm
+the cloth inside the bare body, simulated, over 60 bodies: 1.80% of its points deeper than 2 mm, the deepest 3.9 cm
+laid over its hull at rest: 299 points of the seat moved a median 0.36 cm, 5.56 at most
+the seat under the shorts' hull, the 170 measured bodies with the lowest 5% of roots, under 0.74 m: a median 2.18 cm as drawn, 2.68 simulated (shallower on 22%) and 2.37 laid over its hull (on 24%)
+the seat under the shorts' hull, 85 measured bodies evenly spread: a median 2.76 cm as drawn, 3.37 simulated (shallower on 11%) and 2.62 laid over its hull (on 56%)
+through a basis of 32 components and int8 codes the simulated cloth lies a median 5.69 mm off itself, p95 15.90, of offsets of a median 20.1 mm on the rest mesh
+through a basis of 64 components and int8 codes the simulated cloth lies a median 4.18 mm off itself, p95 12.14, of offsets of a median 20.1 mm on the rest mesh

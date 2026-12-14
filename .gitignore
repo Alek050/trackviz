@@ -1,0 +1,53 @@
+# Secrets
+.env
+.envrc
+credentials*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.uv/
+*.egg-info/
+build/
+dist/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Model artifacts
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.h5
+*.onnx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# The data. `data` with no slash so the symlink itself is ignored, not just a directory
+data
+
+# SkillCorner data the prototypes write next to themselves, and the renders their checks take of
+# it; the page templates stay tracked
+*.parquet
+docs/prototypes/**/shots/
+docs/prototypes/**/match/
+docs/prototypes/**/*.json
+docs/prototypes/**/*.npz
+docs/prototypes/**/*.html
+!docs/prototypes/**/page.html

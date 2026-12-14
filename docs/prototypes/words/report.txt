@@ -1,0 +1,15 @@
+write: 36 calls, 36 ok, 0 failed; output tokens by model {'claude-haiku-4-5-20251001': 457, 'claude-opus-5-5': 33778}
+check: 36 calls, 36 ok, 0 failed; output tokens by model {'claude-haiku-4-5-20251001': 539, 'claude-sonnet-5-5': 5929}
+control: 12 calls, 12 ok, 0 failed; output tokens by model {'claude-haiku-4-5-20251001': 150, 'claude-opus-5-5': 7855}
+check-control: 12 calls, 12 ok, 0 failed; output tokens by model {'claude-haiku-4-5-20251001': 166, 'claude-sonnet-5-5': 1248}
+check-plain: 36 calls, 36 ok, 0 failed; output tokens by model {'claude-haiku-4-5-20251001': 521, 'claude-sonnet-5-5': 7859}
+written: 1.000 of 108 classes right, 95% interval 1.000 to 1.000 over 12 moments, 36 paragraphs; 'not stated' 0
+  by quantity: final_third 1.000, passer 1.000, receiver 1.000
+  by moment: 1996435-10053 1.00, 1996435-14505 1.00, 1996435-15876 1.00, 1996435-18950 1.00, 1996435-21272 1.00, 1996435-22541 1.00, 1996435-25339 1.00, 1996435-29460 1.00, 1996435-45253 1.00, 1996435-48695 1.00, 1996435-54255 1.00, 1996435-56878 1.00
+no data: 0.000 of 36 classes right, 95% interval 0.000 to 0.000 over 12 moments, 12 paragraphs; 'not stated' 36
+  by quantity: final_third 0.000, passer 0.000, receiver 0.000
+  by moment: 1996435-10053 0.00, 1996435-14505 0.00, 1996435-15876 0.00, 1996435-18950 0.00, 1996435-21272 0.00, 1996435-22541 0.00, 1996435-25339 0.00, 1996435-29460 0.00, 1996435-45253 0.00, 1996435-48695 0.00, 1996435-54255 0.00, 1996435-56878 0.00
+written, read with no scale: 0.907 of 108 classes right, 95% interval 0.824 to 0.981 over 12 moments, 36 paragraphs; 'not stated' 0
+  by quantity: final_third 0.833, passer 1.000, receiver 0.889
+  by moment: 1996435-10053 1.00, 1996435-14505 0.78, 1996435-15876 1.00, 1996435-18950 0.67, 1996435-21272 0.67, 1996435-22541 0.78, 1996435-25339 1.00, 1996435-29460 1.00, 1996435-45253 1.00, 1996435-48695 1.00, 1996435-54255 1.00, 1996435-56878 1.00
+at random, each class as likely: 0.167

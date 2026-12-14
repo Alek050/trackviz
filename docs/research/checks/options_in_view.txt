@@ -1,0 +1,12 @@
+878 passes in match 1996435, 808 with the passer's head measured and options live, 1877 options
+
+a lattice twice as fine (0.125 m against 0.25 m): median 0.0003, p99 0.0032, max 0.0111
+a lattice twice as coarse (0.5 m against 0.25 m): median 0.0011, p99 0.0083, max 0.0175
+
+the head and shoulders from the run against the measured: median gap 0.18, p90 0.66; Spearman 0.406; on the same side of 0.5 on 67.7% (measured 41.7% in view, from the run 32.6%)
+  passer at 0 to 0.5 m/s: 145 options, median gap 0.45, same side 46.9%
+  passer at 0.5 to 1.5 m/s: 450 options, median gap 0.22, same side 60.9%
+  passer at 1.5 to 3 m/s: 596 options, median gap 0.18, same side 68.3%
+  passer at 3 to inf m/s: 686 options, median gap 0.12, same side 75.9%
+
+at frame 28168: P. Klimala 85%, J. Lolley 30%, A. Ouahim 48%

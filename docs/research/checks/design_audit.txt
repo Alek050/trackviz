@@ -1,0 +1,225 @@
+scale: 5.100 pt per metre on the standard canvas of 1996435 with its layer's title and credit, seen at its nominal size from 50 cm
+
+trackviz dark
+M1-M5 space           on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 76 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.18 [M5]
+M1-M5 dangerous_space on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 48 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.95 [M5]
+M1-M5 vision          on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 45 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.13 [M5]
+M1/M6 two-team on stage     over 20 matches: CV median 0.06, worst 0.06; arms' worst asymmetry 9%; Crameri's map in 15; centre L* 5, chroma 0 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on stage    : arms' CV 0.00, worst asymmetry 25%, ends 8.1 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 37 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.66 [M5]
+M1-M5 dangerous_space on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 8 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.63 [M5]
+M1-M5 vision          on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 6 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.79 [M5]
+M1/M6 two-team on turf      over 20 matches: CV median 0.03, worst 0.37; arms' worst asymmetry 57%; Crameri's map in 15; centre L* 48, chroma 47 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf     : arms' CV 0.00, worst asymmetry 3%, ends 28.2 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 41 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.64 [M5]
+M1-M5 dangerous_space on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 12 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.63 [M5]
+M1-M5 vision          on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 11 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.74 [M5]
+M1/M6 two-team on turf_dark over 20 matches: CV median 0.04, worst 0.30; arms' worst asymmetry 49%; Crameri's map in 15; centre L* 43, chroma 43 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf_dark: arms' CV 0.00, worst asymmetry 5%, ends 29.3 apart for a colour-blind reader [meets the check's 8]
+M1/M6 tiles danger|safe over their base #383838: arms' CV 0.00, worst asymmetry 28%, ends 8.0 apart for a colour-blind reader [meets the check's 8]; the base on the stage 1.60:1 [M9's 3:1]
+M1 references, CV: batlow 0.02, berlin 0.18, vik 0.17, viridis 0.16, cividis 0.15
+M7 lines 0.3 m = 0.062 deg: pairs under 1 JND: none
+M7 a lane's edges, 1.2 pt = 0.0485 deg (under the fitted 0.05, so at most): safe/danger protan 3.70, deutan 1.65 JND, each edge named in the legend and, asked, by its receiver (`tags=`)
+M8 texts under WCAG 1.4.3: none
+M9 graphics, WCAG 1.4.11: options lane on stage 1.301:1 at its floor, 3.138:1 at full strength, uncased (its values in the table); marking lane on stage 1.954:1 at its floor, 9.444:1 at full strength, uncased (its values in the table); pressure lane on stage 1.322:1 at its floor, 3.374:1 at full strength, uncased (no table); a polygon's fill on stage 2.25:1 (its edge full); options lane on turf 1.021:1 at its floor, 1.165:1 at full strength, cased in #121212 (its values in the table); marking lane on turf 1.482:1 at its floor, 3.203:1 at full strength, uncased (its values in the table); pressure lane on turf 1.014:1 at its floor, 1.162:1 at full strength, cased in #121212 (no table); a polygon's fill on turf 1.54:1 (its edge full); options lane on turf_dark 1.066:1 at its floor, 1.340:1 at full strength, cased in #121212 (its values in the table); marking lane on turf_dark 1.568:1 at its floor, 3.725:1 at full strength, uncased (its values in the table); pressure lane on turf_dark 1.029:1 at its floor, 1.347:1 at full strength, cased in #121212 (no table); a polygon's fill on turf_dark 1.65:1 (its edge full); pitch lines on stage 3.67:1; chalk on turf 4.44:1
+M10 40 kits: 13 under 3:1 on the stage (cased); home and away under 8 for a colour-blind reader in 0: none; shirts under 8 from the offside red: Macarthur FC #808080 4.3; Western Sydney #FF0000 6.5; tokens 0.54 deg, home/away worst 3.09 JND (Szafir)
+M11 stage HSV S 0% V 7% [misses]; panel HSV S 0% V 15% [meets]; turf L* 48 chroma 47
+
+trackviz light
+M1-M5 space           on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 11 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 1.25 [M5]
+M1-M5 dangerous_space on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 39 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 1.26 [M5]
+M1-M5 vision          on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 41 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 1.61 [M5]
+M1/M6 two-team on stage     over 20 matches: CV median 0.00, worst 0.09; arms' worst asymmetry 9%; Crameri's map in 16; centre L* 100, chroma 0 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on stage    : arms' CV 0.00, worst asymmetry 9%, ends 12.9 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 37 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.66 [M5]
+M1-M5 dangerous_space on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 8 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.63 [M5]
+M1-M5 vision          on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 6 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.79 [M5]
+M1/M6 two-team on turf      over 20 matches: CV median 0.04, worst 0.42; arms' worst asymmetry 63%; Crameri's map in 16; centre L* 48, chroma 47 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf     : arms' CV 0.00, worst asymmetry 3%, ends 28.2 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 41 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.64 [M5]
+M1-M5 dangerous_space on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 12 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.63 [M5]
+M1-M5 vision          on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 11 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.74 [M5]
+M1/M6 two-team on turf_dark over 20 matches: CV median 0.03, worst 0.36; arms' worst asymmetry 55%; Crameri's map in 16; centre L* 43, chroma 43 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf_dark: arms' CV 0.00, worst asymmetry 5%, ends 29.3 apart for a colour-blind reader [meets the check's 8]
+M1/M6 tiles danger|safe over their base #c9c9c9: arms' CV 0.00, worst asymmetry 5%, ends 18.5 apart for a colour-blind reader [meets the check's 8]; the base on the stage 1.66:1 [M9's 3:1]
+M1 references, CV: batlow 0.02, berlin 0.18, vik 0.17, viridis 0.16, cividis 0.15
+M7 lines 0.3 m = 0.062 deg: pairs under 1 JND: none
+M7 a lane's edges, 1.2 pt = 0.0485 deg (under the fitted 0.05, so at most): safe/danger protan 3.70, deutan 1.65 JND, each edge named in the legend and, asked, by its receiver (`tags=`)
+M8 texts under WCAG 1.4.3: none
+M9 graphics, WCAG 1.4.11: options lane on stage 1.300:1 at its floor, 2.506:1 at full strength, cased in #121212 (its values in the table); marking lane on stage 1.622:1 at its floor, 7.573:1 at full strength, uncased (its values in the table); pressure lane on stage 1.304:1 at its floor, 2.456:1 at full strength, cased in #121212 (no table); a polygon's fill on stage 1.13:1 (its edge full); options lane on turf 1.021:1 at its floor, 1.165:1 at full strength, cased in #121212 (its values in the table); marking lane on turf 1.374:1 at its floor, 2.861:1 at full strength, cased in #f9f9f9 (its values in the table); pressure lane on turf 1.014:1 at its floor, 1.162:1 at full strength, cased in #121212 (no table); a polygon's fill on turf 1.54:1 (its edge full); options lane on turf_dark 1.066:1 at its floor, 1.340:1 at full strength, cased in #121212 (its values in the table); marking lane on turf_dark 1.330:1 at its floor, 2.493:1 at full strength, cased in #f9f9f9 (its values in the table); pressure lane on turf_dark 1.029:1 at its floor, 1.347:1 at full strength, cased in #121212 (no table); a polygon's fill on turf_dark 1.65:1 (its edge full); pitch lines on stage 3.59:1
+M10 40 kits: 23 under 3:1 on the stage (cased); home and away under 8 for a colour-blind reader in 0: none; shirts under 8 from the offside red: Macarthur FC #808080 4.3; Western Sydney #FF0000 6.5; tokens 0.54 deg, home/away worst 3.09 JND (Szafir)
+M11 stage HSV S 0% V 100% [meets]; panel HSV S 0% V 95% [misses]; turf L* 48 chroma 47
+
+skillcorner dark
+M1-M5 space           on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 75 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.24 [M5]
+M1-M5 dangerous_space on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 39 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.53 [M5]
+M1-M5 vision          on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 48 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.74 [M5]
+M1/M6 two-team on stage     over 20 matches: CV median 0.06, worst 0.06; arms' worst asymmetry 9%; Crameri's map in 15; centre L* 5, chroma 0 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on stage    : arms' CV 0.00, worst asymmetry 20%, ends 8.0 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 36 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.76 [M5]
+M1-M5 dangerous_space on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 7 [M3, Datawrapper's mean 69]; more is darker [M4 misses]; OVI 2.23 [M5]
+M1-M5 vision          on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 9 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.43 [M5]
+M1/M6 two-team on turf      over 20 matches: CV median 0.03, worst 0.37; arms' worst asymmetry 57%; Crameri's map in 15; centre L* 48, chroma 47 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf     : arms' CV 0.00, worst asymmetry 3%, ends 34.3 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 41 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.74 [M5]
+M1-M5 dangerous_space on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 8 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 2.23 [M5]
+M1-M5 vision          on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 14 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.38 [M5]
+M1/M6 two-team on turf_dark over 20 matches: CV median 0.04, worst 0.30; arms' worst asymmetry 49%; Crameri's map in 15; centre L* 43, chroma 43 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf_dark: arms' CV 0.00, worst asymmetry 5%, ends 36.2 apart for a colour-blind reader [meets the check's 8]
+M1/M6 tiles danger|safe over their base #383838: arms' CV 0.00, worst asymmetry 18%, ends 8.0 apart for a colour-blind reader [meets the check's 8]; the base on the stage 1.60:1 [M9's 3:1]
+M1 references, CV: batlow 0.02, berlin 0.18, vik 0.17, viridis 0.16, cividis 0.15
+M7 lines 0.3 m = 0.062 deg: pairs under 1 JND: none
+M7 a lane's edges, 1.2 pt = 0.0485 deg (under the fitted 0.05, so at most): safe/danger protan 3.36, deutan 1.83 JND, each edge named in the legend and, asked, by its receiver (`tags=`)
+M8 texts under WCAG 1.4.3: none
+M9 graphics, WCAG 1.4.11: options lane on stage 1.341:1 at its floor, 3.445:1 at full strength, uncased (its values in the table); marking lane on stage 1.954:1 at its floor, 9.444:1 at full strength, uncased (its values in the table); pressure lane on stage 1.178:1 at its floor, 2.530:1 at full strength, cased in #f9f9f9 (no table); a polygon's fill on stage 2.24:1 (its edge full); options lane on turf 1.046:1 at its floor, 1.252:1 at full strength, cased in #121212 (its values in the table); marking lane on turf 1.482:1 at its floor, 3.203:1 at full strength, uncased (its values in the table); pressure lane on turf 1.201:1 at its floor, 1.226:1 at full strength, cased in #f9f9f9 (no table); a polygon's fill on turf 1.54:1 (its edge full); options lane on turf_dark 1.106:1 at its floor, 1.456:1 at full strength, cased in #121212 (its values in the table); marking lane on turf_dark 1.568:1 at its floor, 3.725:1 at full strength, uncased (its values in the table); pressure lane on turf_dark 1.155:1 at its floor, 1.051:1 at full strength, cased in #f9f9f9 (no table); a polygon's fill on turf_dark 1.65:1 (its edge full); pitch lines on stage 3.67:1; chalk on turf 4.44:1
+M10 40 kits: 13 under 3:1 on the stage (cased); home and away under 8 for a colour-blind reader in 0: none; shirts under 8 from the offside red: Western Sydney #CD0000 4.8; Western Sydney #FF0000 2.9; Western United #239536 4.3; tokens 0.54 deg, home/away worst 3.09 JND (Szafir)
+M11 stage HSV S 0% V 7% [misses]; panel HSV S 0% V 15% [meets]; turf L* 48 chroma 47
+
+skillcorner light
+M1-M5 space           on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 11 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 1.34 [M5]
+M1-M5 dangerous_space on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 49 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 2.01 [M5]
+M1-M5 vision          on stage     CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 38 [M3, Datawrapper's mean 69]; more is darker [M4 meets]; OVI 1.02 [M5]
+M1/M6 two-team on stage     over 20 matches: CV median 0.00, worst 0.09; arms' worst asymmetry 9%; Crameri's map in 16; centre L* 100, chroma 0 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on stage    : arms' CV 0.00, worst asymmetry 9%, ends 12.7 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 36 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.76 [M5]
+M1-M5 dangerous_space on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 7 [M3, Datawrapper's mean 69]; more is darker [M4 misses]; OVI 2.23 [M5]
+M1-M5 vision          on turf      CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 9 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.43 [M5]
+M1/M6 two-team on turf      over 20 matches: CV median 0.04, worst 0.42; arms' worst asymmetry 63%; Crameri's map in 16; centre L* 48, chroma 47 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf     : arms' CV 0.00, worst asymmetry 3%, ends 34.3 apart for a colour-blind reader [meets the check's 8]
+M1-M5 space           on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 41 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 0.74 [M5]
+M1-M5 dangerous_space on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* NOT monotone [M2], range 8 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 2.23 [M5]
+M1-M5 vision          on turf_dark CV 0.00 [meets Crameri's worst 0.18]; first fifth 20% of the ΔE; L* monotone [M2], range 14 [M3, Datawrapper's mean 69]; more is lighter [M4 meets]; OVI 1.38 [M5]
+M1/M6 two-team on turf_dark over 20 matches: CV median 0.03, worst 0.36; arms' worst asymmetry 55%; Crameri's map in 16; centre L* 43, chroma 43 [Muth 2018: light grey, not white]
+M1/M6 two-sided danger|safe on turf_dark: arms' CV 0.00, worst asymmetry 5%, ends 36.2 apart for a colour-blind reader [meets the check's 8]
+M1/M6 tiles danger|safe over their base #c9c9c9: arms' CV 0.00, worst asymmetry 8%, ends 20.3 apart for a colour-blind reader [meets the check's 8]; the base on the stage 1.66:1 [M9's 3:1]
+M1 references, CV: batlow 0.02, berlin 0.18, vik 0.17, viridis 0.16, cividis 0.15
+M7 lines 0.3 m = 0.062 deg: pairs under 1 JND: none
+M7 a lane's edges, 1.2 pt = 0.0485 deg (under the fitted 0.05, so at most): safe/danger protan 3.36, deutan 1.83 JND, each edge named in the legend and, asked, by its receiver (`tags=`)
+M8 texts under WCAG 1.4.3: none
+M9 graphics, WCAG 1.4.11: options lane on stage 1.266:1 at its floor, 2.315:1 at full strength, cased in #121212 (its values in the table); marking lane on stage 1.622:1 at its floor, 7.573:1 at full strength, uncased (its values in the table); pressure lane on stage 1.445:1 at its floor, 3.441:1 at full strength, uncased (no table); a polygon's fill on stage 1.13:1 (its edge full); options lane on turf 1.046:1 at its floor, 1.252:1 at full strength, cased in #121212 (its values in the table); marking lane on turf 1.374:1 at its floor, 2.861:1 at full strength, cased in #f9f9f9 (its values in the table); pressure lane on turf 1.201:1 at its floor, 1.226:1 at full strength, cased in #f9f9f9 (no table); a polygon's fill on turf 1.54:1 (its edge full); options lane on turf_dark 1.106:1 at its floor, 1.456:1 at full strength, cased in #121212 (its values in the table); marking lane on turf_dark 1.330:1 at its floor, 2.493:1 at full strength, cased in #f9f9f9 (its values in the table); pressure lane on turf_dark 1.155:1 at its floor, 1.051:1 at full strength, cased in #f9f9f9 (no table); a polygon's fill on turf_dark 1.65:1 (its edge full); pitch lines on stage 3.59:1
+M10 40 kits: 23 under 3:1 on the stage (cased); home and away under 8 for a colour-blind reader in 0: none; shirts under 8 from the offside red: Western Sydney #CD0000 4.8; Western Sydney #FF0000 2.9; Western United #239536 4.3; tokens 0.54 deg, home/away worst 3.09 JND (Szafir)
+M11 stage HSV S 0% V 100% [meets]; panel HSV S 0% V 95% [misses]; turf L* 48 chroma 47
+
+M12 title 20.31 pt = 27.1 px, x-height 0.409 deg [meets 0.2]
+M12 label 10.15 pt = 13.5 px, x-height 0.204 deg [meets 0.2]
+M12 chip 9.31 pt = 12.4 px, cap-height 0.263 deg [meets 0.2]
+M12 body 11.00 pt = 14.7 px, x-height 0.243 deg [meets 0.2]
+M12 value 11.00 pt = 14.7 px, x-height 0.243 deg [meets 0.2]
+M12 caption 9.31 pt = 12.4 px, x-height 0.205 deg [meets 0.2]
+M12 tag 5.83 pt = 7.8 px, x-height 0.117 deg [under 0.2, needs the figure 1.70x] [under 12 px]
+M12 shirt number 5.83 pt = 7.8 px, cap-height 0.165 deg [under 0.2, needs the figure 1.21x] [under 12 px]
+M13 5 sizes 5.83, 9.31, 10.15, 11, 20.31 pt, each over the last: 1.60, 1.09, 1.08, 1.85
+M14 Inter's digits: 9 advance widths, proportional by default; tnum offered
+
+M15 surface-two-teams trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#afaf00']
+M15 surface-one-team  trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3cfe6c']
+M15 per-player        trackviz    dark  4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair          trackviz    dark  7 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#3cfe6c', '#f05465'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-line        trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc']
+M15 marks-polygons    trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#afaf00']
+M15 paths             trackviz    dark  4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff']
+M15 per-pair-marking  trackviz    dark  4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-pressing trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#f05465'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 surface-vision    trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc']
+M15 marks-pass-lines  trackviz    dark  6 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#afaf00', '#3480fc']
+M15 paths-runs        trackviz    dark  4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff']
+M15 paths-runs-moment trackviz    dark  4 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-possession trackviz    dark  5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#f05465'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-engagements trackviz    dark  5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#f05465'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-phase       trackviz    dark  4 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00']
+M15 marks-last-line   trackviz    dark  5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#afaf00']
+M15 tiles-star        trackviz    dark  8 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#38453b', '#493b3c', '#39543f', '#613e42'] | M16 no table
+M15 per-frame         trackviz    dark  6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#afaf00', '#f05465'] | M16 no table
+M15 marks-formations  trackviz    dark  5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#afaf00'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 preset-half       trackviz    dark  8 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#f05465', '#3cfe6c', '#afaf00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-in-view trackviz    dark  6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#26477d'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 moved-frame       trackviz    dark  6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#f05465', '#afaf00'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 map-move          trackviz    dark  2 data colours ['#f05465', '#5dacfc'] | M16 no table
+M15 map-runs          trackviz    dark  0 data colours []
+M15 map-line-breaks   trackviz    dark  2 data colours ['#5dacfc', '#afaf00']
+M15 map-presses       trackviz    dark  1 data colours ['#f05465']
+M15 map-zones         trackviz    dark  2 data colours ['#5dacfc', '#afaf00']
+M15 surface-two-teams trackviz    light 6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#999900', '#4796e4']
+M15 surface-one-team  trackviz    light 5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3cfe6c']
+M15 per-player        trackviz    light 4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair          trackviz    light 7 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#3cfe6c', '#f05465'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-line        trackviz    light 5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc']
+M15 marks-polygons    trackviz    light 6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#4796e4', '#999900']
+M15 paths             trackviz    light 4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff']
+M15 per-pair-marking  trackviz    light 4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-pressing trackviz    light 5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#f05465'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 surface-vision    trackviz    light 5 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc']
+M15 marks-pass-lines  trackviz    light 6 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#999900', '#3480fc']
+M15 paths-runs        trackviz    light 4 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff']
+M15 paths-runs-moment trackviz    light 4 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-possession trackviz    light 5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#f05465'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-engagements trackviz    light 5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#f05465'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-phase       trackviz    light 4 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00']
+M15 marks-last-line   trackviz    light 5 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#999900']
+M15 tiles-star        trackviz    light 7 data colours ['#823db0', '#60afff', '#fc8f3a', '#ffff00', '#c1ccc4', '#ccbfc0', '#d1b2b5'] | M16 no table
+M15 per-frame         trackviz    light 7 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#4796e4', '#999900', '#f05465'] | M16 no table
+M15 marks-formations  trackviz    light 6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#4796e4', '#999900'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 preset-half       trackviz    light 9 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#f05465', '#3cfe6c', '#4796e4', '#999900'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-in-view trackviz    light 6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#3480fc', '#9bc2ff'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 moved-frame       trackviz    light 6 data colours ['#fc8f3a', '#ffff00', '#823db0', '#60afff', '#f05465', '#999900'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 map-move          trackviz    light 2 data colours ['#f05465', '#4796e4'] | M16 no table
+M15 map-runs          trackviz    light 0 data colours []
+M15 map-line-breaks   trackviz    light 2 data colours ['#4796e4', '#999900']
+M15 map-presses       trackviz    light 1 data colours ['#f05465']
+M15 map-zones         trackviz    light 2 data colours ['#4796e4', '#999900']
+M15 surface-two-teams skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#afaf00']
+M15 surface-one-team  skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#32fe6b']
+M15 per-player        skillcorner dark  4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair          skillcorner dark  7 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#32fe6b', '#e51717'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-line        skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb']
+M15 marks-polygons    skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#afaf00']
+M15 paths             skillcorner dark  4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff']
+M15 per-pair-marking  skillcorner dark  4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-pressing skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#e51717'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 surface-vision    skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb']
+M15 marks-pass-lines  skillcorner dark  6 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#afaf00', '#7281fb']
+M15 paths-runs        skillcorner dark  4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff']
+M15 paths-runs-moment skillcorner dark  4 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-possession skillcorner dark  5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#e51717'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-engagements skillcorner dark  5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#e51717'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-phase       skillcorner dark  4 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00']
+M15 marks-last-line   skillcorner dark  5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#afaf00']
+M15 tiles-star        skillcorner dark  8 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#38433b', '#453636', '#374e3e', '#583232'] | M16 no table
+M15 per-frame         skillcorner dark  6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#afaf00', '#e51717'] | M16 no table
+M15 marks-formations  skillcorner dark  5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#afaf00'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 preset-half       skillcorner dark  8 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#e51717', '#32fe6b', '#afaf00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-in-view skillcorner dark  6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#3e477d'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 moved-frame       skillcorner dark  6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#e51717', '#afaf00'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 map-move          skillcorner dark  2 data colours ['#e51717', '#5dacfc'] | M16 no table
+M15 map-runs          skillcorner dark  0 data colours []
+M15 map-line-breaks   skillcorner dark  2 data colours ['#5dacfc', '#afaf00']
+M15 map-presses       skillcorner dark  1 data colours ['#e51717']
+M15 map-zones         skillcorner dark  2 data colours ['#5dacfc', '#afaf00']
+M15 surface-two-teams skillcorner light 6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#999900', '#4796e4']
+M15 surface-one-team  skillcorner light 5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#32fe6b']
+M15 per-player        skillcorner light 4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair          skillcorner light 7 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#32fe6b', '#e51717'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-line        skillcorner light 5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb']
+M15 marks-polygons    skillcorner light 6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#4796e4', '#999900']
+M15 paths             skillcorner light 4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff']
+M15 per-pair-marking  skillcorner light 4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-pressing skillcorner light 5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#e51717'] | M16 2 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 surface-vision    skillcorner light 5 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb']
+M15 marks-pass-lines  skillcorner light 6 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#999900', '#7281fb']
+M15 paths-runs        skillcorner light 4 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff']
+M15 paths-runs-moment skillcorner light 4 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-possession skillcorner light 5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#e51717'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-pair-engagements skillcorner light 5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#e51717'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 marks-phase       skillcorner light 4 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00']
+M15 marks-last-line   skillcorner light 5 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#999900']
+M15 tiles-star        skillcorner light 7 data colours ['#a02899', '#60afff', '#fc8f3a', '#ffff00', '#c1ccc4', '#cbbebe', '#cdb0b0'] | M16 no table
+M15 per-frame         skillcorner light 7 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#4796e4', '#999900', '#e51717'] | M16 no table
+M15 marks-formations  skillcorner light 6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#4796e4', '#999900'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 preset-half       skillcorner light 9 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#e51717', '#32fe6b', '#4796e4', '#999900'] | M16 3 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 per-player-in-view skillcorner light 6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#7281fb', '#b4c2ff'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 moved-frame       skillcorner light 6 data colours ['#fc8f3a', '#ffff00', '#a02899', '#60afff', '#e51717', '#999900'] | M16 1 columns, each one's ink ending within 0.000 pt [meets half a pixel at 200 dpi]; decimals one per column in all; figures tabular; 0 lines among the rows
+M15 map-move          skillcorner light 2 data colours ['#e51717', '#4796e4'] | M16 no table
+M15 map-runs          skillcorner light 0 data colours []
+M15 map-line-breaks   skillcorner light 2 data colours ['#4796e4', '#999900']
+M15 map-presses       skillcorner light 1 data colours ['#e51717']
+M15 map-zones         skillcorner light 2 data colours ['#4796e4', '#999900']

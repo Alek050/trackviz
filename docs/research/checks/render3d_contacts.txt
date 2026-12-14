@@ -1,0 +1,16 @@
+══ 1925299: 47845 frames with the ball, 80 min, frames 44204 to 44300 left out; 1045 possessions, 959 of them end in a pass, a shot or a clearance, 61 of those marked as headers ══
+  with no listed touch within 3 frames (35624 frames) the ball's velocity across the turf gains or turns a median 0.84, p90 3.95 and p99 13.13 m/s
+  within 3 frames of the events' receptions: p10 1.1, p25 2.2, median 4.1 m/s; under 1 m/s 8%, under 4 m/s 49%
+  within 3 frames of the events' kicks: p10 6.2, p25 8.7, median 12.0 m/s; under 1 m/s 0%, under 4 m/s 4%
+  from a kick's event to the ball's nearest change of 4 m/s or more (927 kicks with one within 3 frames): the same frame 49%, within 1 frame 90%, within 2 96%; the change before the event 29%, after it 22%
+  changes of 4 m/s or more with no listed touch within 3 frames: 685, 8.6 a minute; with the ball in play 469, 5.9 a minute
+  the tracked ball to the tracked point of the player who plays it, kicks with the ball on the turf (n=858): median 1.20, p90 2.16, p95 3.19 m; p95, what the viewer's reach takes, 3.19 m
+  the tracked ball to the tracked point of the player who plays it, kicks marked as headers (n=61): median 1.76, p90 3.88, p95 4.53 m; p90, what the viewer's reach takes, 3.88 m
+══ 1996435: 43531 frames with the ball, 73 min; 996 possessions, 918 of them end in a pass, a shot or a clearance, 39 of those marked as headers ══
+  with no listed touch within 3 frames (32185 frames) the ball's velocity across the turf gains or turns a median 0.84, p90 3.93 and p99 13.53 m/s
+  within 3 frames of the events' receptions: p10 1.0, p25 2.0, median 4.3 m/s; under 1 m/s 10%, under 4 m/s 48%
+  within 3 frames of the events' kicks: p10 6.0, p25 8.6, median 11.6 m/s; under 1 m/s 0%, under 4 m/s 4%
+  from a kick's event to the ball's nearest change of 4 m/s or more (889 kicks with one within 3 frames): the same frame 51%, within 1 frame 90%, within 2 96%; the change before the event 31%, after it 18%
+  changes of 4 m/s or more with no listed touch within 3 frames: 598, 8.2 a minute; with the ball in play 416, 5.7 a minute
+  the tracked ball to the tracked point of the player who plays it, kicks with the ball on the turf (n=834): median 1.18, p90 2.11, p95 2.77 m; p95, what the viewer's reach takes, 2.77 m
+  the tracked ball to the tracked point of the player who plays it, kicks marked as headers (n=39): median 2.10, p90 3.74, p95 4.60 m; p90, what the viewer's reach takes, 3.74 m

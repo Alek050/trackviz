@@ -1,0 +1,6 @@
+clip_arrays.npz: 3396 fitted body-frames; eyes 1.59 m over the turf at the median; gaze pitch p10 / median / p90 -31.1 / -16.7 / -8.1 deg, 0% of them over the horizon
+  the ball inside the wedge on 3177 of them (94%); over 2 m on 475, 444 of those in the wedge; its top 3.09 m
+  past 5 m in the wedge (2829): the ball sits a median +11.7 deg from the gaze and -5.0 deg from the horizon
+  about the head, 60 over and 75 under: the ball over the field on 14, under it on 0 (0.4% of the wedge's)
+  about the horizon, 60 over and 75 under: the ball over the field on 0, under it on 15 (0.5% of the wedge's)
+  about the head raised 11.7 deg, 60 over and 75 under: the ball over the field on 5, under it on 3 (0.3% of the wedge's)

@@ -1,0 +1,135 @@
+match 1996435, 2544.4 s in all; 0 readings of the card did not parse
+
+before: its stages hold 17.5 s, the card at 1026 MiB at most
+stage                                          calls    own s  total s  cores  card %  reads  RSS GiB
+load the match                                     1     17.5     17.5   0.96       0     29     6.36
+  timeline                                         1      0.0      0.0   1.04       -      0     0.00
+
+window 1: its stages hold 1314.7 s, the card at 14536 MiB at most
+the build prints 1314.8 s for it: 0.1 s, 0.00%, unassigned
+stage                                          calls    own s  total s  cores  card %  reads  RSS GiB
+window                                             1      0.1   1314.7   1.04       -      0     8.05
+  window data                                      1      0.2   1175.8   1.09       -      0     5.62
+    ball                                           1      2.1    620.7   1.05      20      5     9.52
+      flight fit                                  58    610.3    613.9   1.05       0   1068     9.29
+        fly                                       84      3.6      3.6   1.05       0      3     9.29
+      body points                                174      0.5      3.2   1.24       0      1     9.29
+        skin                                     296      2.7      2.7   1.25       0      2     9.29
+      aside                                      214      0.0      1.2   1.02       -      0     0.00
+        against                                 3424      1.2      1.2   1.04      11      3     9.29
+      carry touches                                4      0.2      0.2   1.05       5      1     9.52
+      against                                     35      0.0      0.0   1.05       -      0     0.00
+      contact                                     48      0.0      0.0   1.05       -      0     0.00
+      strike                                      17      0.0      0.0   1.05       -      0     0.00
+      changes                                      1      0.0      0.0   1.05       -      0     0.00
+    bodies                                         1      0.4    548.9   1.04       2      1     7.41
+      plant                                        2    246.5    250.0   1.04      97    407     7.02
+        ground                                     2      0.1      3.5   1.03       -      0     0.00
+          skin                                   496      3.4      3.4   1.04      70      6     7.02
+      fit                                          1    248.8    248.8   1.05      97    453     6.91
+      give way                                     1     24.5     24.5   2.09       0     44     6.99
+        skin                                       3      0.0      0.0   2.00       -      0     0.00
+      body flight                                  2      1.6     14.2   1.09      14      3     7.66
+        ground                                     4      0.1      7.9   1.45       -      0     0.00
+          skin                                   992      7.7      7.7   2.34      60     14     7.32
+        skin                                     498      4.7      4.7   2.60      62      9     6.97
+      correctives basis                            1      6.0      6.0   1.03     100     11     7.20
+      ground                                       2      0.0      2.7   2.28       -      0     0.00
+        skin                                     346      2.7      2.7   2.27      69      6     7.22
+      correctives coded                            1      0.5      1.5   1.05      84      1     7.21
+        correctives exact                        124      1.0      1.0   2.33      67      1     7.21
+      correctives exact                            2      0.3      0.3   2.31      28      1     0.00
+      quantize                                     1      0.3      0.3   1.05       -      0     7.03
+      motion                                       1      0.1      0.1   1.04       -      0     0.00
+      stance                                       1      0.1      0.1   0.52       -      0     0.00
+    bodies as drawn                                1      1.5      3.5   1.03      43      4     9.03
+      skin                                       248      2.1      2.1   2.23      52      2     8.31
+    strides lent                                   1      0.0      2.4   1.08       -      0     0.00
+      strides dress                                1      2.4      2.4   1.08       0      5     6.15
+    offside                                        1      0.1      0.1   1.04       -      0     0.00
+      law 11                                       1      0.0      0.0   1.04       -      0     0.00
+    timeline                                       1      0.0      0.0   1.04       -      0     0.00
+    pose rows                                      1      0.0      0.0   1.08       -      0     0.00
+    events                                         1      0.0      0.0   1.04       -      0     0.00
+    tracking                                       1      0.0      0.0   1.09       -      0     0.00
+    facing                                         1      0.0      0.0   1.07       -      0     0.00
+    drawn bodies                                   1      0.0      0.0   1.05       -      0     0.00
+  layers                                           1     10.0    135.0   1.06       0     17     5.61
+    layers run                                   537    123.9    124.8   1.28       0    230     5.96
+      law 11                                     452      1.0      1.0   1.05       -      0     5.57
+    scene load                                     1      0.2      0.2   1.38       0      1     0.00
+      timeline                                     1      0.0      0.0   1.11       -      0     0.00
+  pack the binary                                  1      3.8      3.8   1.01       0      7     8.05
+  tracking                                         1      0.0      0.0   1.11       -      0     0.00
+  flights data                                     2      0.0      0.0   1.04       -      0     0.00
+  extents                                          1      0.0      0.0   1.01       -      0     0.00
+write                                              6      0.0      0.0   1.44       -      0     0.00
+
+window 2: its stages hold 1205.9 s, the card at 14542 MiB at most
+the build prints 1205.9 s for it: 0.0 s, 0.00%, unassigned
+stage                                          calls    own s  total s  cores  card %  reads  RSS GiB
+window                                             1      0.1   1205.9   1.05      77      1     7.33
+  window data                                      1      0.1   1073.4   1.08       0      1     0.00
+    bodies                                         1      0.3    602.3   1.05      37      1     7.38
+      fit                                          1    300.4    300.4   1.05      98    542     7.38
+      plant                                        2    262.5    266.3   1.05      98    413     7.38
+        ground                                     2      0.1      3.9   1.09       -      0     0.00
+          skin                                   532      3.8      3.8   1.05      75      8     7.38
+      give way                                     1     16.9     16.9   2.10       0     31     7.38
+        skin                                       2      0.0      0.0   1.44       -      0     0.00
+      body flight                                  2      1.4     14.0   1.09      38      3     7.55
+        ground                                     4      0.1      7.9   2.12       -      0     0.00
+          skin                                  1064      7.8      7.8   2.33      64     14     7.38
+        skin                                     534      4.7      4.7   2.60      67      8     7.38
+      ground                                       2      0.0      2.5   1.94       -      0     0.00
+        skin                                     334      2.5      2.5   2.50      69      5     7.38
+      correctives coded                            1      0.6      1.5   1.06      77      1     7.38
+        correctives exact                        133      1.0      1.0   2.72      45      2     0.00
+      quantize                                     1      0.2      0.2   1.05       -      0     0.00
+      motion                                       1      0.1      0.1   1.20       -      0     0.00
+      correctives exact                            1      0.0      0.0   2.77       -      0     0.00
+      stance                                       1      0.0      0.0   3.53       -      0     0.00
+    ball                                           1      2.4    466.8   1.05      21      5     8.93
+      flight fit                                 153    451.0    456.2   1.05       0    786     8.93
+        fly                                      267      5.1      5.1   1.05       -      0     8.93
+      body points                                397      0.6      4.4   1.15       -      0     0.00
+        skin                                     648      3.8      3.8   1.15      10     10     9.13
+      aside                                      495      0.1      3.1   1.03       -      0     0.00
+        against                                 7920      3.0      3.0   1.05       5      6     8.93
+      carry touches                                9      0.6      0.6   1.04       4      2     8.93
+      against                                     80      0.0      0.0   1.05       -      0     0.00
+      contact                                     77      0.0      0.0   1.05       -      0     0.00
+      strike                                      21      0.0      0.0   1.05       -      0     0.00
+      changes                                      1      0.0      0.0   1.05       -      0     0.00
+    bodies as drawn                                1      1.3      3.4   1.06      29      2     9.17
+      skin                                       266      2.1      2.1   2.51      54      4     7.78
+    strides lent                                   1      0.0      0.7   1.05       -      0     0.00
+      strides dress                                1      0.7      0.7   1.05       0      1     7.38
+    offside                                        1      0.1      0.1   1.05       -      0     8.66
+      law 11                                       1      0.0      0.0   1.05       -      0     0.00
+    pose rows                                      1      0.0      0.0   1.05       -      0     0.00
+    timeline                                       1      0.0      0.0   1.05       -      0     0.00
+    events                                         1      0.0      0.0   1.05       -      0     0.00
+    tracking                                       1      0.0      0.0   1.00       -      0     0.00
+    facing                                         1      0.0      0.0   1.05       -      0     0.00
+    drawn bodies                                   1      0.0      0.0   1.05       -      0     0.00
+  layers                                           1     10.5    128.2   1.02       0     17     7.38
+    layers run                                   537    116.4    117.5   1.31       0    207     7.36
+      law 11                                     537      1.1      1.1   1.05       0      1     7.36
+    scene load                                     1      0.2      0.2   1.66       2      1     0.00
+      timeline                                     1      0.0      0.0   1.01       -      0     0.00
+  pack the binary                                  1      3.8      3.8   1.05       0      7     7.33
+  join to the window before                        1      0.0      0.2   1.05       -      0     0.00
+    ground                                         1      0.0      0.2   1.05       -      0     0.00
+      skin                                         6      0.2      0.2   1.22       -      0     0.00
+  tracking                                         1      0.0      0.0   1.69       -      0     0.00
+  flights data                                     2      0.0      0.0   1.05       -      0     0.00
+  extents                                          1      0.0      0.0   1.05       -      0     0.00
+write                                              4      0.0      0.0   1.28       -      0     0.00
+
+page: its stages hold 5.4 s, the card at 14538 MiB at most
+stage                                          calls    own s  total s  cores  card %  reads  RSS GiB
+page index                                         1      0.1      5.4   1.03       -      0     7.21
+  match data                                       1      5.3      5.3   1.07       0      9     9.52
+  timeline                                         1      0.0      0.0   1.05       -      0     0.00
+page                                               1      0.0      0.0   0.91       -      0     0.00

@@ -1,0 +1,13 @@
+3396 measured bodies of 21 players; degrees, the smoothed pose and the body as drawn
+every body     the arm's opening from the trunk  n= 6792: the pose a median  28.9 (p90  44.2), drawn  29.1 (p90  44.3); drawn less the pose a median +0.1, correlated 0.98
+every body     the elbow's bend                  n= 6792: the pose a median  67.0 (p90  99.6), drawn  68.4 (p90 101.5); drawn less the pose a median +0.3, correlated 0.98
+every body     the trunk's twist                 n= 3396: the pose a median  10.5 (p90  25.1), drawn  10.5 (p90  25.3); drawn less the pose a median -0.1, correlated 0.94
+under 2 m/s    the arm's opening from the trunk  n= 2254: the pose a median  26.3 (p90  42.8), drawn  26.1 (p90  42.7); drawn less the pose a median -0.0, correlated 0.97
+under 2 m/s    the elbow's bend                  n= 2254: the pose a median  55.9 (p90  94.9), drawn  55.6 (p90  96.4); drawn less the pose a median -0.4, correlated 0.99
+under 2 m/s    the trunk's twist                 n= 1127: the pose a median   7.4 (p90  19.4), drawn   7.2 (p90  18.1); drawn less the pose a median -0.1, correlated 0.88
+2 to 4 m/s     the arm's opening from the trunk  n= 2954: the pose a median  28.9 (p90  42.1), drawn  29.3 (p90  42.2); drawn less the pose a median +0.2, correlated 0.97
+2 to 4 m/s     the elbow's bend                  n= 2954: the pose a median  74.0 (p90 102.0), drawn  75.0 (p90 104.2); drawn less the pose a median +0.6, correlated 0.98
+2 to 4 m/s     the trunk's twist                 n= 1477: the pose a median  12.0 (p90  26.5), drawn  11.8 (p90  26.4); drawn less the pose a median -0.1, correlated 0.95
+4 m/s or more  the arm's opening from the trunk  n= 1584: the pose a median  32.6 (p90  48.3), drawn  32.8 (p90  48.6); drawn less the pose a median +0.3, correlated 0.98
+4 m/s or more  the elbow's bend                  n= 1584: the pose a median  70.0 (p90  97.2), drawn  72.3 (p90 100.4); drawn less the pose a median +0.8, correlated 0.97
+4 m/s or more  the trunk's twist                 n=  792: the pose a median  13.7 (p90  27.2), drawn  13.7 (p90  27.9); drawn less the pose a median +0.2, correlated 0.97

@@ -1,0 +1,9 @@
+the clip: 3396 bodies; each keypoint to the provider's joint, median 2.80 cm, p95 12.96 cm
+1925299: 3215 bodies; each keypoint to the provider's joint, median 2.71 cm, p95 11.83 cm
+exact correctives on the clip, mm (median / p95 / p99 / p99.9 / max): 0.70 / 12.57 / 20.33 / 32.39 / 106.8
+K=  8: the clip 0.10 / 5.01 / 8.36 / 15.13 / 53.6; 1925299 0.11 / 5.00 / 8.44 / 16.09 / 66.2 mm; basis 0.89 MB in float16
+K= 16: the clip 0.09 / 3.53 / 6.11 / 11.37 / 41.8; 1925299 0.09 / 3.63 / 6.46 / 13.34 / 58.1 mm; basis 1.77 MB in float16
+K= 24: the clip 0.08 / 2.61 / 4.52 / 8.67 / 34.8; 1925299 0.08 / 2.72 / 4.92 / 11.24 / 50.9 mm; basis 2.66 MB in float16
+K= 32: the clip 0.06 / 2.04 / 3.55 / 6.94 / 31.6; 1925299 0.06 / 2.18 / 3.93 / 8.89 / 50.1 mm; basis 3.54 MB in float16
+K= 48: the clip 0.04 / 1.36 / 2.32 / 4.44 / 18.7; 1925299 0.05 / 1.49 / 2.71 / 6.54 / 43.0 mm; basis 5.31 MB in float16
+K= 64: the clip 0.04 / 0.96 / 1.63 / 3.06 / 12.0; 1925299 0.04 / 1.06 / 1.96 / 4.76 / 28.7 mm; basis 7.08 MB in float16

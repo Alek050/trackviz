@@ -1,0 +1,28 @@
+1932 outfield receptions, 655 with the head resolved through the ten seconds before, of 56 players; a stop lasts 0.24 s or more
+
+Stops a second before a reception, mean ± sd, and in brackets the share of the window the head is stopped
+
+| windows | 30 deg/s | 60 deg/s | 90 deg/s |
+|---|---|---|---|
+| all 655 | 0.32 ± 0.23 (12%) | 0.73 ± 0.24 (39%) | 0.82 ± 0.24 (59%) |
+
+| role | windows | receiver's mean speed | 30 deg/s | 60 deg/s | 90 deg/s |
+|---|---|---|---|---|---|
+| central defender | 99 | 2.1 m/s | 0.38 ± 0.23 (14%) | 0.79 ± 0.23 (44%) | 0.80 ± 0.23 (65%) |
+| side defender | 127 | 2.4 m/s | 0.38 ± 0.24 (14%) | 0.76 ± 0.23 (44%) | 0.81 ± 0.27 (64%) |
+| central midfielder | 236 | 2.5 m/s | 0.31 ± 0.22 (11%) | 0.73 ± 0.23 (38%) | 0.84 ± 0.23 (58%) |
+| winger | 165 | 2.8 m/s | 0.27 ± 0.21 (10%) | 0.67 ± 0.25 (34%) | 0.80 ± 0.22 (54%) |
+| forward | 28 | 2.8 m/s | 0.29 ± 0.25 (9%) | 0.70 ± 0.24 (33%) | 0.82 ± 0.23 (56%) |
+
+| receiver's mean speed, by third | windows | 30 deg/s | 60 deg/s | 90 deg/s |
+|---|---|---|---|---|
+| 0.5-1.9 m/s | 218 | 0.43 ± 0.24 (17%) | 0.77 ± 0.22 (46%) | 0.77 ± 0.24 (65%) |
+| 1.9-2.8 m/s | 219 | 0.33 ± 0.21 (12%) | 0.74 ± 0.23 (40%) | 0.81 ± 0.23 (61%) |
+| 2.8-7.4 m/s | 218 | 0.20 ± 0.17 (7%) | 0.68 ± 0.24 (30%) | 0.87 ± 0.23 (51%) |
+
+at 30 deg/s: the fastest third less the slowest -0.225 stops/s, 95% [-0.269, -0.182] over 2000 resamples of players; Spearman with the speed -0.462; follows running speed
+at 60 deg/s: the fastest third less the slowest -0.093 stops/s, 95% [-0.154, -0.033] over 2000 resamples of players; Spearman with the speed -0.236; follows running speed
+at 90 deg/s: the fastest third less the slowest +0.103 stops/s, 95% [+0.054, +0.153] over 2000 resamples of players; Spearman with the speed +0.181; follows running speed
+
+Verdict: the stops do not hold up on this pose (3 of 3 thresholds follow running speed).
+4.7 s

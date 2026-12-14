@@ -1,0 +1,46 @@
+sheet f301ff4bcc120e000eb02f43d03d87ec856914732d6bfd38202ad2aba5556b0f
+PASS  the nearest donor of a stretch's own player lies 251 pose frames from the stretch (over 250 asked)
+chosen on 1925299: travel/own/5 (26.70 cm there); scored on 1996435: 25.41 cm, the stance 26.95, a random body 33.77, the speed alone 32.07, itself 0.00
+chosen on 1996435: travel/own/12 (25.14 cm there); scored on 1925299: 27.03 cm, the stance 28.15, a random body 34.52, the speed alone 33.15, itself 0.00
+pooled over the two folds, the chosen configuration less stance: -1.33 cm [-2.00, -0.67], 61 players
+pooled over the two folds, the chosen configuration less random: -7.93 cm [-8.64, -7.12], 61 players
+pooled over the two folds, the chosen configuration less speed: -6.39 cm [-7.03, -5.74], 61 players
+lowest over both matches: travel/own/5 at 26.05 cm; less travel/any/12: -0.53 [-1.10, +0.01]; ships travel/any/12
+every configuration and control, cm (mean d), degrees apart in facing, donor changes a stretch:
+                   d  facing  changes
+config                               
+travel/any/5   26.31   25.84    13.36
+travel/any/12  26.58   26.39     6.10
+travel/any/25  27.03   26.97     3.15
+travel/own/5   26.05   26.88    10.78
+travel/own/12  26.08   26.61     5.73
+travel/own/25  26.70   26.84     3.16
+ball/any/5     26.19   22.88    12.94
+ball/any/12    26.92   24.68     6.00
+ball/any/25    28.30   27.81     3.18
+ball/own/5     26.55   23.29    10.58
+ball/own/12    27.09   25.02     6.01
+ball/own/25    28.21   28.78     3.44
+stance         27.55   41.72     0.00
+random         34.15   46.28     0.00
+speed          32.61   33.90     0.00
+itself          0.00    0.00     0.00
+d by band of mean speed (under 2, 2 to 4, 4 to 6, 6 m/s or more), cm:
+band               0      1      2      3
+config                                   
+travel/any/5   23.79  25.99  26.84  28.62
+travel/any/12  24.46  26.46  27.43  27.99
+travel/any/25  24.80  26.68  28.48  28.15
+travel/own/5   24.05  26.16  26.81  27.20
+travel/own/12  24.22  26.23  26.75  27.15
+travel/own/25  24.39  26.68  28.04  27.68
+ball/any/5     23.68  25.14  27.02  28.93
+ball/any/12    24.40  26.49  27.28  29.52
+ball/any/25    24.50  27.25  29.42  32.04
+ball/own/5     24.03  25.73  28.11  28.31
+ball/own/12    24.24  25.84  28.35  29.92
+ball/own/25    25.25  27.17  28.94  31.50
+stance         22.00  26.07  29.87  32.24
+random         30.61  34.15  35.22  36.61
+speed          29.42  32.41  34.39  34.22
+itself          0.00   0.00   0.00   0.00

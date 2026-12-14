@@ -1,0 +1,13 @@
+    rank  of  frame  minute             team   passer_name   shooter_name         opponent pass_id shot_id
+0      0  22  10053      17  Adelaide United    D. Pierias        S. Mauk        Sydney FC   8_256   8_257
+1      2  22  14505      25  Adelaide United       J. Yull     D. Pierias        Sydney FC   8_337   8_338
+2      4  22  15876      27        Sydney FC      Léo Sena      A. Ouahim  Adelaide United   8_356   8_357
+3      6  22  18950      32        Sydney FC    P. Klimala      A. Ouahim  Adelaide United   8_389   8_390
+4      8  22  21272      36        Sydney FC    P. Klimala      J. Lolley  Adelaide United   8_445   8_446
+5     10  22  22541      38  Adelaide United     Z. Clough     A. Goodwin        Sydney FC   8_462   8_463
+6     11  22  25339      43        Sydney FC    C. Hollman       R. Grant  Adelaide United   8_510   8_511
+7     13  22  29460      48        Sydney FC    A. Cáceres     C. Hollman  Adelaide United   8_573   8_574
+8     15  22  45253      74  Adelaide United    D. Pierias   L. Jovanovic        Sydney FC   8_828   8_829
+9     17  22  48695      80        Sydney FC  J. Kucharski     A. Segecic  Adelaide United   8_876   8_877
+10    19  22  54255      89  Adelaide United      R. White     D. Pierias        Sydney FC   8_964   8_965
+11    21  22  56878      94        Sydney FC    C. Hollman  Douglas Costa  Adelaide United   8_995   8_996

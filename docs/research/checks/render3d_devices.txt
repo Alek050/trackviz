@@ -1,0 +1,26 @@
+gpu_first.npz: cuda:0, torch 2.15.0+cu132, 135.1 s, 6.95 GiB of memory and 2.21 GiB of the card's at most
+gpu_second.npz: cuda:0, torch 2.15.0+cu132, 139.8 s, 7.17 GiB of memory and 2.21 GiB of the card's at most
+PASS  the two builds' vertices lie 0.000 mm apart at the 99th percentile (up to 1.60) and 0.000 mm at most (up to 14.8), over 93582742 vertices of 4202 body-frames; median 0.0000 mm; the largest on pose frame 0, player slot 0, vertex 0
+PASS  7 and 7 touches, each on the same pose frame, of the same player and of the same kind
+PASS  the ball as drawn lies 0.000 mm apart at most over 191 pose frames (up to 14.8), the largest on pose frame 0
+PASS  Law 11 reads the same on 191 of 191 pose frames by what sets the line and on 191 by who is in an offside position; the line 0.000 mm apart at most (up to 14.8)
+      the largest change of a player's margin to the line, read to the centimetre the page carries: 0.0 cm
+4 of 4 hold
+gpu_first.npz: cuda:0, torch 2.15.0+cu132, 135.1 s, 6.95 GiB of memory and 2.21 GiB of the card's at most
+cpu_first.npz: cpu, torch 2.15.0+cu132, 697.3 s, 7.52 GiB of memory and 0.00 GiB of the card's at most
+FAIL  the two builds' vertices lie 44.760 mm apart at the 99th percentile (up to 1.60) and 416.594 mm at most (up to 14.8), over 93582742 vertices of 4202 body-frames; median 1.1567 mm; the largest on pose frame 137, player slot 21, vertex 10071
+FAIL  7 and 8 touches, each on the same pose frame, of the same player and of the same kind
+      as (pose frame, player slot, kind), only in the first [] and only in the second [(69, 1, 'dribble')]
+FAIL  the ball as drawn lies 640.090 mm apart at most over 191 pose frames (up to 14.8), the largest on pose frame 69
+PASS  Law 11 reads the same on 191 of 191 pose frames by what sets the line and on 191 by who is in an offside position; the line 8.000 mm apart at most (up to 14.8)
+      the largest change of a player's margin to the line, read to the centimetre the page carries: 8.0 cm
+1 of 4 hold
+cpu_first.npz: cpu, torch 2.15.0+cu132, 697.3 s, 7.52 GiB of memory and 0.00 GiB of the card's at most
+cpu_second.npz: cpu, torch 2.15.0+cu132, 996.9 s, 6.85 GiB of memory and 0.00 GiB of the card's at most
+FAIL  the two builds' vertices lie 59.739 mm apart at the 99th percentile (up to 1.60) and 313.667 mm at most (up to 14.8), over 93582742 vertices of 4202 body-frames; median 1.2555 mm; the largest on pose frame 137, player slot 21, vertex 10071
+FAIL  8 and 8 touches, each on the same pose frame, of the same player and of the same kind
+      as (pose frame, player slot, kind), only in the first [(69, 1, 'dribble')] and only in the second [(85, 1, 'dribble')]
+FAIL  the ball as drawn lies 549.310 mm apart at most over 191 pose frames (up to 14.8), the largest on pose frame 69
+PASS  Law 11 reads the same on 191 of 191 pose frames by what sets the line and on 191 by who is in an offside position; the line 7.000 mm apart at most (up to 14.8)
+      the largest change of a player's margin to the line, read to the centimetre the page carries: 7.0 cm
+1 of 4 hold

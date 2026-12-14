@@ -1,0 +1,30 @@
+/* trackviz's own colours and faces over the theme's: the green of the logo, the dark stage of the
+   figures, Chakra Petch for what stands out. */
+:root { --md-text-font: "Inter"; }
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #121212;
+  --md-primary-fg-color: #121212;
+  --md-accent-fg-color: #22e067;
+}
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #121212;
+  --md-accent-fg-color: #0d7a35;
+}
+.md-typeset h1, .md-typeset h2, .md-header__title { font-family: "Chakra Petch", "Inter", sans-serif; font-weight: 700; }
+.md-typeset h1 { letter-spacing: .01em; }
+.md-typeset .md-button--primary { background: #22e067; border-color: #22e067; color: #121212; }
+.md-typeset .md-button--primary:hover { background: #3cfe6c; border-color: #3cfe6c; color: #121212; }
+
+.tv-hero { background: #121212; color: #f2f2f2; border: 1px solid #252525; border-radius: 12px; padding: 2.4rem 2rem 1.8rem; text-align: center; }
+.tv-hero h1 { margin: 0 0 1rem; }
+.tv-hero h1 img { width: min(30rem, 90%); }
+.tv-hero .tv-lead { font-size: 1.05rem; max-width: 34rem; margin: 0 auto 1.4rem; }
+.tv-hero .highlight { text-align: left; max-width: 34rem; margin: 0 auto 1.4rem; }
+.tv-hero .md-button:not(.md-button--primary) { color: #f2f2f2; border-color: #575757; }
+.md-typeset img[src*="gallery/"], .md-typeset img[src*="figures/"] { border-radius: 8px; border: 1px solid #25252555; }
+/* a figure stands on its own stage, so its code's background takes the page's grey */
+[data-md-color-scheme="slate"] { --md-code-bg-color: #1c1c1c; }
+.md-typeset .tv-shot { display: block; margin: 1.6rem auto; max-width: min(46rem, 100%); }
+
+.tv-live { position: relative; aspect-ratio: 16 / 9; background: #121212; border-radius: 8px; overflow: hidden; }
+.tv-live iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

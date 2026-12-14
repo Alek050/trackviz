@@ -1,0 +1,67 @@
+[project]
+name = "trackviz"
+dynamic = ["version"]
+description = "Visualise football tracking models in 2D and 3D."
+requires-python = ">=3.12"
+license = "MIT AND BSD-3-Clause AND OFL-1.1"
+license-files = ["LICENSE.md", "src/trackviz/fonts/OFL-*.txt"]
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2,<3",
+    "pyarrow>=20",
+    "scipy>=1.11",
+    "joblib>=1.3",
+    "matplotlib>=3.8",
+    "mplsoccer>=1.6",
+    "cmcrameri>=1.10",
+]
+
+[project.optional-dependencies]
+# Kept out of the core: databallpy pins numpy below 2.3, and the avatars pull torch.
+# unravelsports at the version its Pressing Intensity was measured on
+# (docs/research/checks/unravel_pressing_intensity.py), databallpy at the one whose behaviour
+# trackviz.pitch_control corrects at the call (tests/test_pitch_control.py pins it),
+# accessible-space at the one whose defaults and simulation result trackviz.accessible_space reads
+# (tests/test_accessible_space.py pins it to the library)
+models = ["databallpy==0.8.1", "accessible-space==2.1.1", "unravelsports==1.2.1"]
+kloppy = ["kloppy>=3.19"]
+# mhr imports pymomentum without requiring it. The GPU build also fits on a CPU, and the CPU build
+# of this version fails to load MHR.
+avatars = ["mhr==1.0.1", "pymomentum-gpu==0.1.114.post0", "roma>=1.8"]
+# colour-science is the reference the style tests hold OKLab, CIELAB and Machado 2009 against
+dev = ["pytest>=7.0", "pytest-xdist>=3.5", "ruff>=0.4", "playwright>=1.62",
+       "colour-science>=0.4.7"]
+# the documentation site (docs/site/build.py), at the versions its strict build was read on
+docs = ["zensical==0.1.6", "mkdocstrings-python==2.0.11"]
+
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+trackviz = ["fonts/*.ttf", "fonts/*.txt", "brand/*.png", "viewer/page.html"]
+
+[tool.setuptools.dynamic]
+version = {attr = "trackviz.__version__"}
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+# xdist_group("mhr") is to hold the MHR avatar's and kit's tests on one worker, so MHR loads once;
+# under pytest 9.2 and pytest-xdist 3.8 the group never reaches the test id
+addopts = "--dist loadgroup"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# ANN holds the package to "type hints always"; tests and the docs' scripts are exempt.
+select = ["E", "F", "W", "ANN"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+"docs/**" = ["ANN"]

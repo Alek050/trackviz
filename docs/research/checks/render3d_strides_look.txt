@@ -1,0 +1,20 @@
+clip_arrays_ground.npz: 806 of 4202 body-frames with no pose (19.2%), in 10 stretches of 10 players, 77 pose frames at the median and 14 to 191; 1 between two measured frames, 9 to an end
+  with no pose and measured, by speed (under 2, 2 to 4, 4 to 6, 6 m/s or more): 725 and 1127; 75 and 1477; 6 and 643; 0 and 149
+  measured, 2269 body-frames at 2 m/s or more: the faster boot against the tracked point, as a share of the body's speed, median 0.94, under a quarter on 5.0%; over 1499 whole seconds, at least 0.70, median 1.32, at most 2.95
+  with no pose, 81 body-frames at 2 m/s or more: the faster boot against the tracked point, as a share of the body's speed, median 0.04, under a quarter on 79.0%; over 33 whole seconds, at least 0.02, median 0.04, at most 0.57
+1925299: 1529748 measured bodies on the pitch, 99.8% of them in runs of 25 pose frames or more; seconds of those by speed (m/s) and turn (deg/s) of the tracking; players with one at 6 m/s or more: 32 of 32
+turn        [0.0, 30.0)  [30.0, 90.0)  [90.0, inf)
+speed                                             
+[0.0, 2.0)        25970          5509          691
+[2.0, 4.0)        17419          4169          108
+[4.0, 6.0)         5824           553            0
+[6.0, 8.0)          798            22            0
+[8.0, inf)           15             0            0
+1996435: 1571554 measured bodies on the pitch, 99.9% of them in runs of 25 pose frames or more; seconds of those by speed (m/s) and turn (deg/s) of the tracking; players with one at 6 m/s or more: 30 of 30
+turn        [0.0, 30.0)  [30.0, 90.0)  [90.0, inf)
+speed                                             
+[0.0, 2.0)        25668          5405          745
+[2.0, 4.0)        17993          4052          131
+[4.0, 6.0)         6831           574            0
+[6.0, 8.0)         1304            27            0
+[8.0, inf)           83             0            0

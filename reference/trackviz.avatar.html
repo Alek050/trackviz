@@ -1,0 +1,4738 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Visualise football tracking models in 2D and 3D.">
+      
+      
+        <meta name="author" content="Jaime Oriol">
+      
+      
+        <link rel="canonical" href="https://jaime-oriol.github.io/trackviz/reference/trackviz.avatar.html">
+      
+      
+      
+      
+        <link rel="prev" href="./trackviz.viewer.pack.html">
+      
+      
+        <link rel="next" href="./trackviz.ball.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/trackviz-mark-on-dark.svg">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>avatar - trackviz</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+        <script src="https://unpkg.com/iframe-worker/shim" type="text/javascript"></script>
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/site.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="trackviz" class="md-header__button md-logo" aria-label="trackviz" data-md-component="logo">
+      
+  <img src="../assets/trackviz-mark-on-dark.svg" alt="trackviz">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            trackviz
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              avatar
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/jaime-oriol/trackviz" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trackviz
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../index.html" class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../start.html" class="md-tabs__link">
+        
+  
+  Quick start
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../gallery.html" class="md-tabs__link">
+        
+  
+  Gallery
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../viewer.html" class="md-tabs__link">
+        
+  
+  3D viewer
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../your_model.html" class="md-tabs__link">
+        
+  
+  Your own model
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./trackviz.layers.html" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../licence.html" class="md-tabs__link">
+        
+  
+  Licence
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="trackviz" class="md-nav__button md-logo" aria-label="trackviz" data-md-component="logo">
+      
+  <img src="../assets/trackviz-mark-on-dark.svg" alt="trackviz">
+
+    </a>
+    trackviz
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/jaime-oriol/trackviz" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    trackviz
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../start.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gallery.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../viewer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3D viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../your_model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your own model
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Layers and scenes
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Layers and scenes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.layers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  layers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.scene.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  scene
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.maps.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  maps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.presets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  presets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.style.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  style
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Drawing
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Drawing
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.canvas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.canvas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.theme.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.theme
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.video.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.video
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.who.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.who
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.pitch.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.pitch
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.players.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.players
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.per_player.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.per_player
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.per_pair.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.per_pair
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.surface.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.surface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.marks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.marks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.paths.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.paths
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.timeline.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.timeline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.furniture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.furniture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viz.turn.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viz.turn
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Models
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Models
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.accessible_space.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  accessible_space
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.block.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  block
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.dominant_regions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  dominant_regions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.engagements.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  engagements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.formations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  formations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.marking.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  marking
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.movement.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  movement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.obso.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  obso
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.offside.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  offside
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.passing_options.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  passing_options
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.phases.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  phases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.pitch_control.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pitch_control
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.player_view.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  player_view
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.possession.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  possession
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.pressing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pressing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.pressure.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pressure
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.runs.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  runs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.vision.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  vision
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.xg.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  xg
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Moving players
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Moving players
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.whatif.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  whatif
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.annealing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  annealing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.recompute.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  recompute
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Data
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  trackviz
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.io.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  io
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.io.skillcorner.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  io.skillcorner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.io.kloppy.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  io.kloppy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.cache.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.config.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  config
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.events.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  events
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.kinematics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  kinematics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.orientation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  orientation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.pose.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  pose
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.refits.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  refits
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.timeline.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  timeline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3D
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_6_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  3D
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.page.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.layers.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.layers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.pack.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.pack
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  avatar
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="trackviz.avatar.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  avatar
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.Motion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Motion
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Motion.put" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        put
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Avatar
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Avatar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.with_correctives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        with_correctives
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.split" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        split
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        forward
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.correctives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        correctives
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.coded" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        coded
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.skin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        skin
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.counted" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        counted
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.through" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        through
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.fit_parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit_parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.stance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        stance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.motion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        motion
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.give_way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        give_way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.plant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        plant
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        mesh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.skeleton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        skeleton
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.segment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        segment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.quantize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantize
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.compress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compress
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.principal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        principal
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.encode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        encode
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.quantise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.vertex_normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        vertex_normals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.smooth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        smooth
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.strikes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        strikes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.rigid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        rigid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.ball.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ball
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.kit.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  kit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.kitcolours.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  kitcolours
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.rotations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  rotations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.strides.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  strides
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licence.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Licence
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.Motion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Motion
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Motion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Motion.put" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        put
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Avatar
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Avatar">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        build
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.with_correctives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        with_correctives
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.split" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        split
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        forward
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.correctives" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        correctives
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.coded" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        coded
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.skin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        skin
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.counted" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        counted
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.through" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        through
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.fit_parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit_parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.stance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        stance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.motion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        motion
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ground
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.flight" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        flight
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.give_way" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        give_way
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.plant" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        plant
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.mesh" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        mesh
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trackviz.avatar.Avatar.skeleton" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        skeleton
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        assets
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.segment" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        segment
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.quantize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantize
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.compress" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        compress
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.principal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        principal
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.encode" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        encode
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.quantise" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantise
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.vertex_normals" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        vertex_normals
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.smooth" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        smooth
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.strikes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        strikes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.avatar.rigid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        rigid
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="trackviz.avatar">trackviz.avatar<a class="headerlink" href="#trackviz.avatar" title="Permanent link">&para;</a></h1>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Avatars for the 3D viewer: MHR shaped as one footballer and posed on the pose's joints.</p>
+<p>MHR, the Momentum Human Rig (Meta, arXiv 2511.15586; code and assets Apache-2.0), at LOD 1: 127
+joints, 18,439 vertices, non-linear pose correctives, and an identity of 45 components, 20 for the
+body, 20 for the head and 5 for the hands. Every player wears one identity, IDENTITY: its body
+components fitted to the girth profiles of Anny's young athletic man, its head and hands MHR's
+mean. Each player's skeleton takes its own proportions (PROPORTIONS) from the fit.</p>
+<p>The fit moves MHR's model parameters on every player-frame of a clip at once. Its keypoints are
+MHR's joints and, for the nose, ears, toes and heels, a vertex of MHR's mean body carried rigidly
+by the joint it sits on. It frees only what the 23 COCO keypoints see (no finger, no hand or eye
+scale, no wrist turn or forearm twist), keeps every parameter inside MHR's own limits
+(compact_v6_1.model), and calibrates each keypoint's offset to the provider's in two passes.</p>
+<p>A clip needs a body for every player on every pose frame, and the pose has one only for the
+players the camera resolved. <a class="autorefs autorefs-internal" title="motion" href="#trackviz.avatar.Avatar.motion"><code>Avatar.motion</code></a> fills the rest: a gap of up to GAP_FRAMES is bridged
+by interpolation, as a drawing smooths, and a longer one is estimated. Its body is the one fitted
+to the joints a measured body of the same data lends it (<a class="autorefs autorefs-internal" href="trackviz.strides.html#trackviz.strides"><code>trackviz.strides</code></a>), a stride that
+matches how the tracking moves it, or, where it is lent none, the clip's typical stance
+(<a class="autorefs autorefs-internal" title="stance" href="#trackviz.avatar.Avatar.stance"><code>Avatar.stance</code></a>) on the tracked point, facing where it is told; slow and near a measured frame
+it keeps the posture it was seen in. Either way it is flagged as estimated, so the drawing tells
+it apart. <a class="autorefs autorefs-internal" title="give_way" href="#trackviz.avatar.Avatar.give_way"><code>Avatar.give_way</code></a> moves an estimated body out of a measured one it would pass through.
+The pose's heights over the pitch are noisy by some centimetres either way, so a body's height
+comes from what it rests on: <a class="autorefs autorefs-internal" title="ground" href="#trackviz.avatar.Avatar.ground"><code>Avatar.ground</code></a> puts its lowest boot point on the turf, or the knee
+or hip of a body gone to ground, and <a class="autorefs autorefs-internal" title="flight" href="#trackviz.avatar.Avatar.flight"><code>Avatar.flight</code></a> lifts it off where no boot is in stance,
+along the arc gravity gives a flight that long. <a class="autorefs autorefs-internal" title="plant" href="#trackviz.avatar.Avatar.plant"><code>Avatar.plant</code></a> keeps a foot where it stands,
+which the pose's own feet do not.</p>
+<p>Three things leave the fit's plain smoothing. Round a kick the legs take a shorter filter, since
+the longer one halves the speed of the boot that strikes. A frame whose shoulders or hips the pose
+puts far closer than the player's own is no rigid body, so it counts less and leans on the frames
+either side of it. And a trunk's turn from one frame to the next is pulled back past what a body
+can do (TRUNK_RAD), since a fit left to itself turns some bodies faster than the joints it was
+given. The joints also cross a body's legs now and then, a shin or a foot inside the other leg:
+those rows alone are fitted once more with spheres along the legs kept apart (<code>_limbs</code>,
+<code>_legs_apart</code>), every other body left to the bit as it was, and the planting holds them apart
+as it turns the legs. How far a leg lies under the other's skin is read off the body as drawn
+(<a class="autorefs autorefs-internal" title="through" href="#trackviz.avatar.Avatar.through"><code>Avatar.through</code></a>).</p>
+<p>What is drawn is what is read: the skinning keeps each vertex's four influences with weights in
+steps of 1/255, the rotations travel as their quaternions' smallest three (<a class="autorefs autorefs-internal" title="quantize" href="#trackviz.avatar.quantize"><code>quantize</code></a>), and the pose
+correctives as a PCA basis in float16 with int8 codes for each body (<a class="autorefs autorefs-internal" title="compress" href="#trackviz.avatar.compress"><code>compress</code></a>), all as the viewer
+takes them, so the vertices <a class="autorefs autorefs-internal" title="skin" href="#trackviz.avatar.Avatar.skin"><code>Avatar.skin</code></a> returns are the ones on screen, and the offside line and
+the ball's touches are read off them. A boot is its foot's own surface stood off the skin, thicker
+under the sole and cut level at its collar; it is skinned like the foot and belongs to the body
+Law 11 counts.</p>
+<p>Needs the <code>avatars</code> extra (mhr and pymomentum, torch through them); MHR's assets are fetched once
+from its release (<a class="autorefs autorefs-internal" title="assets" href="#trackviz.avatar.assets"><code>assets</code></a>).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="trackviz.avatar.Motion" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Motion</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#trackviz.avatar.Motion" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">Motion</span><span class="p">(</span>
+    <span class="n">rotation</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">shift</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">proportions</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">measured</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">correctives</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lift</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Bodies on the pitch, one per row.</p>
+<ul>
+<li><code>rotation</code> (B, S, 4) each slot of BONES turned from rest, a unit quaternion (x, y, z, w): a joint's in its own frame, the root's on the pitch, a twist chain's about x</li>
+<li><code>shift</code> (B, 3) how far the root stands from where it stands at rest, metres</li>
+<li><code>proportions</code> (B, P) each of PROPORTIONS, the player's own</li>
+<li><code>measured</code> (B,) fitted to the pose, or bridging a gap of up to GAP_FRAMES; else estimated</li>
+<li><code>correctives</code> (B, K) the pose correctives' coefficients on the avatar's basis, once compressed</li>
+<li><code>lift</code> (B,) how far the body stands over the turf it would rest on (<a class="autorefs autorefs-internal" title="ground" href="#trackviz.avatar.Avatar.ground"><code>Avatar.ground</code></a>), metres: 0 but in a flight (<a class="autorefs autorefs-internal" title="flight" href="#trackviz.avatar.Avatar.flight"><code>Avatar.flight</code></a>); None before any is looked for</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Motion.put" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">put</span>
+
+
+<a href="#trackviz.avatar.Motion.put" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">put</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">part</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Motion</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>This motion with the bodies at <code>rows</code> (indices) replaced by <code>part</code>'s, row for row, and
+every other body as it was, to the bit.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="trackviz.avatar.Avatar" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">Avatar</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#trackviz.avatar.Avatar" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">Avatar</span><span class="p">(</span>
+    <span class="n">vertices</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">faces</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">uv</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">face_uv</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">names</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">parent</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">rest</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">pre</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">offset</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">lengths</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">index</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">weight</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">boots</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">],</span>
+    <span class="n">params</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+    <span class="n">lo</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">hi</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">free</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">shared</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span>
+    <span class="n">rig</span><span class="p">:</span> <span class="n">MHR</span><span class="p">,</span>
+    <span class="n">basis</span><span class="p">:</span> <span class="n">Tensor</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">added</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">Tensor</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>MHR as the footballer, ready to fit, pose and skin; tensors on one device, pitch frame
+(metres, z up, facing -y at rest).</p>
+<p>vertices   (V, 3) the rest mesh at IDENTITY; <code>faces</code> (F, 3) its triangles, <code>uv</code> (T, 2) and
+           <code>face_uv</code> (F, 3) its texture coordinates
+names, parent  the rig's 127 joints and each one's parent (-1 for body_world)
+rest       (J, 4, 4) each joint's rest pose
+pre        (J, 3, 3) each joint's rotation from its parent at rest, MHR's pre-rotation
+offset     (J, 3) each joint's place in its parent's frame at rest; <code>lengths</code> (P, J, 3) how
+           each of PROPORTIONS moves it
+index      (V, 4) and <code>weight</code> (V, 4): each vertex's four influences, weights in steps of
+           1/255 that sum to one
+boots      the boots' vertices (M, 3) at rest, their triangles (G, 3), the foot vertex each
+           one stands out from, and the vertices they stand on, each boot's convex hull
+basis      (K, V, 3) the pose correctives' basis once compressed (<a class="autorefs autorefs-internal" title="with_correctives" href="#trackviz.avatar.Avatar.with_correctives"><code>with_correctives</code></a>)
+added      for the vertices <a class="autorefs autorefs-internal" title="split" href="#trackviz.avatar.Avatar.split"><code>split</code></a> adds after MHR's own, the two MHR vertices each lies
+           between (C, 2) and its share of the way from the first to the second (C,)
+params, lo, hi, free, shared   the 204 model parameters' names, MHR's limits on them, which
+           the fit moves, and which are a player's own rather than a frame's</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.build" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">build</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+  </span>
+
+<a href="#trackviz.avatar.Avatar.build" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">build</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Avatar</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>MHR at LOD 1 wearing IDENTITY, from <a class="autorefs autorefs-internal" title="assets" href="#trackviz.avatar.assets"><code>assets()</code></a>, on <code>device</code> (the GPU if any).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.with_correctives" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">with_correctives</span>
+
+
+<a href="#trackviz.avatar.Avatar.with_correctives" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">with_correctives</span><span class="p">(</span><span class="n">basis</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Avatar</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>This avatar skinning each body with <code>basis</code> (K, V, 3), metres on the rest mesh, weighed
+by the motion's <a class="autorefs autorefs-internal" title="correctives" href="#trackviz.avatar.Avatar.correctives"><code>correctives</code></a>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.split" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">split</span>
+
+
+<a href="#trackviz.avatar.Avatar.split" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">split</span><span class="p">(</span>
+    <span class="n">pair</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">share</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">faces</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">uv</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">face_uv</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Avatar</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>This avatar with vertices added on its mesh's edges and the mesh triangulated anew: the
+i-th new vertex lies <code>share[i]</code> of the way from MHR's vertex <code>pair[i, 0]</code> to <code>pair[i, 1]</code>
+and skins and corrects as that point of the edge, its weights the edge's blend (the four
+largest, in steps) and its correctives the blend of the two ends'. <code>faces</code>, <code>uv</code> and
+<code>face_uv</code> are the new mesh over MHR's vertices and then the new ones. It comes before
+<a class="autorefs autorefs-internal" title="with_correctives" href="#trackviz.avatar.Avatar.with_correctives"><code>with_correctives</code></a>, whose basis has a row per vertex.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.forward" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">forward</span>
+
+
+<a href="#trackviz.avatar.Avatar.forward" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">forward</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B, J, 4, 4) every joint's pose on the pitch. A three.js bone given its local part
+(offset, pre-rotation times the slot's turn), and the inverse of its rest pose as bone
+inverse, skins as <a class="autorefs autorefs-internal" title="skin" href="#trackviz.avatar.Avatar.skin"><code>skin</code></a> does.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.correctives" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">correctives</span>
+
+
+<a href="#trackviz.avatar.Avatar.correctives" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">correctives</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B, V, 3) MHR's pose correctives in metres on the rest mesh, exact: its network on each
+joint's turn from rest below the root, as 6D features (mhr.utils.batch6DFromXYZ). A vertex
+<a class="autorefs autorefs-internal" title="split" href="#trackviz.avatar.Avatar.split"><code>split</code></a> added takes the blend of its edge's two ends.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.coded" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">coded</span>
+
+
+<a href="#trackviz.avatar.Avatar.coded" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">coded</span><span class="p">(</span>
+    <span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span>
+    <span class="n">basis</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">by</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Each body's exact pose correctives on <code>basis</code> (K, V, 3, float16) as <a class="autorefs autorefs-internal" title="encode" href="#trackviz.avatar.encode"><code>encode</code></a> codes
+them, taken CHUNK bodies at a time, so a window of any length stays inside the card's
+memory: int8 codes (B, K) and a scale per component (K,) read off the bodies <code>by</code> (B,)
+flags, every body by default; a body beyond that scale is held at its code of 127.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.skin" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">skin</span>
+
+
+<a href="#trackviz.avatar.Avatar.skin" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">skin</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span> <span class="n">boots</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B, V, 3) the body's vertices on the pitch, or the boots' (B, M, 3): the rest mesh plus
+the motion's pose correctives on the basis, if both are set, skinned linearly.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.counted" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">counted</span>
+
+
+<a href="#trackviz.avatar.Avatar.counted" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">counted</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(V,) True for the body Law 11 counts: every part but the arms and hands. The arm starts
+at the bottom of the armpit, the lowest point where the upper arm's skin meets the torso's,
+so the shoulder above that line counts.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.through" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">through</span>
+
+
+<a href="#trackviz.avatar.Avatar.through" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">through</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B, 7) how far each body's legs pass through one another, metres, read on the skin
+as drawn: per band of LEG_BANDS, the deepest a vertex of that band of one leg lies
+under the surface of the other leg. A crossing that is seen is of the feet, the shins
+or the knees; up the thigh the inside of one presses on the other at every stride. A
+vertex lies under the other leg's surface where it is behind the nearest vertex of it,
+along that vertex's own normal, by more than SKIN_M, and that leg's skin winds round it
+(<code>_winding</code>); its depth is how far behind. The winding is what tells a leg inside the
+other from a normal turned over, where the skin of a knee folded to the full passes
+through itself. Nearest a vertex of the leg's open edge, at the hip, a vertex is beyond
+the leg and reads nothing. Legs apart, or that only touch, read 0.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.fit_parameters" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fit_parameters</span>
+
+
+<a href="#trackviz.avatar.Avatar.fit_parameters" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">fit_parameters</span><span class="p">(</span>
+    <span class="n">joints</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">err</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">ITERATIONS</span><span class="p">,</span>
+    <span class="n">kicks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lent</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>MHR's model parameters (B, 204) for each row of <code>joints</code>, (B, 29, 3) in pose.JOINTS order
+and pitch metres, and each keypoint's residual to the provider's joint in metres, NaN where
+it is missing.</p>
+<p><code>player</code> and <code>frame</code> name each row's player and pose frame; <code>err</code>, (B, 29) in metres, is
+the provider's own uncertainty of each joint (the pose's p90_mae_cm). The joints are
+smoothed along each run of consecutive frames of a player (centred Savitzky-Golay,
+SG_WINDOW and SG_ORDER); a player keeps one set of PROPORTIONS; a pose is held near the
+one a frame before. The loss is a Huber distance from each keypoint to its joint, weighted
+by the inverse square of that joint's uncertainty against its median over the rows (the
+maximum-likelihood weight for an error that scales with it, so a frame the provider marks
+unsure leans on the frames around it), a small pull of every parameter towards rest and
+that smoothness, every parameter inside MHR's limits. A second pass adds to each keypoint
+its median offset to the provider's joints in its carrier's frame, so a keypoint MHR places
+a little apart from the provider's (an ear, a heel) is not pulled at.</p>
+<p><code>kicks</code>, each a (player, frame), keeps the legs sharp round a kick (<a class="autorefs autorefs-internal" title="strikes" href="#trackviz.avatar.strikes"><code>strikes</code></a>): a shorter
+filter, and their keypoints at full weight however unsure the provider marks them. A row
+that is no rigid body (<a class="autorefs autorefs-internal" title="rigid" href="#trackviz.avatar.rigid"><code>rigid</code></a>) weighs its square less and is held to its neighbours up
+to HELD times harder, and the pelvis, the chest and the clavicles (TRUNK_TURNS) turn in
+space at most TRUNK_RAD between two frames, so neither a pose the provider could not
+resolve nor a second pose that fits the same joints throws the body about.</p>
+<p><code>lent</code> (B,) flags the rows whose joints a measured body lends (<a class="autorefs autorefs-internal" href="trackviz.strides.html#trackviz.strides"><code>trackviz.strides</code></a>). The
+other rows are then fitted first and alone, so no measured row's fit depends on a lent one;
+the lent rows after them, over their own players' rows alone, with those players'
+measured rows, proportions and the keypoints' offsets held as that first fit left them,
+each lent row smoothed with, and held near, the rows either side of it as any row is.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.fit" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">fit</span>
+
+
+<a href="#trackviz.avatar.Avatar.fit" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">fit</span><span class="p">(</span>
+    <span class="n">joints</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">err</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">ITERATIONS</span><span class="p">,</span>
+    <span class="n">kicks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lent</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Motion</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>A body for each row of <code>joints</code>, as <a class="autorefs autorefs-internal" title="fit_parameters" href="#trackviz.avatar.Avatar.fit_parameters"><code>fit_parameters</code></a> fits it, and each keypoint's
+residual in metres: all measured, but the rows <code>lent</code> flags, which are estimated.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.stance" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">stance</span>
+
+
+<a href="#trackviz.avatar.Avatar.stance" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">stance</span><span class="p">(</span><span class="n">posed</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span> <span class="n">still</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(S - 1, 4) the pose below the root an estimated body stands in: every slot's rotation
+averaged over the fitted bodies standing still (<code>still</code>, a flag per row: below STILL_MPS in
+the viewer), the mean rotation matrix projected back onto the rotations; over every fitted
+body if none stands still.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.motion" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">motion</span>
+
+
+<a href="#trackviz.avatar.Avatar.motion" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">motion</span><span class="p">(</span>
+    <span class="n">posed</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span>
+    <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">tracked</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">facing</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">stance</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">velocity</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Motion</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Every player on every pose frame: P * N rows, frame by frame, in <code>tracked</code>'s order.</p>
+<ul>
+<li><code>posed, player, frame</code> the fitted rows, <code>player</code> in 0..N-1 and <code>frame</code> in 0..P-1</li>
+<li><code>tracked, velocity</code> (P, N, 2) each player's tracked point, and velocity in m/s, on each pose frame</li>
+<li><code>facing</code> (P, N) the way an estimated body faces, radians from +x</li>
+<li><a class="autorefs autorefs-internal" title="stance" href="#trackviz.avatar.Avatar.stance"><code>stance</code></a> (S - 1, 4) the pose it stands in, from <a class="autorefs autorefs-internal" title="stance" href="#trackviz.avatar.Avatar.stance"><code>Avatar.stance</code></a></li>
+</ul>
+<p>A fitted row is measured or not as <code>posed.measured</code> says: one fitted to joints a measured
+body lent (<a class="autorefs autorefs-internal" href="trackviz.strides.html#trackviz.strides"><code>trackviz.strides</code></a>) is placed as fitted and stays estimated. A gap of up to
+GAP_FRAMES between two measured frames is interpolated and kept as measured. A player
+with no row on a frame is estimated too: he stands in <a class="autorefs autorefs-internal" title="stance" href="#trackviz.avatar.Avatar.stance"><code>stance</code></a> on the tracked point,
+turned to <code>facing</code>, his proportions his own or the clip's median, eased into and out of
+the measured frames around him over BLEND_FRAMES. And an estimated body slower than
+WALK_MPS keeps the nearest measured frame's whole posture for up to HOLD_FRAMES (a player
+on the ground stays there), fading over the second half to the body it has there.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.ground" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">ground</span>
+
+
+<a href="#trackviz.avatar.Avatar.ground" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">ground</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Motion</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><a class="autorefs autorefs-internal" title="motion" href="#trackviz.avatar.Avatar.motion"><code>motion</code></a> with every body resting on the turf, row by row, or its <code>lift</code> over it in a
+flight: on the lowest point of its boots, or on whatever part of it lies lower, a knee or
+a hip of a body that goes to ground, which a boot brought down to the turf would sink. A
+part within FLIGHT_SOLE_M under the soles is the pose's noise and bears no weight. Under
+the turf a body sinks, and over it with no flight it reads as floating.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.flight" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">flight</span>
+
+
+<a href="#trackviz.avatar.Avatar.flight" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">flight</span><span class="p">(</span>
+    <span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span>
+    <span class="n">n_players</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Motion</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><a class="autorefs autorefs-internal" title="motion" href="#trackviz.avatar.Avatar.motion"><code>motion</code></a> on the turf (<a class="autorefs autorefs-internal" title="ground" href="#trackviz.avatar.Avatar.ground"><code>ground</code></a>) with the flights of the bodies <code>rows</code> flags lifted off
+it, the measured ones by default.</p>
+<p>A boot is in stance on a frame when one of its points within FLIGHT_SOLE_M of the turf
+moves across it slower than a planted foot's limit, STANCE_MPS plus STANCE_SHARE of the
+body's speed, coming into the frame or going out of it. A flight is up to FLIGHT_FRAMES
+frames in a row with no boot in stance, between two frames that have one. Through it the
+body rides the arc gravity gives a flight that long, g/2 t (T - t) over the turf, T from
+the last stance to the next: its height comes from how long it lasts, since the pose's
+own heights are too noisy to give it. A body resting on another part than a boot
+(<a class="autorefs autorefs-internal" title="ground" href="#trackviz.avatar.Avatar.ground"><code>ground</code></a>) is supported, so going to ground is no flight. Rows are frame by frame,
+<code>n_players</code> to a frame; a body that stands in a stance has none, and one lent a stride
+has its own when <code>rows</code> flags it. The speeds are read between two rows of the kind flown
+alone, so a measured body's flight does not depend on the estimated frames next to it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.give_way" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">give_way</span>
+
+
+<a href="#trackviz.avatar.Avatar.give_way" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">give_way</span><span class="p">(</span>
+    <span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span> <span class="n">n_players</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Motion</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><a class="autorefs autorefs-internal" title="motion" href="#trackviz.avatar.Avatar.motion"><code>motion</code></a> with no trunk (TRUNK) passing through another: where one trunk has a vertex
+inside the ground plan of another within REACH_M on a frame, the two are pushed apart along
+the line between their roots, by bisection, until none has. An estimated body gives way to a
+measured one entirely, since the measured body is the data and the estimated one a
+stand-in; two of a kind share the push, since two bodies cannot stand in one place whatever
+put them there. A push is widened and eased over BLEND_FRAMES either side, so a body never
+jumps, and an estimated body's fades to none as the player turns measured, since his
+measured frames are data too. Rows are frame by frame, <code>n_players</code> to a frame. Returns the
+motion and the largest push, in metres.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.plant" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">plant</span>
+
+
+<a href="#trackviz.avatar.Avatar.plant" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">plant</span><span class="p">(</span>
+    <span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">,</span>
+    <span class="n">n_players</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">mask</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Motion</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><a class="autorefs autorefs-internal" title="motion" href="#trackviz.avatar.Avatar.motion"><code>motion</code></a> with feet that stay where they stand, on the rows <code>mask</code> flags, the measured
+ones by default.</p>
+<p>The pose file's own stance foot slides, so the feet are planted after the fit. A sole vertex
+is down in proportion to exp(-z^2 / 2 SOLE_SIGMA_M^2) on the grounded bodies, Tu et al.
+2025's soft contact (eq. 7), faded where it moves faster than a planted foot (STANCE_MPS),
+and held fixed through the optimisation. The legs (LEGS) turn and the root moves, from the
+fitted bodies, to minimise their sliding term (the horizontal travel of every down vertex
+between a player's consecutive frames, SLIDE), their penetration term (any vertex under the
+turf, PENETRATION) and one leg inside the other (the spheres of <code>_limbs</code>, LEGS_APART), which
+a turned leg must not bring about, against how far the corrections go (KEEP on the angles,
+ROOT_KEEP on the root, which the tracking places) and how fast they change (STEADY on their
+second difference): GVHMR's inverse kinematics on the legs (Shen et al. 2024, 3.2), solved
+as one optimisation over the clip on the GPU. Rows are frame by frame, <code>n_players</code> to a
+frame; the rows <code>mask</code> leaves out stay as they are. Returns the motion grounded again, and
+what it changed.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.mesh" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">mesh</span>
+
+
+<a href="#trackviz.avatar.Avatar.mesh" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">mesh</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The body and its boots as the viewer draws them, at rest on the pitch.</p>
+<p>A vertex is one position with one texture coordinate, so a seam in the texture splits it
+in two; each copy keeps its vertex's normal, taken on the whole surface so the seam does not
+show. The boots come after the body and point at BOOT_UV, which the kit's texture colours
+as boots. Keys: position, normal, uv, index (into the rig's joints), weight, faces, source
+(the vertex each came from).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="trackviz.avatar.Avatar.skeleton" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">skeleton</span>
+
+
+<a href="#trackviz.avatar.Avatar.skeleton" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">skeleton</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The rig as the viewer composes it, on the pitch in metres: each joint's name, parent,
+offset and pre-rotation (x, y, z, w); how each of PROPORTIONS moves each offset; the
+root's rest pose; which joint each turning slot turns, and how many twist slots follow;
+each twist joint's chain slot and share of its angle, the angle read off the slot's turn
+as atan2(R21, R11); and each finger joint's fixed turn (x, y, z, w).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.assets" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assets</span>
+
+
+<a href="#trackviz.avatar.assets" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">assets</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The folder holding ASSET_FILES: <code>folder</code>, else TRACKVIZ_MHR, else
+~/.cache/trackviz/mhr-1.0.1. What is missing comes out of MHR's release archive, downloaded
+there once (198,943,157 bytes) and checked against MHR_SHA256 before anything is taken from
+it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.segment" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">segment</span>
+
+
+<a href="#trackviz.avatar.segment" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">segment</span><span class="p">(</span><span class="n">joint</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The body segment a joint of MHR's rig moves: a twist joint its bone's, the wrist's twist the
+forearm's, a finger the hand's (the wrist), the ankle's small joints the foot's, and the
+face's the head's.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.quantize" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">quantize</span>
+
+
+<a href="#trackviz.avatar.quantize" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">quantize</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">Motion</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Motion</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><code>motion</code> with its rotations rounded as the viewer receives them (<a class="autorefs autorefs-internal" href="trackviz.rotations.html#trackviz.rotations"><code>trackviz.rotations</code></a>), and
+those bytes (B, S, 5). The offside line and the touches are read off the rounded bodies.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.compress" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">compress</span>
+
+
+<a href="#trackviz.avatar.compress" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">compress</span><span class="p">(</span>
+    <span class="n">offsets</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">sample</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8192</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The pose correctives <code>offsets</code> (B, V, 3) as the viewer takes them: a basis (k, V, 3) in
+float16, the first k principal directions of at most <code>sample</code> evenly spread bodies' offsets
+(<a class="autorefs autorefs-internal" title="principal" href="#trackviz.avatar.principal"><code>principal</code></a>), and each body's coefficients on it as int8 codes (B, k) times a scale per
+component (k,). Code times scale, times the basis, is what both the page and <a class="autorefs autorefs-internal" title="skin" href="#trackviz.avatar.Avatar.skin"><code>Avatar.skin</code></a>
+add to the mesh.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.principal" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">principal</span>
+
+
+<a href="#trackviz.avatar.principal" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">principal</span><span class="p">(</span><span class="n">offsets</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(k, V, 3) float16: the first k principal directions of the bodies' pose correctives
+<code>offsets</code> (S, V, 3), each scaled so a body's coefficient on it is of the order of one; as
+many as there are bodies where they are fewer than k.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.encode" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">encode</span>
+
+
+<a href="#trackviz.avatar.encode" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">encode</span><span class="p">(</span>
+    <span class="n">offsets</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">basis</span><span class="p">:</span> <span class="n">ndarray</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Each body's pose correctives <code>offsets</code> (B, V, 3) on <code>basis</code> (K, V, 3, float16): int8 codes
+(B, K) and a scale per component (K,), the largest coefficient at 127.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.quantise" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">quantise</span>
+
+
+<a href="#trackviz.avatar.quantise" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">quantise</span><span class="p">(</span>
+    <span class="n">coef</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">by</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Coefficients (B, K) as int8 codes and a scale per component (K,): the largest coefficient
+of the rows <code>by</code> flags, every row by default, at 127, and a larger one held there.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.vertex_normals" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">vertex_normals</span>
+
+
+<a href="#trackviz.avatar.vertex_normals" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">vertex_normals</span><span class="p">(</span>
+    <span class="n">vertices</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">faces</span><span class="p">:</span> <span class="n">ndarray</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Unit vertex normals, each the area-weighted sum of its triangles' normals.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.smooth" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">smooth</span>
+
+
+<a href="#trackviz.avatar.smooth" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">smooth</span><span class="p">(</span>
+    <span class="n">joints</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">sharp</span><span class="p">:</span> <span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">window</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">SG_WINDOW</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The joints the fit sees: centred Savitzky-Golay over <code>window</code> frames on every joint
+coordinate, within each stretch of a run where the joint is resolved and at least that long;
+the rest as it came. Where <code>sharp</code> (B,), from 0 to 1, is above 0, the legs' joints
+(LEGS_SEEN) take that share of the same filter over SG_STRIKE frames, which keeps a kick
+(<a class="autorefs autorefs-internal" title="strikes" href="#trackviz.avatar.strikes"><code>strikes</code></a>). Rows sorted by player and frame.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.strikes" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">strikes</span>
+
+
+<a href="#trackviz.avatar.strikes" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">strikes</span><span class="p">(</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">kicks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]],</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B,) how sharp each row is kept, 0 to 1 (<a class="autorefs autorefs-internal" title="smooth" href="#trackviz.avatar.smooth"><code>smooth</code></a>): 1 within STRIKE_FRAMES of a kick of
+its player, <code>kicks</code> giving each one's (player, frame), fading to 0 over STRIKE_FADE more.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.avatar.rigid" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">rigid</span>
+
+
+<a href="#trackviz.avatar.rigid" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">rigid</span><span class="p">(</span><span class="n">joints</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">,</span> <span class="n">player</span><span class="p">:</span> <span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>(B,) how far each row of <code>joints</code> (B, 29, 3) is a rigid body, 0 to 1: the narrower of its
+shoulders and its hips against the player's own median width, 1 from WIDTH_SHARE of it up
+and falling to 0 at no width. A row with neither resolved counts as rigid.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="./trackviz.viewer.pack.html" class="md-footer__link md-footer__link--prev" aria-label="Previous: viewer.pack">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                viewer.pack
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="./trackviz.ball.html" class="md-footer__link md-footer__link--next" aria-label="Next: ball">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                ball
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT. Data by SkillCorner Open Data, MIT.
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.code.copy","navigation.footer","navigation.tabs","navigation.top","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

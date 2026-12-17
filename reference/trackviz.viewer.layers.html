@@ -22,7 +22,7 @@
         <link rel="prev" href="./trackviz.viewer.page.html">
       
       
-        <link rel="next" href="./trackviz.viewer.data.html">
+        <link rel="next" href="./trackviz.viewer.moved.html">
       
       
         
@@ -2584,10 +2584,75 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#trackviz.viewer.layers.kit_marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        kit_marks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.moved.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.moved
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.ports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.ports
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2991,6 +3056,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#trackviz.viewer.layers.kit_marks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        kit_marks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3046,10 +3122,13 @@ paths, on the players. Its panel lists them by what a coach looks at, passing, s
 say, each by a name and a line of plain football (PANEL, <a class="autorefs autorefs-internal" title="panel" href="#trackviz.viewer.layers.panel"><code>panel</code></a>).</p>
 <p>A build runs them in a process of their own (<a class="autorefs autorefs-internal" title="start" href="#trackviz.viewer.layers.start"><code>start</code></a>), window by window (<a class="autorefs autorefs-internal" title="run" href="#trackviz.viewer.layers.run"><code>run</code></a>), while the card
 fits the window's bodies: that process imports this module and none of torch or MHR, builds the
-layers once as <a class="autorefs autorefs-internal" title="built" href="#trackviz.viewer.layers.built"><code>built</code></a> does, and hands back what <a class="autorefs autorefs-internal" title="window" href="#trackviz.viewer.layers.window"><code>window</code></a> gives in the build's own process.</p>
+layers once as <a class="autorefs autorefs-internal" title="built" href="#trackviz.viewer.layers.built"><code>built</code></a> does, and hands back what <a class="autorefs autorefs-internal" title="window" href="#trackviz.viewer.layers.window"><code>window</code></a> gives in the build's own process, with
+what the page reads to work the layers out again on a frame with players moved
+(<a class="autorefs autorefs-internal" href="trackviz.viewer.moved.html#trackviz.viewer.moved"><code>trackviz.viewer.moved</code></a>).</p>
 <div class="language-text highlight"><pre><span></span><code>out, arrays = export([scene.at(f) for f in range(f0, f1 + 1)], lays, order, kits)
-out, arrays = window(match_id, range(f0, f1 + 1), lays, order, kits)
-(out, arrays), seconds = start(names).submit(run, match_id, frames, order, kits).result()
+out, arrays, inputs = window(match_id, range(f0, f1 + 1), lays, order, kits)
+(out, arrays, inputs), seconds = start(names).submit(run, match_id, frames, order,
+                                                     kits).result()
 </code></pre></div>
 
 
@@ -3207,9 +3286,9 @@ credit. The xG is imported here, where OBSO asks for it: <a class="autorefs auto
 path or a run (<a class="autorefs autorefs-internal" href="trackviz.style.html#trackviz.style"><code>trackviz.style</code></a>, COMET_M and the rest), a lane's widths, start and opacity
 (<a class="autorefs autorefs-internal" title="trackviz.viz.per_pair" href="trackviz.viz.per_pair.html#trackviz.viz.per_pair"><code>viz.per_pair</code></a>) and the power its passing options' xThreat is widened by
 (<a class="autorefs autorefs-internal" href="trackviz.passing_options.html#trackviz.passing_options"><code>trackviz.passing_options</code></a>), a mark's fill, edge, line and dot (<a class="autorefs autorefs-internal" title="trackviz.viz.marks" href="trackviz.viz.marks.html#trackviz.viz.marks"><code>viz.marks</code></a>), a ring's width
-(<a class="autorefs autorefs-internal" title="trackviz.viz.per_player" href="trackviz.viz.per_player.html#trackviz.viz.per_player"><code>viz.per_player</code></a>), a velocity's arrow (<a class="autorefs autorefs-internal" title="trackviz.viz.paths" href="trackviz.viz.paths.html#trackviz.viz.paths"><code>viz.paths</code></a>), the tokens, the ball and the carrier's
-ring of the page's 2D board (<a class="autorefs autorefs-internal" title="trackviz.viz.players" href="trackviz.viz.players.html#trackviz.viz.players"><code>viz.players</code></a>), and the levels a field's cells travel as
-(LEVELS, MISSING).</p>
+and a number's ring's from its least to its widest (<a class="autorefs autorefs-internal" title="trackviz.viz.per_player" href="trackviz.viz.per_player.html#trackviz.viz.per_player"><code>viz.per_player</code></a>), a velocity's arrow
+(<a class="autorefs autorefs-internal" title="trackviz.viz.paths" href="trackviz.viz.paths.html#trackviz.viz.paths"><code>viz.paths</code></a>), the tokens, the ball and the carrier's ring of the page's 2D board
+(<a class="autorefs autorefs-internal" title="trackviz.viz.players" href="trackviz.viz.players.html#trackviz.viz.players"><code>viz.players</code></a>), and the levels a field's cells travel as (LEVELS, MISSING).</p>
 
 
     </div>
@@ -3231,13 +3310,15 @@ ring of the page's 2D board (<a class="autorefs autorefs-internal" title="trackv
     <span class="n">order</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
     <span class="n">kits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Kit</span><span class="p">],</span>
     <span class="n">root</span><span class="p">:</span> <span class="n">Root</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p><a class="autorefs autorefs-internal" title="export" href="#trackviz.viewer.layers.export"><code>export</code></a> of the layers over a match's tracked <code>frames</code>, in one process: a pool of a layer
-a process reloads the match's scene in each and was slower on the clip measured.</p>
+        <p><a class="autorefs autorefs-internal" title="export" href="#trackviz.viewer.layers.export"><code>export</code></a> of the layers over a match's tracked <code>frames</code>, in one process (a pool of a layer
+a process reloads the match's scene in each and was slower on the clip measured), and what
+the page reads to work them out again on a frame with players moved
+(<a class="autorefs autorefs-internal" title="window" href="trackviz.viewer.moved.html#trackviz.viewer.moved.window"><code>trackviz.viewer.moved.window</code></a>), its arrays beside the fields'.</p>
 
 
     </div>
@@ -3282,7 +3363,10 @@ avatar nor MHR, which no layer reads.</p>
     <span class="n">order</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
     <span class="n">kits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Kit</span><span class="p">],</span>
     <span class="n">root</span><span class="p">:</span> <span class="n">Root</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]],</span> <span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
+    <span class="nb">tuple</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]],</span>
+    <span class="nb">float</span><span class="p">,</span>
+<span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3321,6 +3405,30 @@ outputs, each by its type with a payload per frame (None where it draws nothing 
 frame), and the arrays the fields' levels travel in, named after <code>prefix</code>. <code>order</code> is the
 window's players in page order, whose slots the payloads name; <code>kits</code> the match's
 (<a class="autorefs autorefs-internal" title="match_kits" href="trackviz.kitcolours.html#trackviz.kitcolours.match_kits"><code>trackviz.kitcolours.match_kits</code></a>); <code>theme</code> the page's, trackviz's dark one when None.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.viewer.layers.kit_marks" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">kit_marks</span>
+
+
+<a href="#trackviz.viewer.layers.kit_marks" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">kit_marks</span><span class="p">(</span>
+    <span class="n">kits</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Kit</span><span class="p">],</span> <span class="n">theme</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The colour a mark in the kits takes for each team, in the full theme and in the muted one
+(<a class="autorefs autorefs-internal" title="colours" href="trackviz.viz.marks.html#trackviz.viz.marks.colours"><code>viz.marks.colours</code></a>), read once, since the kits' shared lightness is a search
+(<a class="autorefs autorefs-internal" title="team_ends" href="trackviz.style.html#trackviz.style.team_ends"><code>style.team_ends</code></a>): what <code>_marks</code> draws a team's marks in, and the page a moved frame's.</p>
 
 
     </div>
@@ -3388,13 +3496,13 @@ window's players in page order, whose slots the payloads name; <code>kits</code>
         
         
           
-          <a href="./trackviz.viewer.data.html" class="md-footer__link md-footer__link--next" aria-label="Next: viewer.data">
+          <a href="./trackviz.viewer.moved.html" class="md-footer__link md-footer__link--next" aria-label="Next: viewer.moved">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                viewer.data
+                viewer.moved
               </div>
             </div>
             <div class="md-footer__button md-icon">

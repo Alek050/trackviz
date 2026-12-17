@@ -2613,6 +2613,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#trackviz.viewer.page.ported" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ported
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.viewer.page.again" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        again
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trackviz.viewer.page.event_list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2746,6 +2768,60 @@
     
   
   viewer.layers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.moved.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.moved
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./trackviz.viewer.ports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  viewer.ports
 
     
   </span>
@@ -3205,6 +3281,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         index
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.viewer.page.ported" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ported
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trackviz.viewer.page.again" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        again
       </span>
     </span>
   </a>
@@ -3682,10 +3780,12 @@ extents on the inside's tracking frames, as the offside layer reads them in 2D
 tracking one frame past e, so the page reads across the join as within a run. <code>win</code> is the
 window over bs to be already fitted (<a class="autorefs autorefs-internal" title="fit" href="#trackviz.viewer.page.fit"><code>fit</code></a>), else it is fitted here. The context's layers run
 on the inside's tracked frames (<a class="autorefs autorefs-internal" title="window" href="trackviz.viewer.layers.html#trackviz.viewer.layers.window"><code>trackviz.viewer.layers.window</code></a>) in the context's process for
-them while the window is fitted, or here first, before the fit, with no such process. The
-binary's <code>extent</code> is each body's hindmost and foremost x that Law 11 counts, in centimetres
-on every pose frame, held line or not, so the page can read the line again on a frame with a
-player moved, whose body goes with him (<a class="autorefs autorefs-internal" href="trackviz.offside.html#trackviz.offside"><code>trackviz.offside</code></a>). Its <a class="autorefs autorefs-internal" title="check" href="#trackviz.viewer.page.check"><code>check</code></a> carries what
+them while the window is fitted, or here first, before the fit, with no such process, and with
+them what the page reads to work them out again with players moved, the binary's <code>in_</code> arrays
+and its <code>inputs</code> (<a class="autorefs autorefs-internal" title="window" href="trackviz.viewer.moved.html#trackviz.viewer.moved.window"><code>trackviz.viewer.moved.window</code></a>). The binary's <code>extent</code> is each body's
+hindmost and foremost x that Law 11 counts, in centimetres on every pose frame, held line or
+not, so the page can read the line again on a frame with a player moved, whose body goes with
+him (<a class="autorefs autorefs-internal" href="trackviz.offside.html#trackviz.offside"><code>trackviz.offside</code></a>). Its <a class="autorefs autorefs-internal" title="check" href="#trackviz.viewer.page.check"><code>check</code></a> carries what
 docs/prototypes/viewer3d/check_realism.py reads of the inside beyond what the page draws:
 the touches, the contacts with the part of the body each is against, the kicks and the whole
 flights, as built.</p>
@@ -3840,6 +3940,51 @@ teams. The windows are inline with no <code>folder</code>, else read from it bes
 <div class="doc doc-object doc-function">
 
 
+<h2 id="trackviz.viewer.page.ported" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">ported</span>
+
+
+<a href="#trackviz.viewer.page.ported" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">ported</span><span class="p">(</span><span class="n">match</span><span class="p">:</span> <span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>What each port reads once per match (<a class="autorefs autorefs-internal" title="static" href="trackviz.viewer.ports.html#trackviz.viewer.ports.static"><code>trackviz.viewer.ports.static</code></a>), every ported layer
+built as the page builds it (<a class="autorefs autorefs-internal" title="built" href="trackviz.viewer.layers.html#trackviz.viewer.layers.built"><code>trackviz.viewer.layers.built</code></a>).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="trackviz.viewer.page.again" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">again</span>
+
+
+<a href="#trackviz.viewer.page.again" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span class="nf">again</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The page at <code>path</code> written again on the package's page.html as it stands, with its
+windows' inputs for a moved frame and its ports' constants made again by the code as it
+stands (<a class="autorefs autorefs-internal" title="window" href="trackviz.viewer.moved.html#trackviz.viewer.moved.window"><code>trackviz.viewer.moved.window</code></a>, <a class="autorefs autorefs-internal" title="ported" href="#trackviz.viewer.page.ported"><code>ported</code></a>), nothing fitted and everything else as
+built: after a change to page.html or to a port. A whole match's windows are written again in
+the folder beside the page, a window's inline.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h2 id="trackviz.viewer.page.event_list" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">event_list</span>
 
@@ -3931,8 +4076,8 @@ there, and on <code>device</code>, the GPU if there is one when none is given; t
     <div class="doc doc-contents ">
 
         <p>The package's page.html, with the palette's tokens in its :root (<a class="autorefs autorefs-internal" title="css" href="trackviz.style.html#trackviz.style.css"><code>style.css</code></a>), each role's
-muted colour beside its own as --muted-<role> (<a class="autorefs autorefs-internal" title="muted" href="trackviz.style.html#trackviz.style.muted"><code>style.muted</code></a>), and <code>data</code> inlined, written to
-<code>path</code>.</p>
+muted colour beside its own as --muted-<role> (<a class="autorefs autorefs-internal" title="muted" href="trackviz.style.html#trackviz.style.muted"><code>style.muted</code></a>), the ports' scripts in their
+place (<a class="autorefs autorefs-internal" title="files" href="trackviz.viewer.ports.html#trackviz.viewer.ports.files"><code>trackviz.viewer.ports.files</code></a>) and <code>data</code> inlined, written to <code>path</code>.</p>
 
 
     </div>

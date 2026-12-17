@@ -24,9 +24,12 @@ build = load("build")
 
 
 def test_the_reference_has_a_page_for_every_module():
-    """A module added to the package is added to the site's navigation, once."""
+    """A module added to the package is added to the site's navigation, once. A port's module,
+    the numbers one JavaScript port reads, is the ports' package's page's, which says what each
+    holds (`trackviz.viewer.ports`)."""
     paths = (p.relative_to(ROOT / "src").with_suffix("") for p in (ROOT / "src").rglob("*.py"))
     modules = {".".join(p.parts).removesuffix(".__init__") for p in paths if p.name != "__main__"}
+    modules = {m for m in modules if not m.startswith("trackviz.viewer.ports.")}
     listed = build.modules(build.CONFIG["nav"])
     assert len(listed) == len(set(listed)) and set(listed) == modules
 

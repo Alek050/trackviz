@@ -37,7 +37,7 @@ from .. import (avatar, cache, kit, kitcolours, offside, phases, pose, presets, 
                strides, style, timeline)
 from ..events import unmirror
 from ..io import skillcorner as sc
-from . import PALETTE, Window, pack
+from . import PALETTE, Window, moved, pack, ports
 from . import data as bd
 from . import layers as on_turf
 
@@ -228,10 +228,12 @@ def window_blob(ctx: MatchContext, s: int, e: int, bs: int, be: int, run_end: in
     tracking one frame past e, so the page reads across the join as within a run. `win` is the
     window over bs to be already fitted (`fit`), else it is fitted here. The context's layers run
     on the inside's tracked frames (`trackviz.viewer.layers.window`) in the context's process for
-    them while the window is fitted, or here first, before the fit, with no such process. The
-    binary's `extent` is each body's hindmost and foremost x that Law 11 counts, in centimetres
-    on every pose frame, held line or not, so the page can read the line again on a frame with a
-    player moved, whose body goes with him (`trackviz.offside`). Its `check` carries what
+    them while the window is fitted, or here first, before the fit, with no such process, and with
+    them what the page reads to work them out again with players moved, the binary's `in_` arrays
+    and its `inputs` (`trackviz.viewer.moved.window`). The binary's `extent` is each body's
+    hindmost and foremost x that Law 11 counts, in centimetres on every pose frame, held line or
+    not, so the page can read the line again on a frame with a player moved, whose body goes with
+    him (`trackviz.offside`). Its `check` carries what
     docs/prototypes/viewer3d/check_realism.py reads of the inside beyond what the page draws:
     the touches, the contacts with the part of the body each is against, the kicks and the whole
     flights, as built."""
@@ -243,7 +245,7 @@ def window_blob(ctx: MatchContext, s: int, e: int, bs: int, be: int, run_end: in
     job = (ctx.turf.submit(on_turf.run, ctx.match.match_id, frames, order, ctx.kits)
            if ctx.lays and ctx.turf is not None else None)
     turf = (on_turf.window(ctx.match.match_id, frames, ctx.lays, order, ctx.kits)
-            if ctx.lays and job is None else ([], {}))
+            if ctx.lays and job is None else ([], {}, None))
     seconds = time.perf_counter() - t_layers
     win = fit(ctx, wb) if win is None else win
     if job is not None:
@@ -290,7 +292,7 @@ def window_blob(ctx: MatchContext, s: int, e: int, bs: int, be: int, run_end: in
               "speed": np.rint(np.nan_to_num(win["speed"][i0:i1]) * 100).astype(np.int16),
               "ball": drawn,
               "extent": np.rint(win["extent"][i0:i1] * 100).astype(np.int16)} | turf[1]
-    extra = {"events": events, "goals": goals, "layers": turf[0], **played}
+    extra = {"events": events, "goals": goals, "layers": turf[0], "inputs": turf[2], **played}
     at = None if ctx.search is None else int(ctx.search.start.frame["frame_id"])
     if at is not None and s <= at <= e:
         extra["search"], found = search_data(ctx.search, at - s, win["order"], ctx.kits, ctx.sets)
@@ -458,7 +460,41 @@ def index(ctx: MatchContext, metas: list[dict], blobs: list, folder: str | None)
             "score0": [int((before == "home").sum()), int((before == "away").sum())],
             "marks": [mark(r) for r in within[within.kind != "phase"].itertuples()],
             "drawing": on_turf.drawing(), "panel": on_turf.panel([lay.name for lay in ctx.lays]),
-            "events": event_list(ctx, metas, ids), "presets": provider_filters(ctx, first, last)}
+            "events": event_list(ctx, metas, ids), "presets": provider_filters(ctx, first, last),
+            "ports": ported(ctx.match), "kit_marks": on_turf.kit_marks(ctx.kits)}
+
+
+def ported(match: sc.Match) -> dict:
+    """What each port reads once per match (`trackviz.viewer.ports.static`), every ported layer
+    built as the page builds it (`trackviz.viewer.layers.built`)."""
+    return {lay.name: ports.static(lay, match) for lay in on_turf.built(list(ports.PORTED))}
+
+
+def again(path: Path) -> None:
+    """The page at `path` written again on the package's page.html as it stands, with its
+    windows' inputs for a moved frame and its ports' constants made again by the code as it
+    stands (`trackviz.viewer.moved.window`, `ported`), nothing fitted and everything else as
+    built: after a change to page.html or to a port. A whole match's windows are written again in
+    the folder beside the page, a window's inline."""
+    from ..scene import Scene
+    data = pack.page_data(path)
+    match_id = data["match"]["id"]
+    scene = Scene.load(match_id)
+    for meta in data["windows"]:
+        target = path.parent / meta["file"] if meta["file"] else None
+        blob = target.read_bytes() if target else base64.b64decode(meta["inline"])
+        head = pack.header(blob)["meta"]
+        frames = range(head["f0"], head["f0"] + head["frames"])
+        arrays, inputs = moved.window([scene.at(f) for f in frames], head["players"])
+        blob = pack.swap(blob, arrays, {"inputs": inputs})
+        if target is not None:
+            write_atomic(target, blob)
+        else:
+            meta["inline"] = base64.b64encode(blob).decode()
+    m = sc.read_match(match_id)
+    data |= {"ports": ported(m), "drawing": on_turf.drawing(),
+             "kit_marks": on_turf.kit_marks(kitcolours.match_kits(m.sheet, style.avoid(PALETTE)))}
+    write_page(path, data)
 
 
 def event_list(ctx: MatchContext, metas: list[dict], players: list[int]) -> dict:
@@ -539,15 +575,18 @@ def load(match_id: int, basis: Path | None = None, device: str | None = None,
 
 def write_page(path: Path, data: dict) -> None:
     """The package's page.html, with the palette's tokens in its :root (`style.css`), each role's
-    muted colour beside its own as --muted-<role> (`style.muted`), and `data` inlined, written to
-    `path`."""
+    muted colour beside its own as --muted-<role> (`style.muted`), the ports' scripts in their
+    place (`trackviz.viewer.ports.files`) and `data` inlined, written to `path`."""
     page = PAGE.read_text()
     assert page.count("__DATA__") == 1 and page.count("/* __PALETTE__ */") == 1
+    assert page.count("/* __PORTS__ */") == 1
     assert page.count(pack.DATA_TAG + "__DATA__") == 1, "pack.page_data reads it back by this tag"
     text = json.dumps(data, separators=(",", ":"))
     muted = [f"--muted-{r.replace('_', '-')}: {c};" for r, c in style.muted(PALETTE).roles.items()]
     tokens = "\n".join([style.css(PALETTE), *muted]).replace("\n", "\n    ")
-    path.write_text(page.replace("/* __PALETTE__ */", tokens).replace("__DATA__", text))
+    scripts = "\n".join(f.read_text() for f in ports.files())
+    path.write_text(page.replace("/* __PALETTE__ */", tokens).replace("/* __PORTS__ */", scripts)
+                    .replace("__DATA__", text))
     print(f"{path.name} written, {len(text) / 1e6:.2f} MB inline")
 
 

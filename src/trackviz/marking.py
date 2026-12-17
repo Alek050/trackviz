@@ -273,6 +273,8 @@ class Marking(Layer):
                 return empty
             s = found[0]
             i = int(np.flatnonzero(s.frames == t)[0])
+        if not len(s.attackers):
+            return empty                        # nobody to mark: the model has no state to be in
         log_e = log_emissions(s.d, spots(s.o, s.ball, s.goal, self.gamma), self.sigma)
         sure = forward_backward(log_e[:i + 1] if self.causal else log_e, self._rho(ctx, s))[0][i]
         j, k = np.nonzero(sure >= self.floor)

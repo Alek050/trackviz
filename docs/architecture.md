@@ -750,14 +750,25 @@ many of the defence move and who, from a search for each set of up to three of t
 player to move cannot make the best move worse and a search of its own could come out so.
 
 On the page a player is moved by dragging him, on the board or in 3D with the what if open, on any
-frame of the match, which it pauses, and on from where a search left him. He is marked as every
-moved player
-is, and the offside line, who is past it, the space closest to each player and the vision follow
-him. The page reads them itself, so it needs no server, off what each window carries, every body's
-extent along the pitch on every pose frame and who has the ball or played it last, whom Law 11 does
-not judge (`trackviz.viewer.page.window_blob`). The other layers need their models run again in
-Python, so they are not offered on that frame, and the page says so. Playing on, or a button, is the
-way back to the real one.
+frame of the match, which it pauses on the tracked frame nearest the clock, and on from where a
+search left him. He is marked as every moved player is, and every layer that recomputes in Python
+follows him, with no server. The offside line, who is past it, the space closest to each player and
+the vision are read by the page off what each window carries, every body's extent along the pitch
+on every pose frame and who has the ball or played it last, whom Law 11 does not judge
+(`trackviz.viewer.page.window_blob`). Every other layer runs as a port of its model in JavaScript
+(`trackviz.viewer.ports`), inlined in the page, on the frame as `trackviz.viewer.moved` reads it
+off the real one, the velocities, the tracking's ball and the cache's row order as float32 arrays
+to the bit, the possession, the phase, the carrier and the live options as an entry per frame, and
+each player where he stands, in the cache's float32 as `whatif.move` writes him. A port returns the
+numbers its layer's outputs hold, the page packs them as the export packs a layer's, on the
+window's colours, keys and held top, and draws them dashed. The ports run once a picture while a
+player is dragged, and one that took longer than a picture lasts, the cover shadows' twelve sweeps
+of accessible space say, waits for the drag to end. `prototypes/viewer3d/check_ports.py`
+sets each port against its layer in node on eight ways of moving players on frames of both pose
+matches, and `check_ports_page.py` does it in the page itself, the frame the ports read included.
+A page built before the ports gets them from `python -m trackviz.viewer --page`, which makes the
+inputs and the ports' constants again and fits nothing. Playing on, or a button, is the way back to
+the real frame.
 
 ## Prior work, and how it enters
 

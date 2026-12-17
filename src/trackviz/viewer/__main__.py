@@ -3,7 +3,7 @@ graphics card where there is one (`trackviz.viewer.page.build`).
 
     python -m trackviz.viewer MATCH FIRST LAST --out page.html [--data window.json]
     python -m trackviz.viewer MATCH --out match.html [--windows N] [--part i/k] [--check]
-    python -m trackviz.viewer --page --out page.html     # page.html anew, the same data, no fit
+    python -m trackviz.viewer --page --out page.html     # page.html and the ports anew, no fit
 
 A window, FIRST to LAST in tracking frames, goes inline in one file, and `--data` writes the JSON
 the viewer's checks read from the same fit. A whole match has its windows beside the page, in the
@@ -13,8 +13,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from . import pack
-from .page import build, write_page
+from .page import again, build
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -27,7 +26,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--out", type=Path, required=True, help="the page to write")
     p.add_argument("--data", type=Path, help="a window's JSON for the checks, from the same fit")
     p.add_argument("--page", action="store_true", help="write the page at --out again from the "
-                   "data it holds, after a change to page.html alone: nothing is fitted")
+                   "data it holds, its ports' inputs and constants made anew, after a change to "
+                   "page.html or to a port: nothing is fitted")
     p.add_argument("--windows", type=int, help="build only the match's first windows")
     p.add_argument("--part", help="i/k: only the runs whose number is i modulo k, for k "
                    "processes at once; a later run with no --part writes the page")
@@ -43,7 +43,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                    "(trackviz.annealing.OBJECTIVES)")
     args = p.parse_args(argv)
     if args.page:
-        write_page(args.out, pack.page_data(args.out))
+        again(args.out)
         return
     if args.match is None or (args.first is None) != (args.last is None):
         p.error("give a match, and a window's first and last frames or neither")

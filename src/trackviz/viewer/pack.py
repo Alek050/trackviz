@@ -1,8 +1,10 @@
 """How a window of the match travels to the page: one gzipped binary, a JSON header and its arrays.
 
-Every array with time on its first axis is sent as the change from each frame to the one before,
-in whole numbers that wrap as the page's typed arrays wrap, with its bytes in planes (the lowest
-byte of every value, then the next): the frames of a body change little, so gzip packs them tight.
+Every whole-number array with time on its first axis is sent as the change from each frame to the
+one before, in whole numbers that wrap as the page's typed arrays wrap, with its bytes in planes
+(the lowest byte of every value, then the next): the frames of a body change little, so gzip packs
+them tight. A float32 array goes as its bytes, since the change between two floats does not come
+back to the bit, and bytes go as they are (RAW).
 The rotations go as trackviz.rotations' smallest three, the index of the largest component in its
 own plane and the three 12-bit components as whole numbers. The header's `extra` carries what is
 no array: the events, the goals, the offside layer and the ball's flights in closed form. The page
@@ -18,6 +20,15 @@ import numpy as np
 from .. import rotations
 
 DATA_TAG = '<script id="replay-data" type="application/json">'   # where page.html holds its data
+RAW = (np.uint8, np.float32)
+
+
+def _codec(a: np.ndarray) -> str:
+    return "raw" if a.dtype in RAW else "planes"
+
+
+def _part(a: np.ndarray) -> bytes:
+    return a.tobytes() if a.dtype in RAW else planes(a)
 
 
 def page_data(path: Path) -> dict:
@@ -57,9 +68,9 @@ def encode(meta: dict, arrays: dict[str, np.ndarray], rotation: np.ndarray, extr
         {"name": "rotation_top", "codec": "raw", "dtype": "uint8", "shape": list(top.shape)},
         {"name": "rotation_code", "codec": "planes", "dtype": "uint16", "shape": list(code.shape)}]
     for name, a in arrays.items():
-        parts.append(planes(a) if a.dtype != np.uint8 else a.tobytes())
-        table.append({"name": name, "codec": "planes" if a.dtype != np.uint8 else "raw",
-                      "dtype": a.dtype.name, "shape": list(a.shape)})
+        parts.append(_part(a))
+        table.append({"name": name, "codec": _codec(a), "dtype": a.dtype.name,
+                      "shape": list(a.shape)})
     for row, part in zip(table, parts):
         row["bytes"] = len(part)
     header = json.dumps({"meta": meta, "arrays": table, "extra": extra},
@@ -68,8 +79,9 @@ def encode(meta: dict, arrays: dict[str, np.ndarray], rotation: np.ndarray, extr
 
 
 def swap(blob: bytes, arrays: dict[str, np.ndarray], extra: dict) -> bytes:
-    """`blob` with the arrays named in `arrays` and the keys of `extra` in place of its own, and
-    every other array's bytes as they are, the rotations' among them."""
+    """`blob` with the arrays named in `arrays` and the keys of `extra` in place of its own, an
+    array it does not hold added after its own, and every other array's bytes as they are, the
+    rotations' among them."""
     raw = gzip.decompress(blob)
     n = int(np.frombuffer(raw[:4], np.uint32)[0])
     head, at, parts = json.loads(raw[4:4 + n]), 4 + n, []
@@ -78,9 +90,15 @@ def swap(blob: bytes, arrays: dict[str, np.ndarray], extra: dict) -> bytes:
         if row["name"] in arrays:
             a = arrays[row["name"]]
             assert (list(a.shape), a.dtype.name) == (row["shape"], row["dtype"]), row["name"]
-            part = planes(a) if row["codec"] == "planes" else a.tobytes()
-            row["bytes"] = len(part)
+            part = _part(a)
+            row["bytes"], row["codec"] = len(part), _codec(a)
         parts.append(part)
+    held = {row["name"] for row in head["arrays"]}
+    for name, a in arrays.items():
+        if name not in held:
+            parts.append(_part(a))
+            head["arrays"].append({"name": name, "codec": _codec(a), "dtype": a.dtype.name,
+                                   "shape": list(a.shape), "bytes": len(parts[-1])})
     head["extra"] = {**head["extra"], **extra}
     text = json.dumps(head, separators=(",", ":")).encode()
     return gzip.compress(np.uint32(len(text)).tobytes() + text + b"".join(parts), 9, mtime=0)

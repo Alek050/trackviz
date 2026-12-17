@@ -20,8 +20,8 @@ This example shows 48 seconds of Sydney FC v Adelaide United, including J. Lolle
 - "Layers" shows or hides each model.
 - "Players" selects the players for which the layers are drawn.
 - "Clips" lists the events of the passage.
-- "What if" allows you to drag a player to another position. The offside line, the Voronoi regions
-  and the field of view are updated.
+- "What if" allows you to drag a player to another position. Every model that uses positions is
+  computed again for the new positions, and drawn with dashed lines.
 
 Bodies in grey are estimated, as there is no body pose for that player at that moment.
 

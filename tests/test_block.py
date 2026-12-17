@@ -73,6 +73,17 @@ def test_width_and_depth_are_the_hull_s_own_extent():
     assert _number(out, "Width") == round(np.ptp(hull.xy[:, 1]))
 
 
+def test_a_team_moved_onto_one_line_has_no_shape_and_draws_none():
+    """Players moved so the whole team stands on one line, a defence sent back to its goal line
+    say, leave a shape with no area, which Qhull refuses: nothing is drawn, as for a team of fewer
+    than three, and nothing raises."""
+    from trackviz import whatif
+    ctx = _ctx()
+    lined = whatif.move(ctx, {pid: (52.5, y) for pid, y in ((11, 0.0), (12, -20.0), (13, 22.0),
+                                                            (14, 3.0))})
+    assert _block(lined).marks == ()
+
+
 def test_out_of_play_nothing_is_drawn_and_the_title_says_why_and_a_team_can_be_named():
     ctx = _ctx(phase_team=None)
     assert _block(ctx).marks == ()

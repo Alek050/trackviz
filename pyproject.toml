@@ -42,7 +42,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-trackviz = ["fonts/*.ttf", "fonts/*.txt", "brand/*.png", "viewer/page.html"]
+trackviz = ["fonts/*.ttf", "fonts/*.txt", "brand/*.png", "viewer/page.html", "viewer/ports/*.js"]
 
 [tool.setuptools.dynamic]
 version = {attr = "trackviz.__version__"}

@@ -43,6 +43,7 @@ from collections.abc import Collection
 
 import numpy as np
 import pandas as pd
+from scipy.spatial import QhullError
 
 from . import recompute
 from .layers import Context, Layer, Mark, Marks, Output, PerPlayer, register
@@ -114,7 +115,13 @@ class Block(Layer):
         x, y = p["x"].to_numpy(float), p["y"].to_numpy(float)
         pitch = Pitch(pitch_type="skillcorner", pitch_length=ctx.match.pitch_length,
                       pitch_width=ctx.match.pitch_width)
-        marks = [Mark("polygon", pitch.convexhull(x, y)[0], team=side)]
+        try:
+            hull = pitch.convexhull(x, y)[0]
+        except QhullError:
+            # every player on one line, players moved there say: a shape with no area, drawn as
+            # none, as a team of fewer than three is
+            return Marks(marks=(), style="kit")
+        marks = [Mark("polygon", hull, team=side)]
         if self.extents:
             marks += _extents(x, y, side, ctx)
         return Marks(marks=tuple(marks), style="kit")

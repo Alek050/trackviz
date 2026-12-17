@@ -26,11 +26,14 @@ say, each by a name and a line of plain football (PANEL, `panel`).
 
 A build runs them in a process of their own (`start`), window by window (`run`), while the card
 fits the window's bodies: that process imports this module and none of torch or MHR, builds the
-layers once as `built` does, and hands back what `window` gives in the build's own process.
+layers once as `built` does, and hands back what `window` gives in the build's own process, with
+what the page reads to work the layers out again on a frame with players moved
+(`trackviz.viewer.moved`).
 
     out, arrays = export([scene.at(f) for f in range(f0, f1 + 1)], lays, order, kits)
-    out, arrays = window(match_id, range(f0, f1 + 1), lays, order, kits)
-    (out, arrays), seconds = start(names).submit(run, match_id, frames, order, kits).result()
+    out, arrays, inputs = window(match_id, range(f0, f1 + 1), lays, order, kits)
+    (out, arrays, inputs), seconds = start(names).submit(run, match_id, frames, order,
+                                                         kits).result()
 """
 from __future__ import annotations
 
@@ -56,6 +59,7 @@ from ..viz.players import player_colours
 from ..viz.theme import Theme, current
 from ..viz.timeline import curve_colour
 from ..viz.video import draws, follows, held, key, slots
+from . import moved
 
 # the layers the page draws its own way, by their name there: the vision and the offside line
 # off the bodies as drawn, the passing options, the runs and the pressure off the events
@@ -182,9 +186,9 @@ def drawing() -> dict:
     path or a run (`trackviz.style`, COMET_M and the rest), a lane's widths, start and opacity
     (`viz.per_pair`) and the power its passing options' xThreat is widened by
     (`trackviz.passing_options`), a mark's fill, edge, line and dot (`viz.marks`), a ring's width
-    (`viz.per_player`), a velocity's arrow (`viz.paths`), the tokens, the ball and the carrier's
-    ring of the page's 2D board (`viz.players`), and the levels a field's cells travel as
-    (LEVELS, MISSING)."""
+    and a number's ring's from its least to its widest (`viz.per_player`), a velocity's arrow
+    (`viz.paths`), the tokens, the ball and the carrier's ring of the page's 2D board
+    (`viz.players`), and the levels a field's cells travel as (LEVELS, MISSING)."""
     return {"comet": {"widths": style.COMET_M, "alphas": style.COMET_ALPHA,
                       "under": style.UNDER_M, "under_share": style.UNDER_SHARE,
                       "ahead": style.AHEAD_ALPHA, "bold": style.BOLD,
@@ -194,19 +198,25 @@ def drawing() -> dict:
                      "power": passing_options.POWER},
             "marks": {"fill": marks.FILL_ALPHA, "edge": marks.EDGE_M, "line": marks.LINE_M,
                       "point": marks.POINT_M},
-            "ring": per_player.RING_W_M, "arrow": {"seconds": paths.ARROW_S,
-                                                   "sizes": paths.ARROW_M},
+            "ring": per_player.RING_W_M, "ring_value": per_player.VALUE_W_M,
+            "arrow": {"seconds": paths.ARROW_S, "sizes": paths.ARROW_M},
             "board": {"token": style.TOKEN_M, "number": players.NUMBER_SHARE,
                       "ball": players.BALL_M, "carrier": players.RING_M},
             "field": {"levels": LEVELS, "missing": MISSING}}
 
 
 def window(match_id: int, frames: Sequence[int], lays: Sequence[Layer], order: Sequence[int],
-           kits: Mapping[str, Kit], root: Root = None) -> tuple[list[dict], dict[str, np.ndarray]]:
-    """`export` of the layers over a match's tracked `frames`, in one process: a pool of a layer
-    a process reloads the match's scene in each and was slower on the clip measured."""
+           kits: Mapping[str, Kit], root: Root = None
+           ) -> tuple[list[dict], dict[str, np.ndarray], list[dict]]:
+    """`export` of the layers over a match's tracked `frames`, in one process (a pool of a layer
+    a process reloads the match's scene in each and was slower on the clip measured), and what
+    the page reads to work them out again on a frame with players moved
+    (`trackviz.viewer.moved.window`), its arrays beside the fields'."""
     scene = Scene.load(match_id, root)
-    return export([scene.at(f) for f in frames], lays, order, kits)
+    contexts = [scene.at(f) for f in frames]
+    rows, arrays = export(contexts, lays, order, kits)
+    held, per_frame = moved.window(contexts, order)
+    return rows, arrays | held, per_frame
 
 
 def start(names: Sequence[str]) -> ProcessPoolExecutor:
@@ -224,7 +234,7 @@ def _build(names: tuple[str, ...]) -> None:
 
 
 def run(match_id: int, frames: Sequence[int], order: Sequence[int], kits: Mapping[str, Kit],
-        root: Root = None) -> tuple[tuple[list[dict], dict[str, np.ndarray]], float]:
+        root: Root = None) -> tuple[tuple[list[dict], dict[str, np.ndarray], list[dict]], float]:
     """`window` of the layers `start` built, in its process, and the seconds it took there."""
     t0 = time.perf_counter()
     return window(match_id, frames, _STARTED, order, kits, root), time.perf_counter() - t0
@@ -311,7 +321,9 @@ def _field(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int
     if tiled:
         static = {"tiles": [_table(surface.tile_colours(first, kits, th, 257)) for th in themes]}
     else:
-        static = {"floor": first.floor,
+        # the top the levels are read against, held for the window (`held`), which a frame worked
+        # out again on the page with players moved keeps, so its colours mean what the window's do
+        static = {"floor": first.floor, "top": first.vmax or 1.0,
                   "table": [_table(surface.table(first, kits, th, "turf")) for th in themes]}
         if shaded:
             static["shade"] = [_table(surface.shade_colormap(first.shade_style, th, "turf")(
@@ -430,6 +442,7 @@ def _rings(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int
     static = _both([t.colour(first.style)], [t.muted().colour(first.style)])
     static["key"] = {w: round(float(x), 3) for w, x in zip(first.key, per_player.widths(
         np.array(list(first.key.values()), float), first.vmax))}
+    static["top"] = first.vmax              # the window's held top, as a field's (`_field`)
     return static, frames
 
 
@@ -475,6 +488,16 @@ def _paths(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int
     return _both(full, muted) | {"bold": bool(first.bold), "cases": cases}, frames
 
 
+def kit_marks(kits: Mapping[str, Kit], theme: Theme | None = None) -> list[dict[str, str]]:
+    """The colour a mark in the kits takes for each team, in the full theme and in the muted one
+    (`viz.marks.colours`), read once, since the kits' shared lightness is a search
+    (`style.team_ends`): what `_marks` draws a team's marks in, and the page a moved frame's."""
+    t = current(theme)
+    teams = Marks(marks=tuple(Mark("point", np.zeros((1, 2)), team=s) for s in ("home", "away")),
+                  style="kit")
+    return [dict(zip(("home", "away"), mark_colours(teams, kits, th))) for th in (t, t.muted())]
+
+
 def _marks(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int, int],
            kits: Mapping[str, Kit], t: Theme, arrays: dict) -> tuple[dict, list]:
     """A Marks: per frame each mark, [kind, colour, points (x, y in centimetres, flat), words,
@@ -484,10 +507,8 @@ def _marks(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int
     mark there (`video.follows`), else held. The colours are `viz.marks.colours`', a team's read
     once for the window, since the "kit" style's shared lightness is a search
     (`style.team_ends`)."""
-    first = next(o for o in outs if o is not None)
-    teams = Marks(marks=tuple(Mark("point", np.zeros((1, 2)), team=s) for s in ("home", "away")),
-                  style=first.style)
-    hue = [dict(zip(("home", "away"), mark_colours(teams, kits, th))) for th in (t, t.muted())]
+    kit = any(o is not None and o.style == "kit" for o in outs)
+    hue = kit_marks(kits, t) if kit else None
     full, muted, frames = [], [], []
     for o in outs:
         if o is None:
@@ -498,8 +519,8 @@ def _marks(name: str, outs: list, contexts: Sequence[Context], slot: Mapping[int
             if m.kind == "arrow" or m.glyph == "disc":
                 raise ValueError(f"{name}: the 3D page draws points, labels, lines, polygons and "
                                  "stars, and an arrow or a disc is drawn in 2D alone")
-            c, q = (h[m.team] if o.style == "kit" else th.colour(o.style)
-                    for h, th in zip(hue, (t, t.muted())))
+            c, q = (hue[k][m.team] if o.style == "kit" else th.colour(o.style)
+                    for k, th in enumerate((t, t.muted())))
             if c not in full:
                 full.append(c)
                 muted.append(q)

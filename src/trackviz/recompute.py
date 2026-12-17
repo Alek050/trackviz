@@ -111,7 +111,9 @@ def defensive_lines(scene: Scene, structure: int) -> dict[str, np.ndarray]:
     rows = [r for r in np.split(np.argsort(-xy[:, 0], kind="stable"), np.cumsum(sizes)[:-1])
             if len(r) >= 2]
     named = dict(zip(LINES[:2], rows)) | ({"first": rows[-1]} if len(rows) >= 3 else {})
-    return {name: ids[r[np.argsort(xy[r, 1])]] for name, r in named.items()}
+    # stable, so two players level across the pitch keep the frame's order, as every sort here
+    # does: numpy's default sort orders ties by how the processor's SIMD runs it
+    return {name: ids[r[np.argsort(xy[r, 1], kind="stable")]] for name, r in named.items()}
 
 
 def line_crossing(line: np.ndarray, at_pass: Scene, at_reception: Scene, ball_pass: np.ndarray,

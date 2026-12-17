@@ -826,9 +826,10 @@ def test_a_ball_that_hangs_with_play_stopped_falls_and_one_in_flight_or_beside_s
 @requires_data
 def test_the_layers_in_a_process_of_their_own_come_out_as_in_the_build_s_own(scene):
     """Every layer the page draws by output type, on 12 tracked frames of 1996435 round 28163,
-    run in the process a build starts for them beside the fit (`layers.start`): the rows and
-    every array the same to the bit as `layers.window` gives them in the build's own process,
-    and neither the avatar nor MHR imported there (torch is, by `import unravel`)."""
+    run in the process a build starts for them beside the fit (`layers.start`): the rows, every
+    array and the inputs for a moved frame the same to the bit as `layers.window` gives them in
+    the build's own process, and neither the avatar nor MHR imported there (torch is, by
+    `import unravel`)."""
     import json
     for extra in ("databallpy", "accessible_space", "unravel"):
         pytest.importorskip(extra)
@@ -837,13 +838,14 @@ def test_the_layers_in_a_process_of_their_own_come_out_as_in_the_build_s_own(sce
     kits = kitcolours.match_kits(scene.match.sheet, style.avoid(PALETTE))
     frames, names = range(28158, 28170), on_turf.default()
     order = sorted(scene.at(frames[0]).players["player_id"])
-    rows, arrays = on_turf.window(1996435, frames, on_turf.built(names), order, kits)
+    rows, arrays, inputs = on_turf.window(1996435, frames, on_turf.built(names), order, kits)
     with on_turf.start(names) as process:
-        (there, arrays_there), _ = process.submit(on_turf.run, 1996435, frames, order,
-                                                  kits).result()
+        (there, arrays_there, inputs_there), _ = process.submit(on_turf.run, 1996435, frames,
+                                                                order, kits).result()
         heavy = process.submit(eval, "[m for m in ('trackviz.avatar', 'mhr') if m in "
                                      "__import__('sys').modules]").result()
     assert json.dumps(there) == json.dumps(rows) and list(arrays_there) == list(arrays)
+    assert json.dumps(inputs_there) == json.dumps(inputs)
     for k, a in arrays.items():
         assert arrays_there[k].dtype == a.dtype and arrays_there[k].tobytes() == a.tobytes(), k
     assert heavy == []

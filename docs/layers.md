@@ -369,11 +369,15 @@ edge, the dot and the arrow and, where the column has the room, lists how far ea
 his real spot. A field has no outline to dash, so under a field the tokens and the legend are
 what say the frame is moved.
 
-On the 3D page a player is dragged to another spot, and the offside positions, the dominant regions
-and the vision follow him, the first two worked out by the page itself and read against the
-package's (`prototypes/viewer3d/check_moved.py`). The other layers would need their models run
-again, so there they are switched off in the panel and say so in the legend, the ones that recompute
-in Python included.
+On the 3D page a player is dragged to another spot, and every layer that recomputes in Python is
+worked out again on the tracked frame nearest the clock. The offside positions, the dominant
+regions and the vision are read by the page off the bodies as drawn
+(`prototypes/viewer3d/check_moved.py`). Every other one runs as a port of its model in JavaScript
+(`trackviz.viewer.ports`), which reads the frame as `trackviz.viewer.moved` hands it, the cache's
+own numbers to the bit, and gives the numbers its layer gives in Python within the tolerance it
+states, read in node (`prototypes/viewer3d/check_ports.py`) and in the page itself
+(`check_ports_page.py`). What it draws is dashed, and the provider's models stay off that frame,
+as in 2D.
 
 The annealing optimises only what recomputes (`trackviz.annealing`). Its suggestion is a moved
 frame, drawn as one, with the objective on the frame as it was and with the suggestion in the

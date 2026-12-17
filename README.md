@@ -117,8 +117,8 @@ python -m trackviz.viz.video passage 1996435 21220 21281 passing_options movemen
 
 The two matches with body pose data can also be viewed in 3D in the browser, with the same models on
 the pitch. The viewer includes several cameras, the point of view of each player, a 2D board and
-lists of the events. Players can be dragged to another position, which updates the offside line, the
-Voronoi regions and the field of view.
+lists of the events. Players can be dragged to another position, and every model that uses positions
+is computed again in the browser.
 
 The viewer and the two figures above need the body pose data (1.3 GB).
 
@@ -142,8 +142,8 @@ Models can be added from a separate package, without changing the code of trackv
 
 ## Limitations and future work
 
-- In the 3D viewer, only the offside line, the Voronoi regions and the field of view are updated
-  when a player is moved. The other models are only recomputed in Python for now.
+- SkillCorner's own models, such as xThreat or EPV, are not computed again when a player is moved,
+  as their definitions are not public.
 - Text descriptions of the figures are not part of the package yet. There is a
   [demo](docs/prototypes/words/model_card.md) for pitch control.
 - The figures have not been tested with coaches.

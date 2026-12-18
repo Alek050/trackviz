@@ -12,7 +12,7 @@
 Visualise football tracking models in 2D and 3D.
 
 [Documentation](https://jaime-oriol.github.io/trackviz/) ·
-[Video](https://youtu.be/qwbXQpElFFw)
+[Video](https://youtu.be/2uz4-Ry31Vs)
 
 trackviz is a Python package that draws the most used open-source tracking models, such as pitch
 control or Pressing Intensity, and the values in SkillCorner's data, such as passing options, all

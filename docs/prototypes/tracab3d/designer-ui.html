@@ -41,16 +41,18 @@
     <button id="kd-new">New kit</button><button id="kd-copy">Duplicate</button><button id="kd-delete">Delete</button>
   </div>
   <div id="kd-editor"></div>
-  <h2>The match</h2>
-  <p class="note">The kits each side wears when viewer.py builds a match from this file.</p>
+  <h2>Defaults</h2>
+  <p class="note">viewer.py dresses each club in its own kit, found by the Club above: its home kit at home,
+    its away kit away. These are for a club with no kit here, and the officials.</p>
   <div id="kd-match"></div>
   <h2>File</h2>
   <div class="buttons">
     <button class="primary" id="kd-save">Save kits.json</button><button id="kd-open">Open kits.json…</button>
     <input type="file" id="kd-file" accept=".json,application/json" hidden>
   </div>
-  <p class="note">Your kits stay in this browser between visits. Build a match with them:<br>
-    <code>viewer.py … --kits kits.json --home "Feyenoord - Home" --away "FC Twente - Away"</code></p>
+  <p class="note">Your kits stay in this browser between visits. For viewer.py, save them and move the file
+    beside it, where every build reads it:<br>
+    <code>mv ~/Downloads/kits.json docs/prototypes/tracab3d/kits.json</code></p>
 </div>
 <div class="seg" id="kd-view">
   <button data-view="front">Front</button><button data-view="back">Back</button><button data-view="turn" class="on">Turn</button>
@@ -186,6 +188,16 @@ function render() {
     el("label", { className: "row wide" }, el("span", { textContent: "Name" }), name),
     el("label", { className: "row wide" }, el("span", { textContent: "Kind" }), kind)];
   if (team) {
+    // the club and which of its kits this is: viewer.py gives a club its home kit at home and its
+    // away kit away, by the club's name in the match's metadata
+    const guess = fromName(current);
+    const club = el("input", { type: "text", value: k.team ?? guess.team ?? "", placeholder: "as in the metadata" });
+    club.onchange = () => { k.team = club.value.trim() || undefined; changed(); render(); };
+    parts.push(el("label", { className: "row wide" }, el("span", { textContent: "Club" }), club),
+      choice("Worn", [["home", "At home"], ["away", "Away"], ["third", "Third (by name only)"]],
+             () => k.worn ?? guess.worn ?? "home", (v) => { k.worn = v; }));
+  }
+  if (team) {
     const seg = el("div", { className: "seg" });
     for (const [v, t] of [[false, "Outfield"], [true, "Goalkeeper"]]) {
       const b = el("button", { textContent: t, className: keeperView === v ? "on" : "" });
@@ -210,6 +222,22 @@ function render() {
     choice(label, [["", "—"], ...pool.map((n) => [n, n])], () => lib[side] ?? "", (v) => { lib[side] = v || undefined; })));
 }
 function changed() { store(); paint(); }
+// "Feyenoord - Home": the club and the kit, as a name gives them before the fields are set
+function fromName(name) {
+  const m = /^(.*?)\s*[-–—]\s*(home|away|third|uit|thuis)$/i.exec(name.trim());
+  if (!m) return {};
+  const worn = { thuis: "home", uit: "away" }[m[2].toLowerCase()] ?? m[2].toLowerCase();
+  return { team: m[1], worn };
+}
+// every team kit's club and use written down, from its name where the fields are not set
+function settle() {
+  for (const [name, k] of Object.entries(lib.kits)) {
+    if (!k.keeper) continue;
+    const g = fromName(name);
+    k.team ??= g.team; k.worn ??= g.worn ?? "home";
+    if (!k.team) delete k.team;
+  }
+}
 function unique(base) {
   let name = base, i = 2;
   while (lib.kits[name]) name = `${base} ${i++}`;
@@ -217,6 +245,9 @@ function unique(base) {
 }
 function rename(to) {
   if (!to || to === current || lib.kits[to]) { render(); return; }
+  const k = lib.kits[current], before = fromName(current), after = fromName(to);
+  if (k.team === undefined || k.team === before.team) k.team = after.team;
+  if (k.worn === undefined || k.worn === before.worn) k.worn = after.worn ?? k.worn;
   lib.kits = Object.fromEntries(Object.entries(lib.kits).map(([n, k]) => [n === current ? to : n, k]));
   for (const side of ["home", "away", "officials"]) if (lib[side] === current) lib[side] = to;
   current = to; store(); render();
@@ -234,6 +265,7 @@ document.getElementById("kd-delete").onclick = () => {
   current = Object.keys(lib.kits)[0]; changed(); render();
 };
 document.getElementById("kd-save").onclick = () => {
+  settle();
   const a = el("a", { download: "kits.json", href: URL.createObjectURL(new Blob(
     [JSON.stringify({ _note: "A library of kits for viewer.py --kits, from the kit designer.", ...lib }, null, 2)],
     { type: "application/json" })) });
@@ -249,6 +281,7 @@ document.getElementById("kd-file").onchange = async (ev) => {
   delete raw._note; lib = raw; current = Object.keys(lib.kits)[0]; keeperView = false; changed(); render();
 };
 
+settle(); store();
 render();
 const wait = setInterval(() => {
   if (!window.replay) return;

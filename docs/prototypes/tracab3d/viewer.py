@@ -41,6 +41,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -538,22 +539,52 @@ def save_json(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
-def chosen_kits(raw: dict, home: str | None, away: str | None, officials: str | None) -> dict:
-    """A kits file as build.py's KITS reads it. A library ({"kits": {name: kit}}, kit-designer
-    writes one) gives each side the kit named on the command line, else the one the file names
-    for it; a file without "kits" gives the sides' kits itself."""
+KIT_NAME = re.compile(r"^(.*?)\s*[-–—]\s*(home|away|third|thuis|uit)$", re.IGNORECASE)
+
+
+def club(name: str) -> str:
+    """A club's name as kits and metadata are matched on: lower case, no FC, SC and such."""
+    words = re.sub(r"[^\w\s]", " ", name.lower()).split()
+    return " ".join(w for w in words if w not in ("fc", "sc", "afc", "sv", "cf", "ac", "bv", "the"))
+
+
+def club_kit(library: dict, team: str, worn: str) -> str | None:
+    """The kit of the library a club wears at home or away: its club given (or read from a name
+    like "Feyenoord - Home") as the metadata names it, give or take FC; away, its home kit when
+    it has no away kit."""
+    want, found = club(team), {}
+    for name, k in library.items():
+        if "keeper" not in k:
+            continue
+        m = KIT_NAME.match(name)
+        their = k.get("team") or (m and m.group(1))
+        use = k.get("worn") or (m and {"thuis": "home", "uit": "away"}.get(m.group(2).lower(),
+                                                                         m.group(2).lower()))
+        if their and want and (club(their) == want or club(their) in want.split()
+                               or want in club(their).split()):
+            found.setdefault(use or "home", name)
+    return found.get(worn) or found.get("home")
+
+
+def chosen_kits(raw: dict, home: str | None, away: str | None, officials: str | None,
+                teams: tuple[str | None, str | None] = (None, None)) -> dict:
+    """A kits file as build.py's KITS reads it. A library ({"kits": {name: kit}}, the kit designer
+    writes one) gives each side the kit named on the command line, else its club's own (its home
+    kit at home, its away kit away, `teams` the metadata's home and away names), else the one the
+    file names for the side; a file without "kits" gives the sides' kits itself."""
     if "kits" not in raw:
         return raw
     library = {k: v for k, v in raw["kits"].items() if not k.startswith("_")}
     out = {k: v for k, v in raw.items() if k not in ("kits", "home", "away", "officials")}
     for side, name in (("home", home), ("away", away), ("officials", officials)):
-        name = name or raw.get(side)
+        team = teams[0] if side == "home" else teams[1] if side == "away" else None
+        name = name or (team and club_kit(library, team, side)) or raw.get(side)
         if name is None:
             continue
         if name not in library:
             raise SystemExit(f"no kit {name!r} for {side} in the kits file: it has "
                              + ", ".join(repr(k) for k in library))
-        out[side] = {k: v for k, v in library[name].items() if k != "name"}
+        out[side] = {k: v for k, v in library[name].items() if k not in ("name", "team", "worn")}
         print(f"{side} wears {name!r}", file=sys.stderr)
     return out
 
@@ -590,7 +621,8 @@ def main() -> None:
     p.add_argument("--meta", type=Path, help="the match's metadata file (default: the one next "
                    "to the skeletons)")
     p.add_argument("--kits", type=Path, help="a JSON file of kits (kits.example.json), or a "
-                   "library of named kits from the kit designer")
+                   "library of named kits from the kit designer (default: kits.json beside "
+                   "this script, when there is one)")
     p.add_argument("--home", help="the home side's kit, by its name in the --kits library")
     p.add_argument("--away", help="the away side's kit, by its name in the --kits library")
     p.add_argument("--officials", help="the officials' kit, by its name in the --kits library")
@@ -603,9 +635,13 @@ def main() -> None:
     meta_path = args.meta or tracab.find_match_info(args.parquet)
     info = tracab.read_match_info(meta_path) if meta_path else None
     print(f"match metadata: {meta_path or 'none found'}", file=sys.stderr)
+    if args.kits is None and (HERE / "kits.json").is_file():
+        args.kits = HERE / "kits.json"
+    names = (info.teams.get(1), info.teams.get(0)) if info and info.teams else (None, None)
     kits = (merged(KITS, chosen_kits(json.loads(args.kits.read_text(encoding="utf-8")),
-                                     args.home, args.away, args.officials))
+                                     args.home, args.away, args.officials, names))
             if args.kits else KITS)
+    print(f"kits: {args.kits or 'build.py defaults'}", file=sys.stderr)
     check_kits(kits)
     fps = args.fps or (info.fps if info else None) or meta.get("framerate")
     if not isinstance(fps, int):

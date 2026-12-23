@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRACAB skeletons in 3D</title>
+<style>
+  :root { --bg: #11151c; --panel: rgba(17, 21, 28, 0.86); --text: #e8ecf1; --muted: #9aa6b2;
+          --accent: #5ad19a; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+               font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  canvas { display: block; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px;
+            color: var(--muted); pointer-events: none; }
+  #bar { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 12px;
+         align-items: center; padding: 10px 14px; background: var(--panel); border-radius: 10px;
+         backdrop-filter: blur(6px); }
+  #bar button, #bar select { background: #232a35; color: var(--text); border: 1px solid #364152;
+         border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  #bar button:hover, #bar select:hover { border-color: var(--accent); }
+  #seek { flex: 1; accent-color: var(--accent); }
+  #clock { font-variant-numeric: tabular-nums; min-width: 150px; color: var(--muted); }
+  #top { position: fixed; left: 12px; top: 12px; padding: 8px 12px; background: var(--panel);
+         border-radius: 10px; max-width: 60vw; }
+  #top h1 { font-size: 14px; margin: 0 0 4px; font-weight: 600; }
+  #top .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+  #top .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+              margin-right: 5px; vertical-align: -1px; }
+  #credit { position: fixed; right: 12px; top: 12px; font-size: 11px; color: var(--muted);
+            background: var(--panel); padding: 6px 10px; border-radius: 8px; }
+  #credit details { max-width: 520px; }
+  #credit pre { max-height: 40vh; overflow: auto; white-space: pre-wrap; font-size: 10px; }
+  label { color: var(--muted); user-select: none; }
+</style>
+</head>
+<body>
+<div id="status">Loading…</div>
+<div id="top"><h1 id="title"></h1>
+  <div class="legend"><span><span class="dot" style="background:var(--home)"></span>Home</span>
+    <span><span class="dot" style="background:var(--away)"></span>Away</span>
+    <span><span class="dot" style="background:var(--officials)"></span>Officials</span></div></div>
+<div id="credit"><details><summary>Body model: MHR (Meta), Apache-2.0</summary>
+  <pre id="licence"></pre></details></div>
+<div id="bar">
+  <button id="play" title="Space">Play</button>
+  <input id="seek" type="range" min="0" value="0" step="any">
+  <span id="clock"></span>
+  <select id="speed" title="Playback speed">
+    <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+    <option value="1" selected>1×</option><option value="2">2×</option></select>
+  <select id="camera" title="Camera">
+    <option value="broadcast">Broadcast</option><option value="top">Top</option>
+    <option value="goal">Behind goal</option><option value="free">Free</option></select>
+  <label><input id="numbers" type="checkbox" checked> Numbers</label>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+// Filled in by build.py
+const TITLE = /*TITLE*/;
+const DATA = /*DATA*/;
+const MESH = /*MESH*/;
+const LICENCE = /*LICENCE*/;
+
+const COLOURS = { 1: "#e0464e", 0: "#3d7be0", 3: "#f2c14e" };
+for (const [team, name] of [[1, "home"], [0, "away"], [3, "officials"]])
+  document.documentElement.style.setProperty(`--${name}`, COLOURS[team]);
+document.getElementById("title").textContent = TITLE;
+document.getElementById("licence").textContent = LICENCE;
+const status = document.getElementById("status");
+
+const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+async function gunzip(u8) {
+  const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// ---- the window's points: pitch metres (x along, y across, z up) to three's (x, z, -y) ----
+const raw = await gunzip(bytes(DATA));
+const headLen = new DataView(raw.buffer).getUint32(0, true);
+const head = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + headLen)));
+const F = head.frames, P = head.people.length, J = head.parts.length;
+const body = raw.slice(4 + headLen);
+const q = new Int16Array(body.buffer, 0, F * P * J * 3);
+const qBall = new Int16Array(body.buffer, F * P * J * 3 * 2, F * 3);
+const part = Object.fromEntries(head.parts.map((n, i) => [n, i]));
+
+function point(f, p, j, out) {          // false when the person is not in frame f
+  const k = ((f * P + p) * J + j) * 3;
+  if (q[k] === head.missing) return false;
+  out.set(q[k] * head.step, q[k + 2] * head.step, -q[k + 1] * head.step);
+  return true;
+}
+
+// ---- MHR's body: the mesh at rest, its bones' rest pose, the morph targets dropped ----
+const fbx = new FBXLoader().parse(bytes(MESH).buffer, "");
+let template = null;
+fbx.traverse((o) => { if (o.isSkinnedMesh) template = o; });
+template.geometry.morphAttributes = {};
+template.morphTargetInfluences = undefined;
+template.morphTargetDictionary = undefined;
+template.geometry.computeVertexNormals();
+fbx.updateMatrixWorld(true);
+const rest = {};                          // world position (cm), world and local rotation, parent
+fbx.traverse((o) => {
+  if (!o.isBone) return;
+  rest[o.name] = { pos: o.getWorldPosition(new THREE.Vector3()),
+                   world: o.getWorldQuaternion(new THREE.Quaternion()),
+                   local: o.quaternion.clone(), parent: o.parent?.isBone ? o.parent.name : null };
+});
+// The world rotation above the top bone (body_world): the FBX's own group's
+const topWorld = fbx.getWorldQuaternion(new THREE.Quaternion());
+const R = (n) => rest[n].pos;
+const sub = (a, b) => new THREE.Vector3().subVectors(a, b);
+const LEFT = new THREE.Vector3(1, 0, 0), FWD = new THREE.Vector3(0, 0, 1);
+
+// A frame from a primary axis and a second vector in its plane: the rotation taking the
+// canonical axes to (primary, in-plane, primary x second)
+const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(),
+      _z = new THREE.Vector3();
+function frame(primary, second, out) {
+  _x.copy(primary).normalize();
+  _z.crossVectors(_x, second).normalize();
+  _y.crossVectors(_z, _x);
+  return out.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+}
+// A limb's frame: the bone's direction and its bend normal, the normal leaning on the body's own
+// axis (fallback) as the limb straightens, where the bend says nothing
+const _n = new THREE.Vector3(), _f = new THREE.Vector3();
+function limbNormal(upper, lower, fallback, out) {
+  out.crossVectors(upper, lower);
+  const s = Math.min(1, out.length() / (upper.length() * lower.length() + 1e-9) / 0.3);
+  if (s > 0) out.normalize();
+  return out.multiplyScalar(s).addScaledVector(_f.copy(fallback).normalize(), 1 - s).normalize();
+}
+function limbFrame(dir, normal, out) {   // x along the bone, z its bend normal
+  _x.copy(dir).normalize();
+  _z.copy(normal).addScaledVector(_x, -normal.dot(_x)).normalize();
+  _y.crossVectors(_z, _x);
+  return out.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+}
+
+// Where TRACAB's heel and toe sit on MHR's foot at rest, in cm: MHR has no joint at either, so
+// the heel is under the subtalar joint 4 cm back and the toe 6 cm past the ball, both 1 cm up
+function footRest(s) {
+  const st = R(`${s}_subtalar`), ball = R(`${s}_ball`);
+  return [new THREE.Vector3(st.x, 1, st.z - 4), new THREE.Vector3(ball.x, 1, ball.z + 6)];
+}
+
+// The rest frames, built as the data's will be
+const restFrame = {};
+{
+  const up = sub(R("c_neck"), R("root"));
+  const pelvisLat = sub(R("l_upleg"), R("r_upleg")), chestLat = sub(R("l_uparm"), R("r_uparm"));
+  restFrame.pelvis = frame(pelvisLat, up, new THREE.Quaternion());
+  restFrame.chest = frame(chestLat, up, new THREE.Quaternion());
+  restFrame.head = frame(LEFT, FWD, new THREE.Quaternion());
+  for (const s of ["l", "r"]) {
+    const ua = sub(R(`${s}_lowarm`), R(`${s}_uparm`)), la = sub(R(`${s}_wrist`), R(`${s}_lowarm`));
+    const na = limbNormal(ua, la, LEFT.clone().negate(), new THREE.Vector3());
+    restFrame[`${s}_uparm`] = limbFrame(ua, na, new THREE.Quaternion());
+    restFrame[`${s}_lowarm`] = limbFrame(la, na, new THREE.Quaternion());
+    const ul = sub(R(`${s}_lowleg`), R(`${s}_upleg`)), ll = sub(R(`${s}_foot`), R(`${s}_lowleg`));
+    const nl = limbNormal(ul, ll, LEFT, new THREE.Vector3());
+    restFrame[`${s}_upleg`] = limbFrame(ul, nl, new THREE.Quaternion());
+    restFrame[`${s}_lowleg`] = limbFrame(ll, nl, new THREE.Quaternion());
+    const [heel, toe] = footRest(s);
+    restFrame[`${s}_foot`] = frame(sub(toe, heel), sub(R(`${s}_foot`), heel),
+                                   new THREE.Quaternion());
+  }
+}
+const restLeg = (sub(R("l_lowleg"), R("l_upleg")).length()
+                 + sub(R("l_foot"), R("l_lowleg")).length()) / 100;
+
+// ---- the scene ----
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#0f141b");
+scene.fog = new THREE.Fog("#0f141b", 120, 260);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 500);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.maxPolarAngle = Math.PI * 0.495;
+scene.add(new THREE.HemisphereLight("#dfe9ff", "#24402c", 1.4));
+const sun = new THREE.DirectionalLight("#ffffff", 2.2);
+sun.position.set(-30, 60, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 45, bottom: -45, near: 1, far: 160 });
+scene.add(sun);
+
+const L = head.pitch.length, W = head.pitch.width;
+{
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(L + 14, W + 14),
+                               new THREE.MeshStandardMaterial({ color: "#2f6b3a", roughness: 1 }));
+  grass.rotation.x = -Math.PI / 2;
+  grass.receiveShadow = true;
+  scene.add(grass);
+  const v = [];
+  const seg = (x0, y0, x1, y1) => v.push(x0, 0.01, -y0, x1, 0.01, -y1);
+  const rect = (x0, y0, x1, y1) => { seg(x0, y0, x1, y0); seg(x1, y0, x1, y1);
+                                     seg(x1, y1, x0, y1); seg(x0, y1, x0, y0); };
+  const arc = (cx, cy, r, a0, a1) => { const n = 48;
+    for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n;
+      seg(cx + r * Math.cos(a), cy + r * Math.sin(a), cx + r * Math.cos(b), cy + r * Math.sin(b)); } };
+  rect(-L / 2, -W / 2, L / 2, W / 2); seg(0, -W / 2, 0, W / 2); arc(0, 0, 9.15, 0, 2 * Math.PI);
+  for (const s of [-1, 1]) {
+    const g = s * L / 2;
+    rect(g, -20.16, g - s * 16.5, 20.16); rect(g, -9.16, g - s * 5.5, 9.16);
+    const a = Math.acos(5.5 / 9.15);
+    arc(g - s * 11, 0, 9.15, s > 0 ? Math.PI - a : -a, s > 0 ? Math.PI + a : a);
+    seg(g - s * 11.05, 0, g - s * 10.95, 0);
+  }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position",
+    new THREE.Float32BufferAttribute(v, 3)), new THREE.LineBasicMaterial({ color: "#e9f1ea" })));
+  const post = new THREE.MeshStandardMaterial({ color: "#f4f4f4" });
+  for (const s of [-1, 1]) for (const [a, b, len, rot] of [[3.66, 1.22, 2.44, 0], [-3.66, 1.22, 2.44, 0],
+                                                           [0, 2.44, 7.32, 1]]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 12), post);
+    m.position.set(s * L / 2, b, -a);
+    if (rot) m.rotation.x = Math.PI / 2;
+    m.castShadow = true;
+    scene.add(m);
+  }
+}
+
+// ---- the people: one MHR each, scaled to their legs, coloured by team ----
+const materials = Object.fromEntries(Object.entries(COLOURS).map(([t, c]) =>
+  [t, new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.0 })]));
+function numberSprite(text) {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(15,20,27,0.75)"; g.beginPath(); g.roundRect(14, 6, 100, 52, 14); g.fill();
+  g.fillStyle = "#fff"; g.font = "bold 40px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 64, 33);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c),
+                                                        depthTest: false }));
+  s.scale.set(0.9, 0.45, 1); s.renderOrder = 10;
+  return s;
+}
+const DRIVEN = ["root", "c_spine0", "c_spine1", "c_spine2", "c_spine3", "c_neck", "c_head",
+                "l_uparm", "l_lowarm", "r_uparm", "r_lowarm", "l_upleg", "l_lowleg", "l_foot",
+                "r_upleg", "r_lowleg", "r_foot"];
+const tmp = new THREE.Vector3();
+const people = head.people.map((who, p) => {
+  // each person's scale: the median of their legs over the window against MHR's
+  const legs = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let f = 0; f < F; f += 5) for (const s of ["left", "right"])
+    if (point(f, p, part[`${s}_hip`], a) && point(f, p, part[`${s}_knee`], b)
+        && point(f, p, part[`${s}_ankle`], c)) legs.push(a.distanceTo(b) + b.distanceTo(c));
+  legs.sort((x, y) => x - y);
+  const scale = legs.length ? legs[legs.length >> 1] / restLeg : 1;
+  const holder = new THREE.Group();
+  const model = SkeletonUtils.clone(fbx);
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = materials[who.team];
+    o.castShadow = true; o.frustumCulled = false; } });
+  holder.add(model);
+  holder.scale.setScalar(scale / 100);
+  scene.add(holder);
+  const bones = {};
+  model.traverse((o) => { if (o.isBone) bones[o.name] = o; });
+  const label = numberSprite(String(who.jersey));
+  scene.add(label);
+  return { who, scale, holder, bones, label };
+});
+
+// ---- posing: each segment's rotation from rest to the data, set bone by bone ----
+const D = Object.fromEntries(head.parts.map((n) => [n, new THREE.Vector3()]));
+const B = Object.fromEntries(head.parts.map((n) => [n, new THREE.Vector3()]));
+const delta = {}, want = {};
+for (const n of [...Object.keys(restFrame), ...DRIVEN]) {
+  delta[n] = new THREE.Quaternion(); want[n] = new THREE.Quaternion();
+}
+const fq = new THREE.Quaternion(), wq = new THREE.Quaternion();
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(),
+      nrm = new THREE.Vector3(), mid = new THREE.Vector3();
+const setDelta = (name, q) => delta[name].multiplyQuaternions(q, fq.copy(restFrame[name]).invert());
+
+function readPoints(t, p) {             // the points at time t (frames), linear between frames
+  const f0 = Math.floor(t), f1 = Math.min(F - 1, f0 + 1), a = t - f0;
+  let ok = true;
+  for (const n of head.parts) {
+    const j = part[n];
+    const h0 = point(f0, p, j, D[n]);
+    if (!h0) { ok = false; break; }
+    if (a > 0 && point(f1, p, j, B[n])) D[n].lerp(B[n], a);
+  }
+  return ok;
+}
+
+function pose(person) {
+  // segment frames from the data, as the rest frames were built
+  v1.subVectors(D.left_hip, D.right_hip);
+  v2.subVectors(D.neck, D.pelvis);
+  const pelvisLat = v1.clone();
+  setDelta("pelvis", frame(v1, v2, wq));
+  v1.subVectors(D.left_shoulder, D.right_shoulder);
+  const chestLat = v1.clone();
+  setDelta("chest", frame(v1, v2, wq));
+  v1.subVectors(D.left_ear, D.right_ear);
+  mid.addVectors(D.left_ear, D.right_ear).multiplyScalar(0.5);
+  v2.subVectors(D.nose, mid);
+  setDelta("head", frame(v1, v2, wq));
+  for (const [s, side] of [["l", "left"], ["r", "right"]]) {
+    v1.subVectors(D[`${side}_elbow`], D[`${side}_shoulder`]);
+    v2.subVectors(D[`${side}_wrist`], D[`${side}_elbow`]);
+    limbNormal(v1, v2, v3.copy(chestLat).negate(), nrm);
+    setDelta(`${s}_uparm`, limbFrame(v1, nrm, wq));
+    setDelta(`${s}_lowarm`, limbFrame(v2, nrm, wq));
+    v1.subVectors(D[`${side}_knee`], D[`${side}_hip`]);
+    v2.subVectors(D[`${side}_ankle`], D[`${side}_knee`]);
+    limbNormal(v1, v2, pelvisLat, nrm);
+    setDelta(`${s}_upleg`, limbFrame(v1, nrm, wq));
+    setDelta(`${s}_lowleg`, limbFrame(v2, nrm, wq));
+    v1.subVectors(D[`${side}_toe`], D[`${side}_heel`]);
+    v2.subVectors(D[`${side}_ankle`], D[`${side}_heel`]);
+    setDelta(`${s}_foot`, frame(v1, v2, wq));
+  }
+  // each driven bone's world rotation: its segment's delta on its rest rotation, the spine and
+  // neck spread between the segments either side
+  const spread = { root: ["pelvis", "pelvis", 0], c_spine0: ["pelvis", "chest", 0.25],
+    c_spine1: ["pelvis", "chest", 0.5], c_spine2: ["pelvis", "chest", 0.75],
+    c_spine3: ["chest", "chest", 0], c_neck: ["chest", "head", 0.5], c_head: ["head", "head", 0] };
+  for (const n of DRIVEN) {
+    const [a, b, t] = spread[n] || [n, n, 0];
+    fq.copy(delta[a]);
+    if (a !== b) fq.slerp(delta[b], t);
+    want[n].multiplyQuaternions(fq, rest[n].world);
+  }
+  // locals: a driven bone's under its parent's world rotation, an undriven parent at rest
+  const worldOf = (n) => {
+    if (n === null) return wq.copy(topWorld);
+    if (want[n] && DRIVEN.includes(n)) return wq.copy(want[n]);
+    return worldOf(rest[n].parent).multiply(rest[n].local);
+  };
+  for (const n of DRIVEN) {
+    const parentWorld = worldOf(rest[n].parent).clone();
+    person.bones[n].quaternion.copy(parentWorld.invert().multiply(want[n]));
+  }
+  // the body's root on the data's pelvis
+  person.holder.position.copy(D.pelvis).addScaledVector(rest.root.pos, -person.scale / 100);
+}
+
+// ---- the ball ----
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16),
+                            new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.4 }));
+ball.castShadow = true;
+scene.add(ball);
+function placeBall(t) {
+  const f = Math.round(t), k = f * 3;
+  ball.visible = qBall[k] !== head.missing;
+  if (ball.visible) ball.position.set(qBall[k] * head.step, qBall[k + 2] * head.step,
+                                      -qBall[k + 1] * head.step);
+}
+
+// ---- playback ----
+let t = 0, playing = false, speed = 1, last = performance.now();
+const seek = document.getElementById("seek"), clock = document.getElementById("clock");
+const playBtn = document.getElementById("play"), numbers = document.getElementById("numbers");
+seek.max = F - 1;
+function show(time) {
+  t = Math.max(0, Math.min(F - 1, time));
+  for (let p = 0; p < P; p++) {
+    const person = people[p];
+    const here = readPoints(t, p);
+    person.holder.visible = here;
+    person.label.visible = here && numbers.checked;
+    if (!here) continue;
+    pose(person);
+    tmp.set(D.nose.x, Math.max(D.nose.y, D.left_ear.y) + 0.45, D.nose.z);
+    person.label.position.copy(tmp);
+  }
+  placeBall(t);
+  seek.value = t;
+  const s = t / head.fps;
+  clock.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1)
+    .padStart(4, "0")} · frame ${head.frame0 + Math.round(t)}`;
+}
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play";
+                          if (playing && t >= F - 1) t = 0; };
+addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); playBtn.click(); } });
+seek.oninput = () => show(+seek.value);
+document.getElementById("speed").onchange = (e) => { speed = +e.target.value; };
+numbers.onchange = () => show(t);
+
+const cameras = {
+  broadcast: [[0, 46, 80], [0, 0, 4]], top: [[0, 105, 0.01], [0, 0, 0]],
+  goal: [[-L / 2 - 14, 9, 0], [0, 0, 0]],
+};
+const cameraSel = document.getElementById("camera");
+function setCamera(name) {
+  if (!cameras[name]) return;
+  camera.position.set(...cameras[name][0]);
+  controls.target.set(...cameras[name][1]);
+  controls.update();
+}
+cameraSel.onchange = () => setCamera(cameraSel.value);
+controls.addEventListener("start", () => { cameraSel.value = "free"; });
+setCamera("broadcast");
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop((now) => {
+  const dt = (now - last) / 1000; last = now;
+  if (playing) {
+    let next = t + dt * head.fps * speed;
+    if (next >= F - 1) { next = F - 1; playing = false; playBtn.textContent = "Play"; }
+    show(next);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+show(0);
+status.remove();
+
+// For checks: how far the posed joints sit from the data's, in metres, at the current time
+window.tracab3d = {
+  frames: F, people: P, show,
+  jointError() {
+    const pairs = [["l_uparm", "left_shoulder"], ["r_uparm", "right_shoulder"],
+      ["l_lowarm", "left_elbow"], ["r_lowarm", "right_elbow"], ["l_wrist", "left_wrist"],
+      ["r_wrist", "right_wrist"], ["l_upleg", "left_hip"], ["r_upleg", "right_hip"],
+      ["l_lowleg", "left_knee"], ["r_lowleg", "right_knee"], ["l_foot", "left_ankle"],
+      ["r_foot", "right_ankle"]];
+    const out = Object.fromEntries(pairs.map(([, n]) => [n, []]));
+    for (let p = 0; p < P; p++) {
+      if (!readPoints(t, p)) continue;
+      people[p].holder.updateMatrixWorld(true);
+      for (const [bone, n] of pairs)
+        out[n].push(people[p].bones[bone].getWorldPosition(tmp).distanceTo(D[n]));
+    }
+    return Object.fromEntries(Object.entries(out).map(([n, d]) => {
+      d.sort((x, y) => x - y); return [n, d.length ? +d[d.length >> 1].toFixed(3) : null]; }));
+  },
+};
+</script>
+</body>
+</html>

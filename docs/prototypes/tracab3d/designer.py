@@ -1,20 +1,24 @@
 """The kit designer: trackviz's viewer with one mannequin standing on the centre spot, and a panel
 of named kits to paint on it live.
 
-    .env/bin/python docs/prototypes/tracab3d/designer.py [--kits kits.json]
-    open docs/prototypes/tracab3d/kit-designer.html
+    .env/bin/python docs/prototypes/tracab3d/designer.py
 
-One file, no server: the editor (designer-ui.html) is written into the page, beside a one-second
-window of the mannequin standing still. The page keeps its library of kits in the browser between
-visits, and saves it as a kits file that viewer.py reads (--kits kits.json --home "Feyenoord -
-Home" --away "FC Twente - Away"). --kits opens a library, or a kits file of sides, to start from.
+writes the page (the editor, designer-ui.html, beside a one-second window of the mannequin
+standing still), serves it on this computer only (127.0.0.1) and opens it in the browser. Every
+change is saved at once to kits.json beside this script, the library viewer.py dresses each match
+from: a club's home kit at home, its away kit away, Team A and Team B for a club with no kit of
+its own. Ctrl+C stops it. Without kits.json the library starts from Team A, Team B and the
+officials; --kits gives another file to edit (a library, or a kits file of sides to start one).
 """
 from __future__ import annotations
 
 import argparse
 import base64
+import http.server
 import json
+import os
 import sys
+import webbrowser
 from pathlib import Path
 
 import numpy as np
@@ -43,19 +47,79 @@ def standing(rig: viewer.Rig) -> np.ndarray:
     return np.array([p[name] for name in tracab.PART_NAMES], np.float32)
 
 
-def library(path: Path | None) -> dict:
-    """The kits to open with: a library as it is, or a kits file of sides as one named by side."""
-    raw = json.loads(path.read_text(encoding="utf-8")) if path else {}
+def library(path: Path) -> dict:
+    """The library in `path`: as it is, or a kits file of sides as one (Team A at home, Team B
+    away), or with no file the defaults, Team A, Team B and the officials."""
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     if "kits" in raw:
         return raw
     sides = viewer.merged(KITS, raw)
-    names = {"home": "Home", "away": "Away", "officials": "Officials"}
+    names = {"home": "Team A", "away": "Team B", "officials": "Officials"}
     return {"kits": {names[k]: sides[k] for k in names}, **names}
+
+
+def check_library(lib: object) -> dict:
+    """A library the page sends, before it replaces kits.json: named kits, each with a shirt."""
+    if not (isinstance(lib, dict) and isinstance(lib.get("kits"), dict) and lib["kits"]
+            and all(isinstance(k, dict) and isinstance(k.get("shirt"), dict)
+                    for k in lib["kits"].values())):
+        raise ValueError("not a library of kits")
+    return lib
+
+
+def serve(page: Path, store: Path, port: int) -> None:
+    """The page and its library on 127.0.0.1: GET /kits.json reads the library, PUT /kits.json
+    writes it (through a file of its own, so a stopped save leaves the last whole one)."""
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def send(self, code: int, body: bytes, kind: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+            if self.path in ("/", "/index.html"):
+                self.send(200, page.read_bytes(), "text/html; charset=utf-8")
+            elif self.path == "/kits.json":
+                self.send(200, json.dumps(library(store)).encode(), "application/json")
+            else:
+                self.send(404, b"", "text/plain")
+
+        def do_PUT(self) -> None:  # noqa: N802
+            if self.path != "/kits.json":
+                return self.send(404, b"", "text/plain")
+            try:
+                size = int(self.headers["Content-Length"])
+                lib = check_library(json.loads(self.rfile.read(size)))
+            except (ValueError, TypeError, KeyError) as e:
+                return self.send(400, str(e).encode(), "text/plain")
+            lib.pop("_note", None)
+            viewer.save_json(store, {"_note": "A library of kits for viewer.py, from the kit "
+                                     "designer (designer.py).", **lib})
+            self.send(200, b"saved", "text/plain")
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    url = f"http://127.0.0.1:{server.server_port}/"
+    print(f"the kit designer is at {url}, saving to {store}; Ctrl+C stops it", file=sys.stderr)
+    if not os.environ.get("TRACKVIZ_NO_BROWSER"):
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("stopped", file=sys.stderr)
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--kits", type=Path, help="a kits file or library to open with")
+    p.add_argument("--kits", type=Path, default=HERE / "kits.json",
+                   help="the library to edit (default: kits.json beside this script)")
+    p.add_argument("--port", type=int, default=8765, help="the port to serve on (0: any free one)")
+    p.add_argument("--no-serve", action="store_true", help="only write the page")
     p.add_argument("--template", type=Path, help="a page trackviz wrote, to take its avatar from")
     p.add_argument("--out", type=Path, default=HERE / "kit-designer.html")
     args = p.parse_args()
@@ -93,7 +157,9 @@ def main() -> None:
     start = json.dumps(kits).replace("</", "<\\/")
     with args.out.open("a", encoding="utf-8") as f:
         f.write(f'\n<script type="application/json" id="kit-library">{start}</script>\n{ui}')
-    print(f"{args.out}: open it in a browser", file=sys.stderr)
+    print(f"{args.out} written", file=sys.stderr)
+    if not args.no_serve:
+        serve(args.out, args.kits, args.port)
 
 
 if __name__ == "__main__":

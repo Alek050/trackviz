@@ -688,7 +688,8 @@ def main() -> None:
             if old.get("signature") == sign:
                 book = old
             else:
-                print("the skeletons, metadata or code changed: building every window anew",
+                print("the skeletons, metadata, keepers or WINDOWS_VERSION changed: "
+                      "building every window anew",
                       file=sys.stderr)
     reused = 0
     size = WINDOW_S * fps

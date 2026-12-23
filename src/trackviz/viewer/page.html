@@ -2217,6 +2217,9 @@ function updateAttack(k, dt) {
   attack = s; attackPending = 0;
   if ((cam === "tactical" || cam === "behind") && !reduced) tween = { from: { pos: camera.position.clone(), tgt: camTarget.clone(), fov: camFov }, t0: performance.now(), dur: 1900 };
 }
+// the broadcast frame: the share of its half-width the aim keeps inside a goal line, and the
+// metres it keeps inside a touchline; its half-width on the near and the far touchline
+const BROADCAST_EDGE = [0.55, 9], BROADCAST_HALF = [20, 27];
 let cam = "broadcast", tween = null, selected = 0, hovered = -1, chosen = false;
 const follow = new THREE.Vector3(0, 0, 0), lineFollow = { x: null };
 const camTarget = new THREE.Vector3(), eyesAt = new THREE.Vector3(), gazeAt = new THREE.Vector3(1, 0, 0);
@@ -2224,8 +2227,16 @@ let camFov = 30, snapEyes = true;
 function preset(name) {
   const s = attackSign(), bx = follow.x, by = follow.y;
   if (name === "broadcast") {
-    const pos = W3(0, -(W / 2 + 32), 19), tgt = W3(bx, by, 0.6), dist = pos.distanceTo(tgt);
-    const hfov = 2 * Math.atan(21 / dist), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / Math.max(camera.aspect, 0.4)));
+    /* The ball held near the middle, but not past where the pitch ends: near a goal line or a
+       touchline the frame stops and the ball moves off its centre, towards the side it is on, so
+       the picture keeps the pitch and not the stands. The frame widens across the pitch, from
+       BROADCAST_HALF[0] m either side of the aim on the near touchline to BROADCAST_HALF[1] on the
+       far one, where the players stand further off. */
+    const ty = clamp(by, -(W / 2 - BROADCAST_EDGE[1]), W / 2 - BROADCAST_EDGE[1]);
+    const half = BROADCAST_HALF[0] + (BROADCAST_HALF[1] - BROADCAST_HALF[0]) * clamp((ty + W / 2) / W, 0, 1);
+    const tx = clamp(bx, -(L / 2 - half * BROADCAST_EDGE[0]), L / 2 - half * BROADCAST_EDGE[0]);
+    const pos = W3(0, -(W / 2 + 32), 19), tgt = W3(tx, ty, 0.6), dist = pos.distanceTo(tgt);
+    const hfov = 2 * Math.atan(half / dist), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / Math.max(camera.aspect, 0.4)));
     return { pos, tgt, fov: clamp(fov, 6, 50) };
   }
   if (name === "tactical") return { pos: W3(bx - s * 30, by * 0.5, 36), tgt: W3(bx + s * 8, by * 0.7, 0), fov: 42 };

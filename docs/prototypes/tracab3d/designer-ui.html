@@ -45,14 +45,15 @@
   <p class="note">viewer.py dresses each club in its own kit, found by the Club above: its home kit at home,
     its away kit away. These are for a club with no kit here, and the officials.</p>
   <div id="kd-match"></div>
-  <h2>File</h2>
-  <div class="buttons">
-    <button class="primary" id="kd-save">Save kits.json</button><button id="kd-open">Open kits.json…</button>
-    <input type="file" id="kd-file" accept=".json,application/json" hidden>
+  <p class="note" id="kd-saved"></p>
+  <div id="kd-offline" hidden>
+    <p class="note">Opened as a file, this page can't write kits.json: run designer.py, which saves every
+      change there. Meanwhile your kits stay in this browser.</p>
+    <div class="buttons">
+      <button id="kd-save">Download kits.json</button><button id="kd-open">Open kits.json…</button>
+      <input type="file" id="kd-file" accept=".json,application/json" hidden>
+    </div>
   </div>
-  <p class="note">Your kits stay in this browser between visits. For viewer.py, save them and move the file
-    beside it, where every build reads it:<br>
-    <code>mv ~/Downloads/kits.json docs/prototypes/tracab3d/kits.json</code></p>
 </div>
 <div class="seg" id="kd-view">
   <button data-view="front">Front</button><button data-view="back">Back</button><button data-view="turn" class="on">Turn</button>
@@ -71,12 +72,29 @@ const NEW_OFFICIALS = () => plain("#2a2a2a", { trim: "#d9d9d9", shorts: "#1b1b1b
 
 // the library: {kits: {name: kit}, home, away, officials}, in the kits file's own shape
 const given = JSON.parse(document.getElementById("kit-library").textContent);
-let lib;
-try { lib = JSON.parse(localStorage.getItem(STORE)) || given; } catch { lib = given; }
-if (!lib.kits || !Object.keys(lib.kits).length) lib = given;
+// served by designer.py, the library is kits.json, read and written through it; opened as a file,
+// the browser keeps it
+const served = location.protocol.startsWith("http");
+let lib = given;
+if (!served) {
+  try { lib = JSON.parse(localStorage.getItem(STORE)) || given; } catch { lib = given; }
+  if (!lib.kits || !Object.keys(lib.kits).length) lib = given;
+}
 let current = Object.keys(lib.kits)[0], keeperView = false;
 const preview = { name: "Name", number: 10 };
-const store = () => { try { localStorage.setItem(STORE, JSON.stringify(lib)); } catch {} };
+const saved = document.getElementById("kd-saved");
+let saving = 0;
+function store() {
+  if (!served) { try { localStorage.setItem(STORE, JSON.stringify(lib)); } catch {} return; }
+  saved.textContent = "Saving…";
+  clearTimeout(saving);
+  saving = setTimeout(async () => {
+    try {
+      const r = await fetch("kits.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lib) });
+      saved.textContent = r.ok ? "Saved to kits.json: viewer.py uses it for every match." : `Not saved: ${await r.text()}`;
+    } catch { saved.textContent = "Not saved: designer.py has stopped. Start it again; your changes are still on this page."; }
+  }, 400);
+}
 
 // ── the mannequin ──
 let replay = null;
@@ -253,7 +271,7 @@ function rename(to) {
   current = to; store(); render();
 }
 document.getElementById("kd-new").onclick = () => {
-  current = unique("New kit"); lib.kits[current] = NEW_TEAM(); keeperView = false; changed(); render();
+  current = unique("New club - Home"); lib.kits[current] = { ...NEW_TEAM(), team: "New club", worn: "home" }; keeperView = false; changed(); render();
 };
 document.getElementById("kd-copy").onclick = () => {
   const name = unique(`${current} copy`); lib.kits[name] = structuredClone(lib.kits[current]); current = name; changed(); render();
@@ -281,8 +299,16 @@ document.getElementById("kd-file").onchange = async (ev) => {
   delete raw._note; lib = raw; current = Object.keys(lib.kits)[0]; keeperView = false; changed(); render();
 };
 
-settle(); store();
-render();
+async function start() {
+  if (served) {
+    try { lib = await (await fetch("kits.json", { cache: "no-store" })).json(); } catch {}
+    saved.textContent = "Changes are saved to kits.json as you make them.";
+  } else document.getElementById("kd-offline").hidden = false;
+  current = Object.keys(lib.kits)[0];
+  settle(); if (!served) store();
+  render();
+}
+start();
 const wait = setInterval(() => {
   if (!window.replay) return;
   clearInterval(wait);

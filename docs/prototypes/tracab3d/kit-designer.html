@@ -23,6 +23,8 @@
   .group { padding: 4px 12px 10px; }
   .group h3 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
   label.row { display: grid; grid-template-columns: 1fr 44px 74px; align-items: center; gap: 8px; padding: 3px 0; }
+  select { background: #0c0f0d; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; }
+  [hidden] { display: none !important; }
   input[type=color] { width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 4px; padding: 0; background: none; }
   input[type=text], input[type=number] { width: 74px; background: #0c0f0d; color: var(--text); border: 1px solid var(--line);
          border-radius: 4px; padding: 3px 6px; font: 12px ui-monospace, monospace; }
@@ -80,6 +82,8 @@ const DEFAULT = {
                     print: "#1b1b1b", gloves: "#ff6a13" }, number: "" },
   officials: { shirt: "#2a2a2a", trim: "#d9d9d9", shorts: "#1b1b1b", socks: "#1b1b1b", boots: "#1b1b1b", print: "#d9d9d9" },
 };
+for (const k of [DEFAULT.home, DEFAULT.away, DEFAULT.home.keeper, DEFAULT.away.keeper, DEFAULT.officials])
+  Object.assign(k, { pattern: "solid", shirt2: k.shirt, sleeves: null }, { ...k });
 let state = structuredClone(DEFAULT);
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -94,6 +98,30 @@ function colourRow(get, set, label) {
   row.append(name, pick, text);
   return row;
 }
+// a kit's colours, its shirt's pattern and second colour, and its sleeves
+const PATTERN_NAMES = [["solid", "Solid"], ["halves", "Halves"], ["stripes", "Stripes"], ["hoops", "Hoops"]];
+function kitRows(body, kit, fields, onShirt) {
+  for (const [f, label] of fields) {
+    body.append(colourRow(() => kit[f], (v) => { kit[f] = v; if (f === "shirt") onShirt(v); changed(); },
+                          f === "shirt" ? "Shirt (1st colour)" : label));
+    if (f !== "shirt") continue;
+    const row = document.createElement("label"), name = document.createElement("span"), pick = document.createElement("select");
+    row.className = "row"; name.textContent = "Pattern"; pick.style.gridColumn = "2 / 4";
+    for (const [v, text] of PATTERN_NAMES) pick.append(new Option(text, v, false, kit.pattern === v));
+    const second = colourRow(() => kit.shirt2, (v) => { kit.shirt2 = v; changed(); }, "2nd colour");
+    second.hidden = kit.pattern === "solid";
+    second.title = "Halves: the wearer's right half. Stripes and hoops: every other band.";
+    pick.onchange = () => { kit.pattern = pick.value; second.hidden = kit.pattern === "solid"; changed(); };
+    row.append(name, pick);
+    const own = document.createElement("label"), ownName = document.createElement("span"), tick = document.createElement("input");
+    own.className = "row"; ownName.textContent = "Own sleeve colour"; tick.type = "checkbox"; tick.checked = !!kit.sleeves;
+    const sleeves = colourRow(() => kit.sleeves ?? kit.shirt, (v) => { kit.sleeves = v; changed(); }, "Sleeves");
+    sleeves.hidden = !kit.sleeves;
+    tick.onchange = () => { kit.sleeves = tick.checked ? (kit.sleeves ?? kit.shirt) : null; sleeves.hidden = !tick.checked; changed(); };
+    own.append(ownName, tick);
+    body.append(row, second, own, sleeves);
+  }
+}
 function buildForm() {
   const form = document.getElementById("form");
   form.replaceChildren();
@@ -104,10 +132,10 @@ function buildForm() {
     sw.className = "swatch"; sw.style.background = state[g.key].shirt;
     sum.append(sw, g.title); body.className = "group";
     const kit = state[g.key];
-    for (const [f, label] of FIELDS) body.append(colourRow(() => kit[f], (v) => { kit[f] = v; if (f === "shirt") sw.style.background = v; changed(); }, label));
+    kitRows(body, kit, FIELDS, (v) => { sw.style.background = v; });
     if (g.keeper) {
       const h = document.createElement("h3"); h.textContent = "Goalkeeper"; body.append(h);
-      for (const [f, label] of KEEPER_FIELDS) body.append(colourRow(() => kit.keeper[f], (v) => { kit.keeper[f] = v; changed(); }, label));
+      kitRows(body, kit.keeper, KEEPER_FIELDS, () => {});
       const row = document.createElement("label"), name = document.createElement("span"), num = document.createElement("input");
       row.className = "row"; name.textContent = "Keeper's number"; num.type = "number"; num.min = 0; num.max = 99;
       num.placeholder = "auto"; num.value = kit.number; num.style.gridColumn = "2 / 4";
@@ -123,7 +151,7 @@ const frame = document.getElementById("viewer"), status = document.getElementByI
 const page = new URLSearchParams(location.search).get("page") || "tracab-viewer.html";
 frame.src = page;
 let replay = null;
-const viewerKit = (k, keeper) => ({ shirt: k.shirt, shorts: k.shorts, socks: k.socks, boots: k.boots, number: k.print,
+const viewerKit = (k, keeper) => ({ shirt: k.shirt, shirt2: k.shirt2, pattern: k.pattern, sleeves: k.sleeves, shorts: k.shorts, socks: k.socks, boots: k.boots, number: k.print,
   trim: k.trim, source: "the kit designer", gloves: keeper ? k.gloves : null, palm: keeper ? k.gloves : null,
   strap: keeper ? k.shorts : null });
 function paint() {
@@ -135,7 +163,7 @@ function paint() {
 let pending = 0;
 function changed() { cancelAnimationFrame(pending); pending = requestAnimationFrame(paint); }
 function fromViewer(D) {     // the page's own kits as the starting point, so the designer opens on them
-  const back = (k) => ({ shirt: k.shirt, trim: k.trim, shorts: k.shorts, socks: k.socks, boots: k.boots, print: k.number,
+  const back = (k) => ({ shirt: k.shirt, shirt2: k.shirt2 ?? k.shirt, pattern: k.pattern ?? "solid", sleeves: k.sleeves ?? null, trim: k.trim, shorts: k.shorts, socks: k.socks, boots: k.boots, print: k.number,
                          ...(k.gloves ? { gloves: k.gloves } : {}) });
   for (const side of ["home", "away"]) {
     Object.assign(state[side], back(D.kits[side]));
@@ -176,7 +204,8 @@ document.getElementById("look").addEventListener("click", (ev) => {
 
 // ── saved and opened as viewer.py's kits file ──
 function asFile() {
-  const team = (k) => ({ shirt: { pattern: "solid", colours: [k.shirt], sleeves: null }, trim: k.trim, shorts: k.shorts,
+  const team = (k) => ({ shirt: { pattern: k.pattern, colours: k.pattern === "solid" ? [k.shirt] : [k.shirt, k.shirt2],
+                                  sleeves: k.sleeves ?? null }, trim: k.trim, shorts: k.shorts,
                          socks: k.socks, boots: k.boots, print: k.print });
   const keepers = {};
   for (const side of ["home", "away"]) if (String(state[side].number).trim() !== "") keepers[side] = Number(state[side].number);
@@ -190,7 +219,9 @@ function asFile() {
 function fromFile(json) {
   const read = (into, k) => {
     if (!k) return;
-    if (k.shirt?.colours?.length) into.shirt = k.shirt.colours.at(-1);
+    if (k.shirt?.colours?.length) { into.shirt = k.shirt.colours[0]; into.shirt2 = k.shirt.colours.at(-1); }
+    if (k.shirt?.pattern) into.pattern = k.shirt.pattern;
+    if (k.shirt) into.sleeves = k.shirt.sleeves ?? null;
     into.trim = k.trim ?? k.shirt?.sleeves ?? k.print ?? into.trim;
     for (const f of ["shorts", "socks", "boots", "print", "gloves"]) if (HEX.test(k[f] ?? "")) into[f] = k[f];
   };

@@ -540,9 +540,11 @@ def save_json(path: Path, data: dict) -> None:
 
 def kit(k: dict, keeper: bool) -> dict:
     """A kit as build.py resolves it, in the viewer's fields."""
-    shirt = k["shirt"]["colours"][-1]
-    out = {"shirt": shirt, "shorts": k["shorts"], "socks": k["socks"], "boots": k["boots"],
-           "number": k["print"], "trim": k.get("trim") or k["shirt"].get("sleeves") or k["print"],
+    colours, pattern = k["shirt"]["colours"], k["shirt"].get("pattern", "solid")
+    out = {"shirt": colours[0], "shirt2": colours[-1], "pattern": pattern,
+           "sleeves": k["shirt"].get("sleeves"), "shorts": k["shorts"], "socks": k["socks"],
+           "boots": k["boots"], "number": k["print"],
+           "trim": k.get("trim") or k["shirt"].get("sleeves") or k["print"],
            "source": "the kits file", "gloves": None, "palm": None, "strap": None}
     if keeper:
         gloves = k.get("gloves") or "#f4f4f4"

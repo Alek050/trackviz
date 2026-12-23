@@ -1150,11 +1150,18 @@ const CLOTH = (() => {
   const c = canvas(regionImage.width, regionImage.height), g = c.getContext("2d");
   g.drawImage(regionImage, 0, 0);
   const img = g.getImageData(0, 0, c.width, c.height), px = img.data;
+  // red: the cloth that wears the knit; green: the shirt, which a kit's pattern paints
   const worn = A.region_names.map((r) => ["shirt", "shorts", "socks", "trim"].includes(r) ? 255 : 0);
-  for (let i = 0; i < px.length; i += 4) { px[i] = px[i + 1] = px[i + 2] = worn[px[i]]; px[i + 3] = 255; }
+  const shirt = A.region_names.map((r) => (r === "shirt" ? 255 : 0));
+  for (let i = 0; i < px.length; i += 4) { const r = px[i]; px[i] = px[i + 2] = worn[r]; px[i + 1] = shirt[r]; px[i + 3] = 255; }
   g.putImageData(img, 0, 0);
   return texture(c, { srgb: false });
 })();
+/* A shirt's pattern over its two colours, in the rig's frame at rest (x the wearer's left, z up):
+   halves (the wearer's left half the first colour), stripes and hoops; sleeves past the shoulder
+   in a colour of their own, or the pattern's when the kit gives none. */
+const PATTERNS = { solid: 0, halves: 1, stripes: 2, hoops: 3 };
+const SHOULDER_X = Math.abs(REST[BONE.l_uparm].elements[12]);
 const RIM = { value: 0 };            // how bright each body's edge is lit in his shirt's colour, on the black pitch
 const kitOf = (p) => (p.side === "officials" ? D.kits.officials
   : p.position === "GK" ? D.kits.keepers[p.side] : D.kits[p.side]);
@@ -1176,6 +1183,9 @@ function kitMaterial(kit, number, name) {
     uGlowColor: { value: new THREE.Color(token("g25")) }, uRim: RIM, uRimColor: { value: new THREE.Color(kit.shirt) },
     uCloth: { value: CLOTH }, ...BLEND, uSlot: { value: 0 },
     uGloved: { value: kit.gloves ? 1 : 0 },
+    uPattern: { value: PATTERNS[kit.pattern] ?? 0 }, uShirt: { value: new THREE.Color(kit.shirt) },
+    uShirt2: { value: new THREE.Color(kit.shirt2 ?? kit.shirt) }, uSleeves: { value: new THREE.Color(kit.sleeves ?? kit.shirt) },
+    uOwnSleeves: { value: kit.sleeves ? 1 : 0 }, uShoulder: { value: SHOULDER_X },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, m.userData.uniforms);
@@ -1186,6 +1196,14 @@ function kitMaterial(kit, number, name) {
 uniform sampler2D uGlyphs; uniform vec3 uDigits; uniform vec3 uNumber; uniform vec3 uBack; uniform vec3 uChest; uniform vec2 uNumberFeel;
 uniform float uEstimated; uniform float uGlow; uniform vec3 uGlowColor; uniform float uRim; uniform vec3 uRimColor;
 uniform sampler2D uName; uniform vec4 uNameBox;
+uniform float uPattern; uniform vec3 uShirt; uniform vec3 uShirt2; uniform vec3 uSleeves; uniform float uOwnSleeves; uniform float uShoulder;
+// 0 for the first colour, 1 for the second, its edges softened over a pixel
+float patternAt(vec3 p) {
+  if (uPattern < 1.5) { float w = fwidth(p.x); return 1.0 - smoothstep(-w, w, p.x); }
+  // stripes 8 cm wide, one of the first colour down the middle; hoops 9 cm deep
+  float u = uPattern < 2.5 ? p.x / 0.16 + 0.25 : p.z / 0.18, w = fwidth(u);
+  return smoothstep(0.25 - w, 0.25 + w, abs(fract(u + 0.25) - 0.5));
+}
 float nameAt(vec2 p) {
   vec2 q = vec2((uNameBox.x - p.x) / uNameBox.z, (p.y - uNameBox.y) / uNameBox.w) + 0.5, gx = dFdx(q), gy = dFdy(q);
   if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 0.0;
@@ -1203,6 +1221,12 @@ float digitsAt(vec2 p, vec3 box, float dir) {
 }
 ` + s.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
+  float shirtCloth = texture2D(uCloth, vMapUv).g;
+  if (shirtCloth > 0.0 && (uPattern > 0.5 || uOwnSleeves > 0.5)) {
+    float sleeve = smoothstep(uShoulder - 0.01, uShoulder + 0.01, abs(vRest.x)) * uOwnSleeves;
+    vec3 body = uPattern > 0.5 ? mix(uShirt, uShirt2, patternAt(vRest)) : uShirt;
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(body, uSleeves, sleeve), shirtCloth);
+  }
   float back = vRestNormal.y > 0.25 ? max(digitsAt(vRest.xz, uBack, 1.0), nameAt(vRest.xz)) : 0.0;
   float chest = vRestNormal.y < -0.25 ? digitsAt(vRest.xz, uChest, -1.0) : 0.0;
   float printed = max(back, chest);

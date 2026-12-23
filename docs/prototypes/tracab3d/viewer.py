@@ -827,7 +827,10 @@ def serve_live(match: Match, page: Path, port: int) -> None:
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass                    # the page stopped waiting (reloaded, closed, moved on)
 
         def do_GET(self) -> None:  # noqa: N802 (http.server's name)
             route = self.path.split("?")[0]

@@ -1298,10 +1298,13 @@ const players = Array.from({ length: N }, (_, n) => {
     feet: [0, 1].map(() => [new THREE.Vector3(), new THREE.Vector3()]),     // each boot's ankle and toes
   };
 });
-/* An assistant referee's flag, in the right hand and along the lower arm past it: a pole and a
-   chequered cloth at its end. The data says nothing of the flag, so it is never raised but as the
-   arm raises it. */
-const FLAG_POLE_M = 0.5, FLAG_CLOTH_M = [0.36, 0.28];
+/* An assistant referee's flag: a pole along the lower arm past the hand, and a chequered cloth
+   hanging from its end. The data says nothing of the flag, so its hand is read off the pose: the
+   arm raised above the shoulder signals with it, else it is in the hand nearer the pitch, as an
+   assistant carries it; a change of hand holds FLAG_SWITCH_S first. The cloth hangs from the
+   pole's top FLAG_CLOTH_M[1] metres, towards the ground: out from a level pole, along a pole held
+   up or down. */
+const FLAG_POLE_M = 0.5, FLAG_CLOTH_M = [0.36, 0.28], FLAG_SWITCH_S = 0.5;
 const FLAG_CLOTH = (() => {
   const c = canvas(64, 48), g = c.getContext("2d");
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? "#f5d31a" : "#e02b20"; g.fillRect(i * 16, j * 16, 16, 16); }
@@ -1309,29 +1312,56 @@ const FLAG_CLOTH = (() => {
 })();
 function flagOf(me) {
   if (!me.flag) {
-    const flag = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, FLAG_POLE_M, 8).translate(0, FLAG_POLE_M / 2, 0),
       new THREE.MeshStandardMaterial({ color: "#d8d8d8", roughness: 0.4, metalness: 0.3 }));
-    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(...FLAG_CLOTH_M).translate(FLAG_CLOTH_M[0] / 2, FLAG_POLE_M - FLAG_CLOTH_M[1] / 2, 0),
-      new THREE.MeshStandardMaterial({ map: FLAG_CLOTH, roughness: 0.8, side: THREE.DoubleSide }));
+    // the cloth's four corners, set each frame: the pole's top, down the pole, then out from both
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3));
+    g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 1, 1]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const cloth = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: FLAG_CLOTH, roughness: 0.8, side: THREE.DoubleSide }));
     pole.castShadow = cloth.castShadow = true;
-    flag.add(pole, cloth);
-    pitch.add(flag);
-    me.flag = flag;
+    cloth.frustumCulled = false;
+    pitch.add(pole, cloth);
+    me.flag = { pole, cloth, hand: "r", pending: null, since: 0 };
   }
   return me.flag;
 }
-const FLAG_UP = new THREE.Vector3(0, 1, 0), flagDir = new THREE.Vector3();
+const FLAG_UP = new THREE.Vector3(0, 1, 0), flagDir = new THREE.Vector3(), flagTop = new THREE.Vector3(),
+  flagHang = new THREE.Vector3(), flagSide = new THREE.Vector3(), FLAG_DOWN = new THREE.Vector3(0, 0, -1);
+function flagHand(me, flag) {
+  const raised = ["l", "r"].filter((h) => me.bones[BONE[`${h}_wrist`]].position.z > me.bones[BONE[`${h}_uparm`]].position.z + 0.05);
+  const near = Math.abs(me.bones[BONE.l_wrist].position.y) < Math.abs(me.bones[BONE.r_wrist].position.y) ? "l" : "r";
+  const want = raised.length === 1 ? raised[0] : near, now = performance.now() / 1000;
+  if (want === flag.hand) flag.pending = null;
+  else if (flag.pending !== want) { flag.pending = want; flag.since = now; }
+  else if (now - flag.since >= FLAG_SWITCH_S) { flag.hand = want; flag.pending = null; }
+  return flag.hand;
+}
 function placeFlag(me, shown) {
   const carries = me.p.position === "AR";
   if (!carries && !me.flag) return;
   const flag = flagOf(me);
-  flag.visible = carries && shown && !BOARD.on;
-  if (!flag.visible) return;
-  const wrist = me.bones[BONE.r_wrist].position;
-  flagDir.subVectors(wrist, me.bones[BONE.r_lowarm].position).normalize();
-  flag.position.copy(wrist).addScaledVector(flagDir, 0.07);
-  flag.quaternion.setFromUnitVectors(FLAG_UP, flagDir);
+  flag.pole.visible = flag.cloth.visible = carries && shown && !BOARD.on;
+  if (!flag.pole.visible) return;
+  const h = flagHand(me, flag), wrist = me.bones[BONE[`${h}_wrist`]].position;
+  flagDir.subVectors(wrist, me.bones[BONE[`${h}_lowarm`]].position).normalize();
+  flag.pole.position.copy(wrist).addScaledVector(flagDir, 0.07);
+  flag.pole.quaternion.setFromUnitVectors(FLAG_UP, flagDir);
+  // the cloth: from the pole's top, towards the ground but off the pole, a little aside when the
+  // pole stands straight so it never folds to nothing
+  flagTop.copy(flag.pole.position).addScaledVector(flagDir, FLAG_POLE_M);
+  flagHang.copy(FLAG_DOWN).addScaledVector(flagDir, -0.6 * FLAG_DOWN.dot(flagDir));
+  flagSide.set(-flagDir.y, flagDir.x, 0);
+  if (flagSide.lengthSq() < 1e-6) flagSide.set(1, 0, 0);
+  flagHang.addScaledVector(flagSide.normalize(), 0.25).normalize();
+  const [w, ht] = FLAG_CLOTH_M, pos = flag.cloth.geometry.attributes.position, low = flagTop.clone().addScaledVector(flagDir, -ht);
+  pos.setXYZ(0, flagTop.x, flagTop.y, flagTop.z);
+  pos.setXYZ(1, low.x, low.y, low.z);
+  pos.setXYZ(2, low.x + flagHang.x * w, low.y + flagHang.y * w, low.z + flagHang.z * w);
+  pos.setXYZ(3, flagTop.x + flagHang.x * w, flagTop.y + flagHang.y * w, flagTop.z + flagHang.z * w);
+  pos.needsUpdate = true;
+  flag.cloth.geometry.computeVertexNormals();
 }
 
 /* Seat a window's players: a slot whose player changes takes his material and starts from his
@@ -2219,7 +2249,8 @@ function updateAttack(k, dt) {
 }
 // the broadcast frame: the share of its half-width the aim keeps inside a goal line, and the
 // metres it keeps inside a touchline; its half-width on the near and the far touchline
-const BROADCAST_EDGE = [0.55, 9], BROADCAST_HALF = [20, 27], BROADCAST_FAR = 0.45;
+const BROADCAST_EDGE = [0.55, 9], BROADCAST_HALF = [20, 27], BROADCAST_FAR = 0.45, BROADCAST_CROWD = [0.35, 0.2, 0.5];
+const crowd = { x: 0, y: 0, on: false }, CROWD_XY = [0, 0];
 let cam = "broadcast", tween = null, selected = 0, hovered = -1, chosen = false;
 const follow = new THREE.Vector3(0, 0, 0), lineFollow = { x: null };
 const camTarget = new THREE.Vector3(), eyesAt = new THREE.Vector3(), gazeAt = new THREE.Vector3(1, 0, 0);
@@ -2229,8 +2260,13 @@ let camFov = 30, snapEyes = true;
 // fast (per second) it follows the head's turn and the head's place
 const VIEW = { width: 110, tilt: 0.3, lift: 0.12, sway: 0.26, turn: 6, follow: 7, yaw: 0, pitch: 0 };
 function preset(name) {
-  const s = attackSign(), bx = follow.x, by = follow.y;
+  const s = attackSign();
+  let bx = follow.x, by = follow.y;
   if (name === "broadcast") {
+    /* Aimed between the ball and the outfield players' centre (BROADCAST_CROWD of the way along
+       and across), so a ball with the keeper or out by a flag still leaves the play in view. */
+    const ballX = bx;
+    if (crowd.on) { bx += (crowd.x - bx) * BROADCAST_CROWD[0]; by += (crowd.y - by) * BROADCAST_CROWD[1]; }
     /* The ball held near the middle, but not past where the pitch ends: near a goal line or a
        touchline the frame stops and the ball moves off its centre, towards the side it is on, so
        the picture keeps the pitch and not the stands. The frame widens across the pitch, from
@@ -2241,7 +2277,9 @@ function preset(name) {
     const ny = clamp(by, -(W / 2 - BROADCAST_EDGE[1]), W / 2 - BROADCAST_EDGE[1]);
     const ty = ny > 0 ? ny * BROADCAST_FAR : ny;
     const half = BROADCAST_HALF[0] + (BROADCAST_HALF[1] - BROADCAST_HALF[0]) * clamp((ny + W / 2) / W, 0, 1);
-    const tx = clamp(bx, -(L / 2 - half * BROADCAST_EDGE[0]), L / 2 - half * BROADCAST_EDGE[0]);
+    // the lean keeps the ball in the middle half of the frame, and the pitch's ends bound it all
+    const lean = clamp(bx, ballX - half * BROADCAST_CROWD[2], ballX + half * BROADCAST_CROWD[2]);
+    const tx = clamp(lean, -(L / 2 - half * BROADCAST_EDGE[0]), L / 2 - half * BROADCAST_EDGE[0]);
     const pos = W3(0, -(W / 2 + 32), 19), tgt = W3(tx, ty, 0.6), dist = pos.distanceTo(tgt);
     const hfov = 2 * Math.atan(half / dist), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / Math.max(camera.aspect, 0.4)));
     return { pos, tgt, fov: clamp(fov, 6, 50) };
@@ -2270,9 +2308,14 @@ function setCam(name) {
   tween = reduced || name === "free" || name === "eyes" ? null : { from, t0: performance.now(), dur: 1900 };
   document.querySelectorAll("[data-cam]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cam === name)));
 }
-function updateCamera(dt, bx, by, line) {
+function updateCamera(dt, bx, by, line, cx = null, cy = null) {
   if (BOARD.on) { boardCamera(); return; }
   const k = 1 - Math.exp(-dt * 2.2);
+  if (cx !== null) {
+    crowd.x = crowd.on ? crowd.x + (cx - crowd.x) * (1 - Math.exp(-dt * 1.2)) : cx;
+    crowd.y = crowd.on ? crowd.y + (cy - crowd.y) * (1 - Math.exp(-dt * 1.2)) : cy;
+    crowd.on = true;
+  }
   follow.x += (clamp(bx, -L / 2 + 6, L / 2 - 6) - follow.x) * k;
   follow.y += (clamp(by, -W / 2 + 4, W / 2 - 4) - follow.y) * k;
   if (line !== null) lineFollow.x = lineFollow.x === null ? line : lineFollow.x + (line - lineFollow.x) * (1 - Math.exp(-dt * 4));
@@ -3845,7 +3888,14 @@ function frame(dt) {
     : `${clockOf(t)} <span>/ ${clockOf(TOTAL)}</span>`;
   playhead.style.left = `${(t / TOTAL) * 100}%`;
   scrub.value = String(Math.round(now * 100));
-  updateCamera(dt, bp.x, bp.y, line);
+  // the outfield players' centre on the pitch, which the broadcast camera leans towards
+  let cx = 0, cy = 0, cn = 0;
+  for (let n = 0; n < N; n++) {
+    const p = PLAYERS[n];
+    if (!p || p.side === "officials" || p.position === "GK" || players[n].on === false) continue;
+    trackXY(now, n, CROWD_XY); cx += CROWD_XY[0]; cy += CROWD_XY[1]; cn++;
+  }
+  updateCamera(dt, bp.x, bp.y, line, cn ? cx / cn : null, cn ? cy / cn : null);
   drawn = t;
 }
 let drawn = null;             // the time of the last frame drawn, for the checks

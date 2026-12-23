@@ -23,6 +23,7 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+import pyarrow.parquet as pq
 
 from trackviz.io import tracab
 
@@ -89,20 +90,26 @@ def pack(s: tracab.Skeletons, meta: dict, fps: int) -> bytes:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("parquet", type=Path, help="a TRACAB TF15 skeleton file")
-    p.add_argument("--start", type=int, help="first TRACAB frame (default: the first half's)")
+    p.add_argument("--start", type=int, help="first TRACAB frame (default: the first half's, "
+                   "else the file's first frame)")
     p.add_argument("--seconds", type=float, default=60.0)
+    p.add_argument("--fps", type=int, help="the frame rate, for a file whose metadata has none "
+                   "(TRACAB delivers 25, 30, 50 or 60)")
     p.add_argument("--lod", type=int, default=3, choices=range(0, 7),
                    help="MHR's level of detail: 1 is finer and slower to load, 3 the default")
     p.add_argument("--out", type=Path, default=HERE / "tracab3d.html")
     args = p.parse_args()
 
     meta = tracab.metadata(args.parquet)
-    fps = meta.get("framerate")
+    fps = args.fps or meta.get("framerate")
     if not isinstance(fps, int):
-        raise SystemExit("the file's metadata has no framerate")
+        raise SystemExit("the file's metadata has no framerate: give it with --fps")
     start = args.start if args.start is not None else meta.get("phase_1_start")
     if not isinstance(start, int):
-        raise SystemExit("no --start given and no phase_1_start in the file's metadata")
+        start = int(pq.read_table(args.parquet, columns=["frame_number"])["frame_number"]
+                    .to_numpy().min())
+        print(f"no phase_1_start in the file's metadata: starting at its first frame, {start}",
+              file=sys.stderr)
     last = start + round(args.seconds * fps) - 1
     skeletons = tracab.read_skeletons(args.parquet, start, last)
     if len(skeletons.frame) == 0:

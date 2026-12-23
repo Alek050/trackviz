@@ -2219,11 +2219,15 @@ function updateAttack(k, dt) {
 }
 // the broadcast frame: the share of its half-width the aim keeps inside a goal line, and the
 // metres it keeps inside a touchline; its half-width on the near and the far touchline
-const BROADCAST_EDGE = [0.55, 9], BROADCAST_HALF = [20, 27];
+const BROADCAST_EDGE = [0.55, 9], BROADCAST_HALF = [20, 27], BROADCAST_FAR = 0.45;
 let cam = "broadcast", tween = null, selected = 0, hovered = -1, chosen = false;
 const follow = new THREE.Vector3(0, 0, 0), lineFollow = { x: null };
 const camTarget = new THREE.Vector3(), eyesAt = new THREE.Vector3(), gazeAt = new THREE.Vector3(1, 0, 0);
 let camFov = 30, snapEyes = true;
+// the player's view: its width across (degrees), the share of the head's tilt it takes and the
+// lift above it (radians), the turn under which the head's sway is dropped (radians), and how
+// fast (per second) it follows the head's turn and the head's place
+const VIEW = { width: 110, tilt: 0.3, lift: 0.12, sway: 0.26, turn: 6, follow: 7, yaw: 0, pitch: 0 };
 function preset(name) {
   const s = attackSign(), bx = follow.x, by = follow.y;
   if (name === "broadcast") {
@@ -2231,9 +2235,12 @@ function preset(name) {
        touchline the frame stops and the ball moves off its centre, towards the side it is on, so
        the picture keeps the pitch and not the stands. The frame widens across the pitch, from
        BROADCAST_HALF[0] m either side of the aim on the near touchline to BROADCAST_HALF[1] on the
-       far one, where the players stand further off. */
-    const ty = clamp(by, -(W / 2 - BROADCAST_EDGE[1]), W / 2 - BROADCAST_EDGE[1]);
-    const half = BROADCAST_HALF[0] + (BROADCAST_HALF[1] - BROADCAST_HALF[0]) * clamp((ty + W / 2) / W, 0, 1);
+       far one, where the players stand further off. On the far half the aim stays short of the
+       ball (BROADCAST_FAR of the way out), so the ball rides high in the picture over the
+       middle of the pitch, as a broadcast frames play by the far touchline. */
+    const ny = clamp(by, -(W / 2 - BROADCAST_EDGE[1]), W / 2 - BROADCAST_EDGE[1]);
+    const ty = ny > 0 ? ny * BROADCAST_FAR : ny;
+    const half = BROADCAST_HALF[0] + (BROADCAST_HALF[1] - BROADCAST_HALF[0]) * clamp((ny + W / 2) / W, 0, 1);
     const tx = clamp(bx, -(L / 2 - half * BROADCAST_EDGE[0]), L / 2 - half * BROADCAST_EDGE[0]);
     const pos = W3(0, -(W / 2 + 32), 19), tgt = W3(tx, ty, 0.6), dist = pos.distanceTo(tgt);
     const hfov = 2 * Math.atan(half / dist), fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / Math.max(camera.aspect, 0.4)));
@@ -2271,10 +2278,23 @@ function updateCamera(dt, bx, by, line) {
   if (line !== null) lineFollow.x = lineFollow.x === null ? line : lineFollow.x + (line - lineFollow.x) * (1 - Math.exp(-dt * 4));
   if (cam === "free") { controls.update(); camTarget.copy(controls.target); return; }
   if (cam === "eyes") {
+    /* The player's eyes, steadied: the head's turn without the sway of each stride (a turn
+       smaller than VIEW.sway is mostly dropped, a bigger one, a real look, is followed to its
+       end), part of its tilt (VIEW.tilt, lifted by VIEW.lift, so the view does not stare at the
+       turf), and the head's place without its side-to-side bob. */
     const me = players[selected], eye = W3(me.eyes.x, me.eyes.y, me.eyes.z), gaze = W3(me.gaze.x, me.gaze.y, me.gaze.z).normalize();
-    if (snapEyes) { eyesAt.copy(eye); gazeAt.copy(gaze); snapEyes = false; }
-    else { eyesAt.lerp(eye, 1 - Math.exp(-dt * 14)); gazeAt.lerp(gaze, 1 - Math.exp(-dt * 8)).normalize(); }
-    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(1 / camera.aspect)); camera.updateProjectionMatrix();
+    const yaw = Math.atan2(gaze.z, gaze.x), pitch = clamp(Math.asin(clamp(gaze.y, -1, 1)) * VIEW.tilt + VIEW.lift, -0.35, 0.25);
+    if (snapEyes) { eyesAt.copy(eye); VIEW.yaw = yaw; VIEW.pitch = pitch; snapEyes = false; }
+    else {
+      eyesAt.lerp(eye, 1 - Math.exp(-dt * VIEW.follow));
+      const d = Math.atan2(Math.sin(yaw - VIEW.yaw), Math.cos(yaw - VIEW.yaw)), a = Math.abs(d);
+      const kept = a < VIEW.sway ? d * (a / VIEW.sway) ** 2 : d;          // the soft dead zone
+      VIEW.yaw += kept * (1 - Math.exp(-dt * VIEW.turn));
+      VIEW.pitch += (pitch - VIEW.pitch) * (1 - Math.exp(-dt * VIEW.turn * 0.6));
+    }
+    gazeAt.set(Math.cos(VIEW.pitch) * Math.cos(VIEW.yaw), Math.sin(VIEW.pitch), Math.cos(VIEW.pitch) * Math.sin(VIEW.yaw));
+    const vfov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(VIEW.width / 2)) / camera.aspect));
+    if (Math.abs(camera.fov - Math.min(vfov, 85)) > 1e-3) { camera.fov = Math.min(vfov, 85); camera.updateProjectionMatrix(); }
     camera.position.copy(eyesAt); camTarget.copy(eyesAt).add(gazeAt); camera.lookAt(camTarget);
     return;
   }

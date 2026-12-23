@@ -1,12 +1,16 @@
 """TRACAB skeletons on trackviz's own 3D viewer page: its dressed avatars, pitch, light and cameras.
 
-    .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet [--kits kits.json]
+    .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet --live
+    .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet
     .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet --start F --seconds 60
 
 The whole match is written as a page with its windows in a folder beside it, which the page
-fetches as playback nears them and drops behind it, so a browser holds a few minutes at a time
-(serve the folder, `python -m http.server`: a browser fetches nothing from a page opened as a
-file). With --seconds it is one page with its windows inside, opened as it is.
+fetches as playback nears them and drops behind it, so a browser holds a few minutes at a time.
+With --live the page is served on this computer (127.0.0.1) and opened at once: each window is
+posed when the page first asks for it (a few times faster than it plays), and between asks the
+ones after it, then the rest. Without it, every window is posed first and the folder is served
+like any (`python -m http.server`: a browser fetches nothing from a page opened as a file). With
+--seconds it is one page with its windows inside, opened as it is.
 
 No fit: TRACAB's 21 points already give the pose. Each body part's turn is read off its points
 (the frame of its bone and its bend, against the same frame on MHR at rest), the spine and neck
@@ -16,12 +20,14 @@ bone lengths. MHR's pose correctives, the flesh's give at the joints, come from 
 viewer's 64 corrective components as one 3000 x 64 matrix, built once from MHR's release and
 cached. Everything is numpy: no torch, no pymomentum.
 
-A whole match keeps what it built: each minute's windows, and what the minutes after it need to
-know (who is who, the keepers, the line-ups, each player's proportions), in cache.json beside
-them. Run again, a minute already built is read back, not built anew, so a stopped run goes on
-where it stopped. The cache holds while the skeleton file, its metadata, the frame rate, the
-keepers the kits file names and WINDOWS_VERSION are the same; the kits' colours are the page's, so a
-new kits file only writes the page again.
+A whole match is laid out first, from who is on the pitch frame by frame (a few columns of the
+file, not the points): its windows, a line-up each, who is who and the keepers, in layout.json.
+Each window posed is kept (w_###.bin), and each player's proportions and feet, fitted in the
+first window they play in, in fits.json: a window waits for those first windows, so it comes out
+the same whichever order the windows are posed in. Run again, a window already posed is read
+back, so a stopped run goes on where it stopped. All of it holds while the skeleton file, its
+metadata, the frame rate, the keepers the kits file names and WINDOWS_VERSION are the same; the
+kits' colours are the page's, so a new kits file only writes the page again.
 
 The avatar the viewer dresses (mesh, rig, kit regions, gloves, corrective basis) is the same for
 every match: it is read once from a page trackviz published (`--template`, else the repository's
@@ -39,17 +45,21 @@ import argparse
 import base64
 import gzip
 import hashlib
+import http.server
 import json
 import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
+import webbrowser
 import zipfile
 from pathlib import Path
 
 import numpy as np
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 from scipy import sparse
 from scipy.spatial.transform import Rotation
@@ -71,7 +81,7 @@ KEEP = ("avatar", "xthreat_top", "vision", "mark", "drawing", "ports", "events")
 WINDOW_S = 60                     # a window's length; the page keeps a few around the one shown
 # The windows' make: raise it with any change to how a window is posed or packed (the retarget,
 # the ground, the correctives, the arrays), so every match's cache is built again once.
-WINDOWS_VERSION = 1
+WINDOWS_VERSION = 2
 TEAM_SIZE = 11
 # the share of a player's frames whose lowest contact is lower than at a planted foot: a
 # stride's lowest moments, without the odd slip or fall
@@ -615,6 +625,246 @@ def kit(k: dict, keeper: bool) -> dict:
     return out
 
 
+def presence(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Who is on each frame, read without their points (a few columns of the file): the frames
+    ascending, the people as (team, jersey) rows, and (frames, people) whether each is there."""
+    t = pq.ParquetFile(path).read(columns=[
+        "frame_number", "skeletons.list.element.team", "skeletons.list.element.jersey_number",
+        "skeletons.list.element.parts_count"])
+    frame = t["frame_number"].to_numpy().astype(np.int64)
+    rank = np.empty(len(frame), np.int64)
+    rank[np.argsort(frame, kind="stable")] = np.arange(len(frame))
+    sk = t["skeletons"].combine_chunks()
+    row = pc.list_parent_indices(sk).to_numpy()
+    flat = pc.list_flatten(sk)
+    team, jersey, count = (pc.struct_field(flat, f).to_numpy(zero_copy_only=False)
+                           .astype(np.int64) for f in ("team", "jersey_number", "parts_count"))
+    keep = np.isin(team, (1, 0, 3)) & (jersey >= 0) & (jersey < 1000) & (count > 0)
+    keys, person = np.unique(team[keep] * 1000 + jersey[keep], return_inverse=True)
+    here = np.zeros((len(frame), len(keys)), bool)
+    here[rank[row[keep]], person] = True
+    return np.sort(frame), np.stack([keys // 1000, keys % 1000], 1), here
+
+
+def layout(path: Path, spans: list, size: int, info, kits: dict) -> dict:
+    """The match's windows before any is posed, from who is on the pitch frame by frame: each
+    window's frames, its slots ((team, jersey) or None for a body not drawn, and the id), and
+    whether the next continues it; the players, with each side's keeper; the frames left out."""
+    frame, people, listed = presence(path)
+    team_of, jersey_of = people[:, 0], people[:, 1]
+    column = {(int(t), int(j)): k for k, (t, j) in enumerate(people)}
+    names = {(pl.team, pl.jersey): pl for pl in (info.players if info else ())}
+    players, ids, keepers, last_lineup = {}, {}, {}, {}
+    for jersey, (position, name) in OFFICIALS.items():
+        players[3000 + jersey] = {"id": 3000 + jersey, "side": "officials", "number": "",
+                                  "name": name, "position": position}
+    windows, skipped = [], 0
+    for period, a, b in spans:
+        for c0 in range(a, b + 1, size):
+            c1 = min(c0 + size - 1, b)
+            sel = np.flatnonzero((frame >= c0) & (frame <= min(c1 + 1, b)))
+            if not len(sel):
+                continue
+            fr, chunk = frame[sel], listed[sel]
+            # the players' line-up splits windows; an official comes and goes within one
+            here = chunk.copy()
+            here[:, team_of == 3] = False
+            change = np.flatnonzero((here[1:] != here[:-1]).any(1)) + 1
+            bounds = [0, *change.tolist(), len(fr)]
+            inside = int((fr <= c1).sum())
+            for r0, r1 in zip(bounds[:-1], bounds[1:]):
+                r1 = min(r1, inside)
+                if r1 <= r0:
+                    continue
+                cols = np.flatnonzero(here[r0])
+                home = sorted((k for k in cols if team_of[k] == 1), key=lambda k: jersey_of[k])
+                away = sorted((k for k in cols if team_of[k] == 0), key=lambda k: jersey_of[k])
+                if not (0 < len(home) <= TEAM_SIZE and 0 < len(away) <= TEAM_SIZE):
+                    skipped += r1 - r0
+                    continue
+                for k in home + away:
+                    key = (int(team_of[k]), int(jersey_of[k]))
+                    if key[0] * 1000 + key[1] in ids:
+                        continue
+                    pl = names.get(key)
+                    pid = (pl.player_id if pl and pl.player_id else (key[0] + 1) * 1000 + key[1])
+                    if pid in players:          # an id the metadata gives twice: one of our own
+                        pid = (key[0] + 1) * 1000000 + key[1]
+                    ids[key[0] * 1000 + key[1]] = pid
+                    name = (" ".join(x for x in ((pl.first_name[:1] + ".") if pl and pl.first_name
+                                                 else "", pl.last_name if pl else "") if x)
+                            if pl else "") or f"#{key[1]}"
+                    players[pid] = {"id": pid, "side": tracab.TEAMS[key[0]], "number": key[1],
+                                    "name": name, "position": ""}
+                # a team short of 11: the slots of its players gone off, not drawn (a red card),
+                # else of stand-ins no one sees
+                slots = []
+                for team, mine in ((1, home), (0, away)):
+                    keys = [[int(team_of[k]), int(jersey_of[k])] for k in mine]
+                    now = [ids[t * 1000 + j] for t, j in keys]
+                    gone = [pid for pid in last_lineup.get(team, []) if pid not in now]
+                    while len(now) + len(gone) < TEAM_SIZE:
+                        ghost = -(team + 1) * 100 - len(gone)
+                        players.setdefault(ghost, {"id": ghost, "side": tracab.TEAMS[team],
+                                                   "number": "", "name": "", "position": ""})
+                        gone.append(ghost)
+                    slots += [[key, pid] for key, pid in zip(keys, now)]
+                    slots += [[None, pid] for pid in gone[:TEAM_SIZE - len(now)]]
+                    last_lineup[team] = now + gone[:TEAM_SIZE - len(now)]
+                for jersey in OFFICIALS:
+                    k = column.get((3, jersey))
+                    on = k is not None and chunk[:, k].any()
+                    slots.append([[3, jersey] if on else None, 3000 + jersey])
+                # each side's keeper: the kits file's, else the deepest player of the first window
+                for team, side, mine in ((1, "home", home), (0, "away", away)):
+                    if team in keepers:
+                        continue
+                    if kits["keepers"].get(side) is not None:
+                        keepers[team] = int(kits["keepers"][side])
+                        continue
+                    s = tracab.read_skeletons(path, int(fr[r0]), int(fr[r1 - 1]), teams=(team,))
+                    at = {int(j): c for c, j in enumerate(s.jersey)}
+                    depth = [np.nanmedian(np.abs(s.points[:, at[int(jersey_of[k])],
+                                                          tracab.PART_NAMES.index("pelvis"), 0]))
+                             for k in mine]
+                    keepers[team] = int(jersey_of[mine[int(np.argmax(depth))]])
+                ends = (r1 >= len(fr) or bool((here[r1] != here[r1 - 1]).any()) or c1 >= b)
+                windows.append({"number": len(windows), "period": period, "f0": int(fr[r0]),
+                                "last": int(fr[r1 - 1]), "frames": r1 - r0, "ends": bool(ends),
+                                "slots": slots})
+    for key, pid in ids.items():
+        team, jersey = divmod(key, 1000)
+        if team in (0, 1) and keepers.get(team) == jersey:
+            players[pid]["position"] = "GK"
+    return {"windows": windows, "players": list(players.values()), "skipped": skipped}
+
+
+class Match:
+    """A match's windows, each posed when first asked for and kept on disk: a window waits for
+    the first window of each player in it who is not fitted yet (their proportions and how far
+    their feet sit off the turf are fitted there), so every window comes out the same whatever
+    order they are asked for in."""
+
+    def __init__(self, path: Path, folder: Path | None, ctx: dict, lay: dict, sign: str):
+        self.path, self.folder, self.ctx, self.lay, self.sign = path, folder, ctx, lay, sign
+        self.lock = threading.RLock()
+        self.first: dict[int, int] = {}
+        for w in lay["windows"]:
+            for key, pid in w["slots"]:
+                if key is not None:
+                    self.first.setdefault(pid, w["number"])
+        self.fits = folder / "fits.json" if folder else None
+        if self.fits and self.fits.is_file():
+            got = json.loads(self.fits.read_text(encoding="utf-8"))
+            ctx["proportions"] = {int(k): np.array(v) for k, v in got["proportions"].items()}
+            ctx["ground"] = {int(k): v for k, v in got["ground"].items()}
+
+    def file(self, k: int) -> Path:
+        return self.folder / f"w_{k:03d}.bin"
+
+    def built(self, k: int) -> bool:
+        return self.folder is not None and self.file(k).is_file()
+
+    def ensure(self, k: int) -> bytes | None:
+        """Window k on disk (or, without a folder, its blob), posed now if it is not yet."""
+        with self.lock:
+            return None if self.built(k) else self.make(k)
+
+    def make(self, k: int) -> bytes:
+        with self.lock:
+            w, ctx = self.lay["windows"][k], self.ctx
+            for key, pid in w["slots"]:
+                if key is not None and pid not in ctx["proportions"] and self.first[pid] < k:
+                    self.make(self.first[pid])
+            t0 = time.perf_counter()
+            s = tracab.read_skeletons(self.path, w["f0"], w["last"], teams=(1, 0, 3))
+            at = {(int(t), int(j)): c for c, (t, j) in enumerate(zip(s.team, s.jersey))}
+            slots = [(at.get(tuple(key)) if key else None, pid) for key, pid in w["slots"]]
+            meta, blob = window(ctx, s, slots, k, w["period"], w["f0"], slice(0, len(s.frame)),
+                                w["ends"])
+            if self.folder is not None:
+                part = self.file(k).with_suffix(".part")
+                part.write_bytes(blob)
+                os.replace(part, self.file(k))
+                save_json(self.fits, {
+                    "signature": self.sign,
+                    "proportions": {p: v.tolist() for p, v in ctx["proportions"].items()},
+                    "ground": ctx["ground"]})
+            print(f"window {k}: frames {meta['f0']}-{meta['f0'] + meta['frames'] - 1}, "
+                  f"{len(blob) / 1e6:.1f} MB, {time.perf_counter() - t0:.0f} s", file=sys.stderr)
+            return blob
+
+
+def serve_live(match: Match, page: Path, port: int) -> None:
+    """The page on 127.0.0.1, each window posed when the page first asks for it; between asks,
+    the windows after the last one asked for, then the rest, so the match fills in as it plays."""
+    n, folder = len(match.lay["windows"]), match.folder
+    cond, wanted, failed, focus = threading.Condition(), set(), set(), [0]
+
+    def work() -> None:
+        while True:
+            with cond:
+                todo = sorted(k for k in wanted if not match.built(k) and k not in failed)
+                rest = [k for k in [*range(focus[0], n), *range(focus[0])]
+                        if not match.built(k) and k not in failed]
+                k = (todo or rest or [None])[0]
+                if k is None:
+                    cond.wait(5)
+                    continue
+            try:
+                match.ensure(k)
+            except Exception as e:  # noqa: BLE001 (one window's failure is reported, not fatal)
+                print(f"window {k} failed: {e!r}", file=sys.stderr)
+                failed.add(k)
+            with cond:
+                wanted.discard(k)
+                cond.notify_all()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def send(self, code: int, body: bytes, kind: str) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+            route = self.path.split("?")[0]
+            if route in ("/", "/" + page.name):
+                return self.send(200, page.read_bytes(), "text/html; charset=utf-8")
+            m = re.fullmatch(rf"/{re.escape(folder.name)}/w_(\d+)\.bin", route)
+            if not m or int(m.group(1)) >= n:
+                return self.send(404, b"", "text/plain")
+            k = int(m.group(1))
+            with cond:
+                focus[0] = k
+                if not match.built(k):
+                    wanted.add(k)
+                    cond.notify_all()
+                while not match.built(k) and k not in failed:
+                    cond.wait(1)
+            if k in failed:
+                return self.send(500, b"this window failed: see the terminal", "text/plain")
+            self.send(200, match.file(k).read_bytes(), "application/octet-stream")
+
+        def log_message(self, *_: object) -> None:
+            pass
+
+    threading.Thread(target=work, daemon=True).start()
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.daemon_threads = True
+    url = f"http://127.0.0.1:{server.server_port}/"
+    print(f"{n} windows, {sum(match.built(k) for k in range(n))} built; the match is at {url}, "
+          f"posed as it is watched; Ctrl+C stops it", file=sys.stderr)
+    if not os.environ.get("TRACKVIZ_NO_BROWSER"):
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("stopped: the windows posed so far stay for next time", file=sys.stderr)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("parquet", type=Path, help="a TRACAB TF15 skeleton file")
@@ -631,6 +881,9 @@ def main() -> None:
     p.add_argument("--officials", help="the officials' kit, by its name in the --kits library")
     p.add_argument("--template", type=Path, help="a page trackviz wrote, to take its avatar from")
     p.add_argument("--out", type=Path, default=HERE / "tracab-viewer.html")
+    p.add_argument("--live", action="store_true", help="serve the match and pose each window "
+                   "when it is first watched, instead of every window before")
+    p.add_argument("--port", type=int, default=8766, help="--live's port (0: any free one)")
     args = p.parse_args()
     t_start = time.perf_counter()
 
@@ -670,153 +923,51 @@ def main() -> None:
     ctx["clock0"] = lambda period, f0: round(
         (f0 - periods.get(period, (f0,))[0]) / fps + PERIOD_CLOCK.get(period, 0), 2)
 
-    names = {(pl.team, pl.jersey): pl for pl in (info.players if info else ())}
-    players, keepers, last_lineup = {}, {}, {}
-    for jersey, (position, name) in OFFICIALS.items():
-        players[3000 + jersey] = {"id": 3000 + jersey, "side": "officials", "number": "",
-                                  "name": name, "position": position}
-    metas, blobs, skipped = [], [], 0
     inline = args.seconds is not None
-    folder = args.out.with_suffix("")
-    book_path = folder / "cache.json"
-    sign = signature(args.parquet, meta_path, fps, kits, tpl)
-    book = {"signature": sign, "chunks": {}}
-    if not inline:
+    folder = None if inline else args.out.with_suffix("")
+    sign = signature(args.parquet, meta_path, fps, kits, tpl) + "|" + hashlib.sha256(
+        json.dumps(spans).encode()).hexdigest()[:16]
+    lay = None
+    if folder is not None:
         folder.mkdir(parents=True, exist_ok=True)
-        if book_path.is_file():
-            old = json.loads(book_path.read_text(encoding="utf-8"))
-            if old.get("signature") == sign:
-                book = old
-            else:
-                print("the skeletons, metadata, keepers or WINDOWS_VERSION changed: "
-                      "building every window anew",
-                      file=sys.stderr)
-    reused = 0
-    size = WINDOW_S * fps
-    for period, a, b in spans:
-        for c0 in range(a, b + 1, size):
-            c1 = min(c0 + size - 1, b)
-            chunk = f"{c0}-{c1}"
-            hit = None if inline else book["chunks"].get(chunk)
-            if hit and (not hit["metas"] or hit["metas"][0]["number"] == len(metas)) and all(
-                    (folder / f"w_{m['number']:03d}.bin").is_file() for m in hit["metas"]):
-                st = hit["state"]
-                players = {int(k): v for k, v in st["players"].items()}
-                ctx["ids"] = {int(k): v for k, v in st["ids"].items()}
-                keepers = {int(k): v for k, v in st["keepers"].items()}
-                last_lineup = {int(k): v for k, v in st["lineup"].items()}
-                ctx["proportions"] = {int(k): np.array(v) for k, v in st["proportions"].items()}
-                ctx["ground"] = {int(k): v for k, v in st["ground"].items()}
-                metas += hit["metas"]
-                blobs += [None] * len(hit["metas"])
-                skipped += hit["skipped"]
-                reused += len(hit["metas"])
-                continue
-            first_window, skipped_before = len(metas), skipped
-            s = tracab.read_skeletons(args.parquet, c0, min(c1 + 1, b), teams=(1, 0, 3))
-            if not len(s.frame):
-                continue
-            # the players' line-up splits windows; an official comes and goes within one
-            here = np.isfinite(s.points[:, :, tracab.PART_NAMES.index("pelvis"), 0])
-            here[:, s.team == 3] = False
-            # runs of one line-up: a window per run, 11 a side
-            change = np.flatnonzero((here[1:] != here[:-1]).any(1)) + 1
-            bounds = [0, *change.tolist(), len(s.frame)]
-            inside = s.frame <= c1
-            for r0, r1 in zip(bounds[:-1], bounds[1:]):
-                r1 = min(r1, int(inside.sum()))
-                if r1 <= r0:
-                    continue
-                cols = np.flatnonzero(here[r0])
-                home = sorted((k for k in cols if s.team[k] == 1), key=lambda k: s.jersey[k])
-                away = sorted((k for k in cols if s.team[k] == 0), key=lambda k: s.jersey[k])
-                if not (0 < len(home) <= TEAM_SIZE and 0 < len(away) <= TEAM_SIZE):
-                    skipped += r1 - r0
-                    continue
-                cols = home + away
-                for k in cols:
-                    key = (int(s.team[k]), int(s.jersey[k]))
-                    if key[0] * 1000 + key[1] in ctx["ids"]:
-                        continue
-                    pl = names.get(key)
-                    pid = (pl.player_id if pl and pl.player_id else (key[0] + 1) * 1000 + key[1])
-                    if pid in players:          # an id the metadata gives twice: one of our own
-                        pid = (key[0] + 1) * 1000000 + key[1]
-                    ctx["ids"][key[0] * 1000 + key[1]] = pid
-                    side = tracab.TEAMS[key[0]]
-                    name = (" ".join(x for x in ((pl.first_name[:1] + ".") if pl and pl.first_name
-                                                 else "", pl.last_name if pl else "") if x)
-                            if pl else "") or f"#{key[1]}"
-                    players[pid] = {"id": pid, "side": side, "number": key[1], "name": name,
-                                    "position": ""}
-                # a team short of 11: the slots of its players gone off, not drawn (a red card),
-                # else of stand-ins no one sees
-                slots = []
-                for team, mine in ((1, home), (0, away)):
-                    ids = [ctx["ids"][int(s.team[k]) * 1000 + int(s.jersey[k])] for k in mine]
-                    gone = [pid for pid in last_lineup.get(team, []) if pid not in ids]
-                    while len(ids) + len(gone) < TEAM_SIZE:
-                        ghost = -(team + 1) * 100 - len(gone)
-                        players.setdefault(ghost, {"id": ghost, "side": tracab.TEAMS[team],
-                                                   "number": "", "name": "", "position": ""})
-                        gone.append(ghost)
-                    slots += [(k, pid) for k, pid in zip(mine, ids)]
-                    slots += [(None, pid) for pid in gone[:TEAM_SIZE - len(ids)]]
-                    last_lineup[team] = ids + gone[:TEAM_SIZE - len(ids)]
-                for jersey in OFFICIALS:
-                    at = np.flatnonzero((s.team == 3) & (s.jersey == jersey))
-                    slots.append((int(at[0]) if len(at) else None, 3000 + jersey))
-                # each side's keeper: the kits file's, else the deepest player of the first window
-                for team, side in ((1, "home"), (0, "away")):
-                    if team in keepers:
-                        continue
-                    given = kits["keepers"].get(side)
-                    mine = [k for k in cols if s.team[k] == team]
-                    if given is not None:
-                        keepers[team] = int(given)
-                    else:
-                        depth = [np.nanmedian(np.abs(s.points[r0:r1, k, tracab.PART_NAMES.index(
-                            "pelvis"), 0])) for k in mine]
-                        keepers[team] = int(s.jersey[mine[int(np.argmax(depth))]])
-                ends = r1 >= len(s.frame) or (r1 < len(s.frame) and (here[r1] != here[r1 - 1])
-                                              .any()) or c1 >= b
-                m, blob = window(ctx, s, slots, len(metas), period, int(s.frame[r0]),
-                                 slice(r0, r1), bool(ends))
-                metas.append(m)
-                blobs.append(blob if inline else None)
-                if not inline:
-                    (folder / f"w_{m['number']:03d}.bin").write_bytes(blob)
-                print(f"window {len(metas) - 1}: frames {m['f0']}-{m['f0'] + m['frames'] - 1}, "
-                      f"{len(blob) / 1e6:.1f} MB", file=sys.stderr)
-            if not inline:
-                book["chunks"][chunk] = {
-                    "metas": json.loads(json.dumps(metas[first_window:])),
-                    "skipped": skipped - skipped_before,
-                    # a copy as it stands after this minute, not the dicts the next ones change
-                    "state": json.loads(json.dumps({
-                        "players": players, "ids": ctx["ids"], "keepers": keepers,
-                        "lineup": last_lineup,
-                        "proportions": {k: v.tolist() for k, v in ctx["proportions"].items()},
-                        "ground": ctx["ground"]}))}
-                save_json(book_path, book)
-    if reused:
-        print(f"{reused} windows read back from {book_path}", file=sys.stderr)
-    if not metas:
-        raise SystemExit("no frames with 11 a side in the range")
-    if skipped:
-        print(f"{skipped} frames left out: not 11 a side on the pitch", file=sys.stderr)
-    for (team, jersey), pid in ((divmod(k, 1000), v) for k, v in ctx["ids"].items()):
-        if team in (0, 1) and keepers.get(team) == jersey:
-            players[pid]["position"] = "GK"
-
-    t = 0.0
-    bounds_by_period: dict[int, list[float]] = {}
-    for m, blob in zip(metas, blobs):
-        m["t0"], m["dur"] = round(t, 2), (m["end"] - m["f0"]) / fps
-        if inline:
-            m["file"], m["inline"] = None, base64.b64encode(blob).decode()
+        book = folder / "layout.json"
+        old = json.loads(book.read_text(encoding="utf-8")) if book.is_file() else None
+        if old and old.get("signature") == sign:
+            lay = old["layout"]
         else:
-            m["file"], m["inline"] = f"{folder.name}/w_{m['number']:03d}.bin", None
+            if any(folder.glob("w_*.bin")):
+                print("the skeletons, metadata, keepers or WINDOWS_VERSION changed: "
+                      "posing every window anew", file=sys.stderr)
+            for f in [*folder.glob("w_*.bin"), *folder.glob("w_*.part"), folder / "fits.json",
+                      folder / "cache.json"]:
+                f.unlink(missing_ok=True)
+    if lay is None:
+        t0 = time.perf_counter()
+        lay = layout(args.parquet, spans, WINDOW_S * fps, info, kits)
+        print(f"laid out {len(lay['windows'])} windows in {time.perf_counter() - t0:.0f} s",
+              file=sys.stderr)
+        if folder is not None:
+            save_json(folder / "layout.json", {"signature": sign, "layout": lay})
+    if not lay["windows"]:
+        raise SystemExit("no frames with 11 a side in the range")
+    if lay["skipped"]:
+        print(f"{lay['skipped']} frames left out: not 11 a side on the pitch", file=sys.stderr)
+    match = Match(args.parquet, folder, ctx, lay, sign)
+
+    metas, t = [], 0.0
+    bounds_by_period: dict[int, list[float]] = {}
+    for w in lay["windows"]:
+        f, k = w["frames"], w["number"]
+        end = w["f0"] + f - 1 if w["ends"] else w["f0"] + f
+        m = {"number": k, "period": w["period"], "f0": w["f0"], "frames": f, "pose_frames": f,
+             "offset": 0.0, "clock0": ctx["clock0"](w["period"], w["f0"]),
+             "players": [pid for _, pid in w["slots"]], "end": end,
+             "build": [w["f0"], w["f0"] + f - 1], "t0": round(t, 2), "dur": (end - w["f0"]) / fps}
+        if inline:
+            m["file"], m["inline"] = None, base64.b64encode(match.make(k)).decode()
+        else:
+            m["file"], m["inline"] = f"{folder.name}/w_{k:03d}.bin", None
+        metas.append(m)
         lo_hi = bounds_by_period.setdefault(m["period"], [m["t0"], m["t0"]])
         lo_hi[1] = round(t + m["dur"], 2)
         t += m["dur"]
@@ -838,15 +989,24 @@ def main() -> None:
                       "away": away, "date": date or "2000-01-01", "competition": "TRACAB",
                       "pitch": [length, width], "fps": fps, "pose_fps": fps},
             "kits": sheet, **{k: tpl[k] for k in KEEP},
-            "players": list(players.values()),
+            "players": lay["players"],
             "windows": metas,
             "periods": [{"period": k, "t0": v[0], "t1": v[1]} for k, v in bounds_by_period.items()],
             "bands": [], "score0": [0, 0], "marks": [], "panel": [], "presets": [],
             "kit_marks": {"home": sheet["home"]["shirt"], "away": sheet["away"]["shirt"]}}
     write_page(args.out, data)
-    total = (sum(len(b) for b in blobs) if inline else
-             sum((folder / f"w_{m['number']:03d}.bin").stat().st_size for m in metas))
-    print(f"{args.out}: {len(metas)} windows, {t / 60:.1f} min of play, {total / 1e6:.1f} MB of "
+    if args.live and folder is not None:
+        return serve_live(match, args.out, args.port)
+    n = len(metas)
+    if folder is not None:
+        have = sum(match.built(k) for k in range(n))
+        if have:
+            print(f"{have} of {n} windows already posed, in {folder}", file=sys.stderr)
+        for k in range(n):
+            match.ensure(k)
+    total = (sum(len(m["inline"]) * 3 // 4 for m in metas) if inline else
+             sum(match.file(k).stat().st_size for k in range(n)))
+    print(f"{args.out}: {n} windows, {t / 60:.1f} min of play, {total / 1e6:.1f} MB of "
           f"windows{' inline' if inline else f' in {folder}'}; "
           f"{time.perf_counter() - t_start:.0f} s", file=sys.stderr)
 

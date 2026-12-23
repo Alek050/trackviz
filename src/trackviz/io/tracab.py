@@ -242,6 +242,10 @@ def read_skeletons(path: Path, first: int | None = None, last: int | None = None
     if len(np.unique(frame)) != len(frame):
         raise ValueError(f"{path}: frame numbers repeat")
     n = len(frame)
+    if n == 0:
+        return Skeletons(frame=frame, team=np.empty(0, np.int64), jersey=np.empty(0, np.int64),
+                         points=np.empty((0, 0, len(PARTS), 3), np.float32),
+                         ball=np.empty((0, 3), np.float32), fps=None)
 
     ball = np.full((n, 3), np.nan, dtype=np.float32)
     has_ball = table["ball_exists"].to_numpy(zero_copy_only=False).astype(bool)

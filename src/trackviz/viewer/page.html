@@ -368,6 +368,7 @@
     <label class="switch"><input type="checkbox" id="numbers"> Player names</label>
     <label class="switch"><input type="checkbox" id="labels" checked> Words on the pitch</label>
     <label class="switch"><input type="checkbox" id="estimated"> Ring estimated players</label>
+    <label class="switch" hidden><input type="checkbox" id="officials" checked> Officials</label>
     <section>
       <h2>Clips</h2>
       <p class="pads">From <input type="number" id="pad-before" min="0" max="30" step="1" aria-label="Seconds before the play"> s before to <input type="number" id="pad-after" min="0" max="30" step="1" aria-label="Seconds after the play"> s after</p>
@@ -446,7 +447,8 @@ import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 const D = JSON.parse(document.getElementById("replay-data").textContent);
 const bytes = (b64) => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 const f32 = (b) => new Float32Array(bytes(b)), u8 = (b) => new Uint8Array(bytes(b));
-const A = D.avatar, RIG = A.rig, N = 22, J = RIG.names.length, PARENT = RIG.parent;
+// the bodies on the pitch: the slots a window seats, 22 players and any officials the data has
+const A = D.avatar, RIG = A.rig, N = D.windows[0].players.length, J = RIG.names.length, PARENT = RIG.parent;
 const S = RIG.slots.length + RIG.twist_slots, K = A.components;   // a body's slots and correctives
 const FPS = D.match.fps, PFPS = D.match.pose_fps;
 const [L, W] = D.match.pitch;
@@ -501,10 +503,10 @@ async function openWindow(meta) {
   }
   for (const { outputs } of head.extra.layers ?? []) for (const o of outputs) o.frames = o.frames.map((p) => (blank(o, p, arr) ? null : p));
   return { meta: { ...meta, ...head.meta }, rot, shift: Float32Array.from(arr.shift, (v) => v / 1e4), meas: arr.measured,
-    corr: arr.correctives, xy: arr.xy, speed: arr.speed, ball: arr.ball, extent: arr.extent, arrays: arr, layers: [], ...head.extra };
+    corr: arr.correctives, present: arr.present ?? null, xy: arr.xy, speed: arr.speed, ball: arr.ball, extent: arr.extent, arrays: arr, layers: [], ...head.extra };
 }
 /* The window on screen, and what the page derives from it (setWindow). */
-let WIN = null, T = 0, P = 0, OFFSET = 0, DURATION = 0, XY, ROT, SHIFT, MEAS, CORR, CSCALE, BALL, SPEED, EXTENT, OFF, EVENTS = [], GOALS = [], PLAYERS = [];
+let WIN = null, T = 0, P = 0, OFFSET = 0, DURATION = 0, PRESENT = null, XY, ROT, SHIFT, MEAS, CORR, CSCALE, BALL, SPEED, EXTENT, OFF, EVENTS = [], GOALS = [], PLAYERS = [];
 const css = getComputedStyle(document.documentElement);
 const token = (name) => css.getPropertyValue(`--${name}`).trim();
 
@@ -1154,7 +1156,8 @@ const CLOTH = (() => {
   return texture(c, { srgb: false });
 })();
 const RIM = { value: 0 };            // how bright each body's edge is lit in his shirt's colour, on the black pitch
-const kitOf = (p) => (p.position === "GK" ? D.kits.keepers[p.side] : D.kits[p.side]);
+const kitOf = (p) => (p.side === "officials" ? D.kits.officials
+  : p.position === "GK" ? D.kits.keepers[p.side] : D.kits[p.side]);
 function kitMaterial(kit, number, name) {
   if (!KIT_TEXTURES.has(kit)) KIT_TEXTURES.set(kit, kitTexture(kit));
   const named = nameMark(shirtName(name));
@@ -1166,7 +1169,7 @@ function kitMaterial(kit, number, name) {
     sheenColorMap: surface.sheen });
   const digits = String(number).split("").map(Number);
   m.userData.uniforms = {
-    uGlyphs: { value: GLYPHS }, uDigits: { value: new THREE.Vector3(digits.length, digits[0], digits[1] ?? 0) },
+    uGlyphs: { value: GLYPHS }, uDigits: { value: new THREE.Vector3(digits.length, digits[0] ?? 0, digits[1] ?? 0) },
     uNumberFeel: { value: new THREE.Vector2(...A.number_surface) }, uName: { value: named.texture }, uNameBox: { value: named.box },
     uNumber: { value: new THREE.Color(kit.number) }, uBack: { value: new THREE.Vector3(...A.numbers.back) },
     uChest: { value: new THREE.Vector3(...A.numbers.chest) }, uEstimated: { value: 0 }, uGlow: { value: 0 },
@@ -1232,6 +1235,9 @@ const PROXY = new THREE.CylinderGeometry(0.38, 0.38, 1.95, 8).rotateX(Math.PI / 
 const PROXY_MAT = new THREE.MeshBasicMaterial({ visible: false });
 /* The optional mark around a body with no pose: a dashed ring, since dashed means not measured. */
 const estimatedBox = document.getElementById("estimated");
+// the officials, drawn when the data has them and the switch is on
+const officialsBox = document.getElementById("officials");
+officialsBox.closest("label").hidden = !D.players.some((p) => p.side === "officials");
 const RING = new THREE.RingGeometry(0.46, 0.53, 72);
 const RING_MAT = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { uColor: { value: new THREE.Color(token("g200")) } },
@@ -1265,6 +1271,42 @@ const players = Array.from({ length: N }, (_, n) => {
     feet: [0, 1].map(() => [new THREE.Vector3(), new THREE.Vector3()]),     // each boot's ankle and toes
   };
 });
+/* An assistant referee's flag, in the right hand and along the lower arm past it: a pole and a
+   chequered cloth at its end. The data says nothing of the flag, so it is never raised but as the
+   arm raises it. */
+const FLAG_POLE_M = 0.5, FLAG_CLOTH_M = [0.36, 0.28];
+const FLAG_CLOTH = (() => {
+  const c = canvas(64, 48), g = c.getContext("2d");
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? "#f5d31a" : "#e02b20"; g.fillRect(i * 16, j * 16, 16, 16); }
+  return texture(c);
+})();
+function flagOf(me) {
+  if (!me.flag) {
+    const flag = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, FLAG_POLE_M, 8).translate(0, FLAG_POLE_M / 2, 0),
+      new THREE.MeshStandardMaterial({ color: "#d8d8d8", roughness: 0.4, metalness: 0.3 }));
+    const cloth = new THREE.Mesh(new THREE.PlaneGeometry(...FLAG_CLOTH_M).translate(FLAG_CLOTH_M[0] / 2, FLAG_POLE_M - FLAG_CLOTH_M[1] / 2, 0),
+      new THREE.MeshStandardMaterial({ map: FLAG_CLOTH, roughness: 0.8, side: THREE.DoubleSide }));
+    pole.castShadow = cloth.castShadow = true;
+    flag.add(pole, cloth);
+    pitch.add(flag);
+    me.flag = flag;
+  }
+  return me.flag;
+}
+const FLAG_UP = new THREE.Vector3(0, 1, 0), flagDir = new THREE.Vector3();
+function placeFlag(me, shown) {
+  const carries = me.p.position === "AR";
+  if (!carries && !me.flag) return;
+  const flag = flagOf(me);
+  flag.visible = carries && shown && !BOARD.on;
+  if (!flag.visible) return;
+  const wrist = me.bones[BONE.r_wrist].position;
+  flagDir.subVectors(wrist, me.bones[BONE.r_lowarm].position).normalize();
+  flag.position.copy(wrist).addScaledVector(flagDir, 0.07);
+  flag.quaternion.setFromUnitVectors(FLAG_UP, flagDir);
+}
+
 /* Seat a window's players: a slot whose player changes takes his material and starts from his
    own measured state, not the last player's. */
 function seat(ids) {
@@ -2533,15 +2575,17 @@ legendEl.addEventListener("keydown", (ev) => { if (ev.code === "Enter" || ev.cod
 /* ── picking: hover names a player, a press follows them (followPlayer) ── */
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
 const proxies = players.map((p) => p.proxy);
+const shownAt = (n, pf) => (!PRESENT || PRESENT[Math.round(pf) * N + n] > 0)
+  && (PLAYERS[n]?.side !== "officials" || officialsBox.checked);
 function pick(ev) {
   const r = renderer.domElement.getBoundingClientRect();
   pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
   if (BOARD.on) {                      // on the board, the token under the pointer, the top one first
     const at = turfPoint(ev);
-    return at ? players.findLastIndex((p) => Math.hypot(p.xy[0] - at[0], p.xy[1] - at[1]) <= TOKEN_R * 1.1) : -1;
+    return at ? players.findLastIndex((p) => p.on !== false && Math.hypot(p.xy[0] - at[0], p.xy[1] - at[1]) <= TOKEN_R * 1.1) : -1;
   }
-  const hit = raycaster.intersectObjects(proxies, false)[0];
+  const hit = raycaster.intersectObjects(proxies.filter((x) => x.visible), false)[0];
   return hit ? hit.object.userData.slot : -1;
 }
 renderer.domElement.addEventListener("pointermove", (ev) => {
@@ -2773,6 +2817,7 @@ function setWindow(w) {
   const prev = WIN, carry = prev && prev.meta.end === w.meta.f0 ? ROLL.at(-1) : new THREE.Quaternion();
   const keep = PLAYERS[selected]?.id;
   WIN = w; T = w.meta.frames; P = w.meta.pose_frames; OFFSET = w.meta.offset; DURATION = w.meta.dur;
+  PRESENT = w.present;
   XY = w.xy; ROT = w.rot; SHIFT = w.shift; MEAS = w.meas; CORR = w.corr; CSCALE = w.meta.corrective_scale; BALL = w.ball; SPEED = w.speed; EXTENT = w.extent;
   SUMMED.fill(-1);
   w.meta.proportions.forEach((prop, n) => proportion(n, prop));
@@ -3607,8 +3652,15 @@ function frame(dt) {
     const glow = n === hovered || (n === selected && active.has("vision")) ? 0.9 : carrierGlow(n, f) * 0.7;
     me.glow += (glow - me.glow) * (1 - Math.exp(-dt * 8));
     me.material.userData.uniforms.uGlow.value = me.glow;
-    me.mesh.visible = PICTURE.bodies > 0 && !BOARD.on && !(cam === "eyes" && n === selected);
-    if (BOARD.on) setToken(n, f, !!moved);
+    // a body the data does not have on this frame (an official not tracked, a player sent off and
+    // gone), or an official with the officials switched off, is not drawn
+    const on = shownAt(n, pf);
+    me.on = on;
+    me.mesh.visible = on && PICTURE.bodies > 0 && !BOARD.on && !(cam === "eyes" && n === selected);
+    me.proxy.visible = on;
+    if (!on) { me.ring.visible = false; shade.geometry.attributes.fade.array[2 * n] = shade.geometry.attributes.fade.array[2 * n + 1] = 0; }
+    placeFlag(me, on && PICTURE.bodies > 0);
+    if (BOARD.on) { setToken(n, f, !!moved); for (const m of [tokens[n].face, tokens[n].carrier, tokens[n].moved]) m.visible &&= on; }
   }
   shade.instanceMatrix.needsUpdate = shade.geometry.attributes.fade.needsUpdate = true;
   ballAt(pf, bp);
@@ -3903,6 +3955,15 @@ window.replay = {
   feet: () => players.map((me) => me.feet.map((pair) => pair.map((v) => v.toArray()))),
   vision: { material: visionMat, plane: visionPlane, renderer, inputs: visionInputs, at: visionAt },
   correctives: { glsl: CORRECTIVE, blend: BLEND, sums: SUMS, held: SUMMED, rows: CR, get codes() { return CORR; }, get scale() { return CSCALE; } },
+  // the kits painted anew, a team's or the officials' (D.kits' shape), as a kit designer previews them
+  kits: (kits) => {
+    for (const [k, v] of Object.entries(kits)) D.kits[k] = k === "keepers" ? { ...D.kits.keepers, ...v } : v;
+    KIT_TEXTURES.clear(); MATERIALS.clear(); faces.clear();
+    for (const me of players) me.p = null;
+    seat(WIN.meta.players);
+    document.getElementById("home-kit").style.background = D.kits.home.shirt;
+    document.getElementById("away-kit").style.background = D.kits.away.shirt;
+  },
   view: (pos, tgt, fov = 30) => { setCam("free"); camera.position.copy(W3(...pos)); controls.target.copy(W3(...tgt)); camera.fov = fov; camera.updateProjectionMatrix(); },
   // the window's layers drawn by output type: their rows, switching one, and what each output draws
   turf: { get rows() { return WIN.layers; }, on: toggleLayer, get active() { return [...active]; }, get lead() { return lead; },

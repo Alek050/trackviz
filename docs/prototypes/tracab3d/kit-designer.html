@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit designer</title>
+<!-- The kits for a TRACAB match on trackviz's viewer: each team's and keeper's, and the officials',
+     painted live on a page viewer.py wrote, and saved as the kits.json viewer.py reads (--kits).
+     Served beside that page (python -m http.server in this folder), as a browser lets a page reach
+     into another only from the same server: kit-designer.html?page=tracab-viewer.html -->
+<style>
+  :root { color-scheme: dark; --bg: #0f1311; --panel: #171c19; --line: #2a312d; --text: #e8ece9;
+          --muted: #9aa49e; --accent: #3ee07a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: grid; grid-template-columns: 330px 1fr; background: var(--bg);
+         color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+  aside { overflow-y: auto; padding: 16px; background: var(--panel); border-right: 1px solid var(--line); }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 14px; font-size: 13px; }
+  details { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 9px 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  summary .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0006; }
+  .group { padding: 4px 12px 10px; }
+  .group h3 { margin: 10px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  label.row { display: grid; grid-template-columns: 1fr 44px 74px; align-items: center; gap: 8px; padding: 3px 0; }
+  input[type=color] { width: 44px; height: 26px; border: 1px solid var(--line); border-radius: 4px; padding: 0; background: none; }
+  input[type=text], input[type=number] { width: 74px; background: #0c0f0d; color: var(--text); border: 1px solid var(--line);
+         border-radius: 4px; padding: 3px 6px; font: 12px ui-monospace, monospace; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  button { background: #222a25; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+           font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #062b13; border-color: var(--accent); font-weight: 600; }
+  .note { color: var(--muted); font-size: 12px; }
+  main { position: relative; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  #status[hidden] { display: none; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Kit designer</h1>
+  <p class="lead">Colours apply to the match on the right as you pick them. Save the kits and build the match
+    with <code>--kits kits.json</code>.</p>
+  <div class="buttons" id="look">
+    <button data-look="home">Home player</button><button data-look="home-gk">Home keeper</button>
+    <button data-look="away">Away player</button><button data-look="away-gk">Away keeper</button>
+    <button data-look="officials">Referee</button>
+  </div>
+  <div id="form"></div>
+  <div class="buttons">
+    <button class="primary" id="save">Save kits.json</button>
+    <button id="load">Open kits.json…</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <p class="note">The viewer paints one shirt colour; trims are the collar, the cuffs and the bands of the
+    shorts and socks. A keeper is the deepest player of their team unless their number is given here.</p>
+</aside>
+<main>
+  <iframe id="viewer" title="The match"></iframe>
+  <div id="status">Loading the match…</div>
+</main>
+<script>
+// The kits, in the fields of viewer.py's --kits file (build.py's KITS): a team's outfield kit, its
+// keeper's, and the officials'.
+const FIELDS = [["shirt", "Shirt"], ["trim", "Trim"], ["shorts", "Shorts"], ["socks", "Socks"],
+                ["boots", "Boots"], ["print", "Number"]];
+const KEEPER_FIELDS = [...FIELDS, ["gloves", "Gloves"]];
+const GROUPS = [
+  { key: "home", title: "Home", keeper: true }, { key: "away", title: "Away", keeper: true },
+  { key: "officials", title: "Officials", keeper: false },
+];
+const DEFAULT = {
+  home: { shirt: "#c8102e", trim: "#ffffff", shorts: "#ffffff", socks: "#c8102e", boots: "#1b1b1b", print: "#ffffff",
+          keeper: { shirt: "#2bb673", trim: "#0d2b1c", shorts: "#1f7a4d", socks: "#2bb673", boots: "#1b1b1b",
+                    print: "#0d2b1c", gloves: "#f4f4f4" }, number: "" },
+  away: { shirt: "#1e4fd8", trim: "#ffffff", shorts: "#14245c", socks: "#1e4fd8", boots: "#f2f2f2", print: "#ffffff",
+          keeper: { shirt: "#f6d80f", trim: "#1b1b1b", shorts: "#1b1b1b", socks: "#f6d80f", boots: "#1b1b1b",
+                    print: "#1b1b1b", gloves: "#ff6a13" }, number: "" },
+  officials: { shirt: "#2a2a2a", trim: "#d9d9d9", shorts: "#1b1b1b", socks: "#1b1b1b", boots: "#1b1b1b", print: "#d9d9d9" },
+};
+let state = structuredClone(DEFAULT);
+
+const HEX = /^#[0-9a-f]{6}$/i;
+function colourRow(get, set, label) {
+  const row = document.createElement("label"), name = document.createElement("span"),
+        pick = document.createElement("input"), text = document.createElement("input");
+  row.className = "row"; name.textContent = label;
+  pick.type = "color"; text.type = "text"; text.spellcheck = false;
+  pick.value = text.value = get();
+  pick.oninput = () => { text.value = pick.value; set(pick.value); };
+  text.onchange = () => { const v = text.value.trim(); if (HEX.test(v)) { pick.value = v.toLowerCase(); set(v.toLowerCase()); } else text.value = get(); };
+  row.append(name, pick, text);
+  return row;
+}
+function buildForm() {
+  const form = document.getElementById("form");
+  form.replaceChildren();
+  for (const g of GROUPS) {
+    const box = document.createElement("details"), sum = document.createElement("summary"),
+          sw = document.createElement("span"), body = document.createElement("div");
+    box.open = g.key !== "officials";
+    sw.className = "swatch"; sw.style.background = state[g.key].shirt;
+    sum.append(sw, g.title); body.className = "group";
+    const kit = state[g.key];
+    for (const [f, label] of FIELDS) body.append(colourRow(() => kit[f], (v) => { kit[f] = v; if (f === "shirt") sw.style.background = v; changed(); }, label));
+    if (g.keeper) {
+      const h = document.createElement("h3"); h.textContent = "Goalkeeper"; body.append(h);
+      for (const [f, label] of KEEPER_FIELDS) body.append(colourRow(() => kit.keeper[f], (v) => { kit.keeper[f] = v; changed(); }, label));
+      const row = document.createElement("label"), name = document.createElement("span"), num = document.createElement("input");
+      row.className = "row"; name.textContent = "Keeper's number"; num.type = "number"; num.min = 0; num.max = 99;
+      num.placeholder = "auto"; num.value = kit.number; num.style.gridColumn = "2 / 4";
+      num.onchange = () => { kit.number = num.value; };
+      row.append(name, num); body.append(row);
+    }
+    box.append(sum, body); form.append(box);
+  }
+}
+
+// ── the viewer beside it ──
+const frame = document.getElementById("viewer"), status = document.getElementById("status");
+const page = new URLSearchParams(location.search).get("page") || "tracab-viewer.html";
+frame.src = page;
+let replay = null;
+const viewerKit = (k, keeper) => ({ shirt: k.shirt, shorts: k.shorts, socks: k.socks, boots: k.boots, number: k.print,
+  trim: k.trim, source: "the kit designer", gloves: keeper ? k.gloves : null, palm: keeper ? k.gloves : null,
+  strap: keeper ? k.shorts : null });
+function paint() {
+  if (!replay) return;
+  replay.kits({ home: viewerKit(state.home, false), away: viewerKit(state.away, false),
+                keepers: { home: viewerKit(state.home.keeper, true), away: viewerKit(state.away.keeper, true) },
+                officials: viewerKit(state.officials, false) });
+}
+let pending = 0;
+function changed() { cancelAnimationFrame(pending); pending = requestAnimationFrame(paint); }
+function fromViewer(D) {     // the page's own kits as the starting point, so the designer opens on them
+  const back = (k) => ({ shirt: k.shirt, trim: k.trim, shorts: k.shorts, socks: k.socks, boots: k.boots, print: k.number,
+                         ...(k.gloves ? { gloves: k.gloves } : {}) });
+  for (const side of ["home", "away"]) {
+    Object.assign(state[side], back(D.kits[side]));
+    Object.assign(state[side].keeper, back(D.kits.keepers[side]));
+  }
+  if (D.kits.officials) Object.assign(state.officials, back(D.kits.officials));
+  GROUPS[0].title = D.match.home; GROUPS[1].title = D.match.away;
+  buildForm();
+}
+frame.addEventListener("load", () => {
+  let tries = 0;
+  const wait = setInterval(() => {
+    let r = null;
+    try { r = frame.contentWindow.replay; } catch {
+      clearInterval(wait);
+      status.textContent = "The match page must come from the same server: run python -m http.server in this folder.";
+      return;
+    }
+    if (r) { clearInterval(wait); replay = r; status.hidden = true; r.setPlaying(false); fromViewer(r.D); return; }
+    if (++tries > 600) { clearInterval(wait); status.textContent = `No match at ${page}: build one with viewer.py, or give ?page=`; }
+  }, 100);
+});
+
+// a player of the kind asked for, close up and from behind, so the number shows
+document.getElementById("look").addEventListener("click", (ev) => {
+  const want = ev.target.closest("button")?.dataset.look;
+  if (!want || !replay) return;
+  const [side, gk] = want.split("-");
+  const n = replay.players.findIndex((me) => me.p && me.p.side === side && me.on !== false
+    && (side === "officials" ? me.p.position === "REF" : (me.p.position === "GK") === !!gk));
+  if (n < 0) return;
+  const me = replay.players[n], h = me.head, b = me.bones;
+  const hipL = b[replay.D.avatar.rig.names.indexOf("l_upleg")].position, hipR = b[replay.D.avatar.rig.names.indexOf("r_upleg")].position;
+  // facing: the hips' left to right turned a quarter, on the pitch (z up); the camera stands behind
+  const lx = hipL.x - hipR.x, ly = hipL.y - hipR.y, len = Math.hypot(lx, ly) || 1, fx = ly / len, fy = -lx / len;
+  replay.view([h.x - fx * 3.2 + fy * 1.2, h.y - fy * 3.2 - fx * 1.2, 1.6], [h.x, h.y, 1.1], 32);
+});
+
+// ── saved and opened as viewer.py's kits file ──
+function asFile() {
+  const team = (k) => ({ shirt: { pattern: "solid", colours: [k.shirt], sleeves: null }, trim: k.trim, shorts: k.shorts,
+                         socks: k.socks, boots: k.boots, print: k.print });
+  const keepers = {};
+  for (const side of ["home", "away"]) if (String(state[side].number).trim() !== "") keepers[side] = Number(state[side].number);
+  return {
+    _note: "Kits for viewer.py --kits, from the kit designer.",
+    home: { ...team(state.home), keeper: { ...team(state.home.keeper), gloves: state.home.keeper.gloves } },
+    away: { ...team(state.away), keeper: { ...team(state.away.keeper), gloves: state.away.keeper.gloves } },
+    officials: team(state.officials), keepers,
+  };
+}
+function fromFile(json) {
+  const read = (into, k) => {
+    if (!k) return;
+    if (k.shirt?.colours?.length) into.shirt = k.shirt.colours.at(-1);
+    into.trim = k.trim ?? k.shirt?.sleeves ?? k.print ?? into.trim;
+    for (const f of ["shorts", "socks", "boots", "print", "gloves"]) if (HEX.test(k[f] ?? "")) into[f] = k[f];
+  };
+  for (const side of ["home", "away"]) {
+    read(state[side], json[side]); read(state[side].keeper, json[side]?.keeper);
+    state[side].number = json.keepers?.[side] ?? "";
+  }
+  read(state.officials, json.officials);
+  buildForm(); paint();
+}
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(asFile(), null, 2)], { type: "application/json" }));
+  a.download = "kits.json"; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById("load").onclick = () => document.getElementById("file").click();
+document.getElementById("file").onchange = async (ev) => {
+  const f = ev.target.files[0];
+  if (f) fromFile(JSON.parse(await f.text()));
+  ev.target.value = "";
+};
+buildForm();
+</script>
+</body>
+</html>

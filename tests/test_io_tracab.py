@@ -83,6 +83,11 @@ def test_a_window_reads_only_its_frames(match_file):
     assert list(s.frame) == [101, 102, 103] and s.points.shape[0] == 3
 
 
+def test_a_window_past_the_file_is_empty(match_file):
+    s = tracab.read_skeletons(match_file, first=10_000, last=10_100)
+    assert len(s.frame) == 0 and s.points.shape == (0, 0, 21, 3) and s.ball.shape == (0, 3)
+
+
 def test_teams_filter_drops_the_officials(match_file):
     s = tracab.read_skeletons(match_file, teams=(1, 0))
     assert list(s.team) == [1, 0]

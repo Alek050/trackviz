@@ -52,4 +52,5 @@ docs/prototypes/**/*.npz
 docs/prototypes/**/*.html
 !docs/prototypes/**/page.html
 !docs/prototypes/tracab3d/kits.example.json
+!docs/prototypes/tracab3d/kit-designer.html
 docs/prototypes/tracab3d/*/

@@ -20,7 +20,7 @@ A whole match keeps what it built: each minute's windows, and what the minutes a
 know (who is who, the keepers, the line-ups, each player's proportions), in cache.json beside
 them. Run again, a minute already built is read back, not built anew, so a stopped run goes on
 where it stopped. The cache holds while the skeleton file, its metadata, the frame rate, the
-keepers the kits file names and this code are the same; the kits' colours are the page's, so a
+keepers the kits file names and WINDOWS_VERSION are the same; the kits' colours are the page's, so a
 new kits file only writes the page again.
 
 The avatar the viewer dresses (mesh, rig, kit regions, gloves, corrective basis) is the same for
@@ -69,6 +69,9 @@ PAGE = Path(trackviz.viewer.__file__).with_name("page.html")
 TEMPLATE_PAGE = "gh-pages/viewer/goal.html"
 KEEP = ("avatar", "xthreat_top", "vision", "mark", "drawing", "ports", "events")
 WINDOW_S = 60                     # a window's length; the page keeps a few around the one shown
+# The windows' make: raise it with any change to how a window is posed or packed (the retarget,
+# the ground, the correctives, the arrays), so every match's cache is built again once.
+WINDOWS_VERSION = 1
 TEAM_SIZE = 11
 # the share of a player's frames whose lowest contact is lower than at a planted foot: a
 # stride's lowest moments, without the odd slip or fall
@@ -519,16 +522,16 @@ def frame_range(path: Path) -> tuple[int, int]:
 
 def signature(parquet: Path, meta_path: Path | None, fps: int, kits: dict, tpl: dict) -> str:
     """What a whole match's windows depend on: the skeleton file (its name, size and time), the
-    metadata file, the frame rate, the keepers the kits file names, the avatar's rig, and the
-    code that builds them."""
+    metadata file, the frame rate, the keepers the kits file names, the avatar's rig, and
+    WINDOWS_VERSION: not the code itself, so a change that leaves the windows as they were (the
+    kits, the page, the designer) rebuilds nothing."""
     h = hashlib.sha256()
     st = parquet.stat()
     h.update(f"{parquet.name}|{st.st_size}|{st.st_mtime_ns}|{fps}|{WINDOW_S}".encode())
     h.update(Path(meta_path).read_bytes() if meta_path else b"")
     h.update(json.dumps(kits["keepers"], sort_keys=True).encode())
     h.update(tpl["avatar"]["rest"].encode())
-    for f in (Path(__file__), HERE / "build.py", Path(tracab.__file__)):
-        h.update(f.read_bytes())
+    h.update(f"windows v{WINDOWS_VERSION}".encode())
     return h.hexdigest()
 
 

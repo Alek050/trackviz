@@ -1158,8 +1158,9 @@ const CLOTH = (() => {
   return texture(c, { srgb: false });
 })();
 /* A shirt's pattern over its two colours, in the rig's frame at rest (x the wearer's left, z up):
-   halves (the wearer's left half the first colour), stripes and hoops; sleeves past the shoulder
-   in a colour of their own, or the pattern's when the kit gives none. */
+   halves (the wearer's left half the first colour), stripes and hoops; each sleeve past the
+   shoulder in a colour of its own (sleeve_left, sleeve_right, or sleeves for both), or the
+   pattern's when the kit gives none. */
 const PATTERNS = { solid: 0, halves: 1, stripes: 2, hoops: 3 };
 const SHOULDER_X = Math.abs(REST[BONE.l_uparm].elements[12]);
 const RIM = { value: 0 };            // how bright each body's edge is lit in his shirt's colour, on the black pitch
@@ -1184,8 +1185,9 @@ function kitMaterial(kit, number, name) {
     uCloth: { value: CLOTH }, ...BLEND, uSlot: { value: 0 },
     uGloved: { value: kit.gloves ? 1 : 0 },
     uPattern: { value: PATTERNS[kit.pattern] ?? 0 }, uShirt: { value: new THREE.Color(kit.shirt) },
-    uShirt2: { value: new THREE.Color(kit.shirt2 ?? kit.shirt) }, uSleeves: { value: new THREE.Color(kit.sleeves ?? kit.shirt) },
-    uOwnSleeves: { value: kit.sleeves ? 1 : 0 }, uShoulder: { value: SHOULDER_X },
+    uShirt2: { value: new THREE.Color(kit.shirt2 ?? kit.shirt) }, uSleeves: { value: [kit.sleeve_left ?? kit.sleeves, kit.sleeve_right ?? kit.sleeves].map((c) => new THREE.Color(c ?? kit.shirt)) },
+    uOwnSleeves: { value: new THREE.Vector2((kit.sleeve_left ?? kit.sleeves) ? 1 : 0, (kit.sleeve_right ?? kit.sleeves) ? 1 : 0) },
+    uShoulder: { value: SHOULDER_X },
   };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, m.userData.uniforms);
@@ -1196,7 +1198,7 @@ function kitMaterial(kit, number, name) {
 uniform sampler2D uGlyphs; uniform vec3 uDigits; uniform vec3 uNumber; uniform vec3 uBack; uniform vec3 uChest; uniform vec2 uNumberFeel;
 uniform float uEstimated; uniform float uGlow; uniform vec3 uGlowColor; uniform float uRim; uniform vec3 uRimColor;
 uniform sampler2D uName; uniform vec4 uNameBox;
-uniform float uPattern; uniform vec3 uShirt; uniform vec3 uShirt2; uniform vec3 uSleeves; uniform float uOwnSleeves; uniform float uShoulder;
+uniform float uPattern; uniform vec3 uShirt; uniform vec3 uShirt2; uniform vec3 uSleeves[2]; uniform vec2 uOwnSleeves; uniform float uShoulder;
 // 0 for the first colour, 1 for the second, its edges softened over a pixel
 float patternAt(vec3 p) {
   if (uPattern < 1.5) { float w = fwidth(p.x); return 1.0 - smoothstep(-w, w, p.x); }
@@ -1222,10 +1224,11 @@ float digitsAt(vec2 p, vec3 box, float dir) {
 ` + s.fragmentShader
       .replace("#include <map_fragment>", `#include <map_fragment>
   float shirtCloth = texture2D(uCloth, vMapUv).g;
-  if (shirtCloth > 0.0 && (uPattern > 0.5 || uOwnSleeves > 0.5)) {
-    float sleeve = smoothstep(uShoulder - 0.01, uShoulder + 0.01, abs(vRest.x)) * uOwnSleeves;
+  if (shirtCloth > 0.0 && (uPattern > 0.5 || uOwnSleeves.x + uOwnSleeves.y > 0.5)) {
+    bool left = vRest.x > 0.0;                       // the wearer's left
+    float sleeve = smoothstep(uShoulder - 0.01, uShoulder + 0.01, abs(vRest.x)) * (left ? uOwnSleeves.x : uOwnSleeves.y);
     vec3 body = uPattern > 0.5 ? mix(uShirt, uShirt2, patternAt(vRest)) : uShirt;
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(body, uSleeves, sleeve), shirtCloth);
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(body, left ? uSleeves[0] : uSleeves[1], sleeve), shirtCloth);
   }
   float back = vRestNormal.y > 0.25 ? max(digitsAt(vRest.xz, uBack, 1.0), nameAt(vRest.xz)) : 0.0;
   float chest = vRestNormal.y < -0.25 ? digitsAt(vRest.xz, uChest, -1.0) : 0.0;

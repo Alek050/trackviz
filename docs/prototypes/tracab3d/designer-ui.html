@@ -1,0 +1,263 @@
+<!-- The kit designer's editor, written by designer.py into a viewer page with one mannequin: a
+     library of named kits, each painted on the mannequin as it is edited, and saved as a kits
+     file viewer.py reads (--kits kits.json --home "<name>" --away "<name>"). -->
+<style>
+  .head, .legend, .panel, footer.bar, #tags, #card { display: none !important; }
+  #stage { left: 360px !important; }
+  #kd { position: fixed; inset: 0 auto 0 0; width: 360px; overflow-y: auto; z-index: 50; padding: 16px;
+        background: #121614; color: #e8ece9; border-right: 1px solid #2a312d; font: 14px/1.4 system-ui, sans-serif;
+        color-scheme: dark; }
+  #kd * { box-sizing: border-box; }
+  #kd h1 { font-size: 18px; margin: 0 0 12px; }
+  #kd h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9aa49e; margin: 18px 0 6px; }
+  #kd h3 { font-size: 12px; color: #9aa49e; margin: 12px 0 2px; font-weight: 600; }
+  #kd .list { display: flex; flex-direction: column; gap: 4px; }
+  #kd .item { display: flex; align-items: center; gap: 8px; text-align: left; width: 100%; }
+  #kd .item.on { border-color: #3ee07a; background: #1d2a22; }
+  #kd .chip { width: 18px; height: 14px; border-radius: 3px; border: 1px solid #0008; flex: none; }
+  #kd .row { display: grid; grid-template-columns: 1fr 40px 80px; align-items: center; gap: 8px; padding: 3px 0; }
+  #kd .row.wide { grid-template-columns: 1fr 128px; }
+  #kd input[type=color] { width: 40px; height: 26px; border: 1px solid #2a312d; border-radius: 4px; padding: 0; background: none; }
+  #kd input[type=text], #kd input[type=number], #kd select { width: 100%; background: #0c0f0d; color: #e8ece9;
+        border: 1px solid #2a312d; border-radius: 4px; padding: 4px 6px; font: inherit; }
+  #kd input.hex { font: 12px ui-monospace, monospace; }
+  #kd .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  #kd button { background: #222a25; color: #e8ece9; border: 1px solid #2a312d; border-radius: 6px; padding: 6px 10px;
+        font: inherit; cursor: pointer; }
+  #kd button:hover { border-color: #3ee07a; }
+  #kd button.primary { background: #3ee07a; color: #062b13; border-color: #3ee07a; font-weight: 600; }
+  #kd .seg { display: inline-flex; border: 1px solid #2a312d; border-radius: 6px; overflow: hidden; }
+  #kd .seg button { border: 0; border-radius: 0; }
+  #kd .seg button.on { background: #3ee07a; color: #062b13; }
+  #kd .note { color: #9aa49e; font-size: 12px; margin: 6px 0; }
+  #kd [hidden] { display: none !important; }
+  #kd-view { position: fixed; right: 16px; bottom: 16px; z-index: 50; }
+</style>
+<div id="kd">
+  <h1>Kit designer</h1>
+  <h2>Kits</h2>
+  <div class="list" id="kd-list"></div>
+  <div class="buttons">
+    <button id="kd-new">New kit</button><button id="kd-copy">Duplicate</button><button id="kd-delete">Delete</button>
+  </div>
+  <div id="kd-editor"></div>
+  <h2>The match</h2>
+  <p class="note">The kits each side wears when viewer.py builds a match from this file.</p>
+  <div id="kd-match"></div>
+  <h2>File</h2>
+  <div class="buttons">
+    <button class="primary" id="kd-save">Save kits.json</button><button id="kd-open">Open kits.json…</button>
+    <input type="file" id="kd-file" accept=".json,application/json" hidden>
+  </div>
+  <p class="note">Your kits stay in this browser between visits. Build a match with them:<br>
+    <code>viewer.py … --kits kits.json --home "Feyenoord - Home" --away "FC Twente - Away"</code></p>
+</div>
+<div class="seg" id="kd-view">
+  <button data-view="front">Front</button><button data-view="back">Back</button><button data-view="turn" class="on">Turn</button>
+</div>
+<script>
+(() => {
+const STORE = "trackviz-kit-library";
+const HEX = /^#[0-9a-f]{6}$/i;
+const PATTERNS = [["solid", "Solid"], ["halves", "Halves"], ["stripes", "Stripes"], ["hoops", "Hoops"]];
+const plain = (shirt, rest) => ({ shirt: { pattern: "solid", colours: [shirt], sleeves: null }, ...rest });
+const NEW_TEAM = () => ({
+  ...plain("#c8102e", { trim: "#ffffff", shorts: "#ffffff", socks: "#c8102e", boots: "#1b1b1b", print: "#ffffff" }),
+  keeper: plain("#2bb673", { trim: "#0d2b1c", shorts: "#2bb673", socks: "#2bb673", boots: "#1b1b1b", print: "#0d2b1c", gloves: "#f4f4f4" }),
+});
+const NEW_OFFICIALS = () => plain("#2a2a2a", { trim: "#d9d9d9", shorts: "#1b1b1b", socks: "#1b1b1b", boots: "#1b1b1b", print: "#d9d9d9" });
+
+// the library: {kits: {name: kit}, home, away, officials}, in the kits file's own shape
+const given = JSON.parse(document.getElementById("kit-library").textContent);
+let lib;
+try { lib = JSON.parse(localStorage.getItem(STORE)) || given; } catch { lib = given; }
+if (!lib.kits || !Object.keys(lib.kits).length) lib = given;
+let current = Object.keys(lib.kits)[0], keeperView = false;
+const preview = { name: "Name", number: 10 };
+const store = () => { try { localStorage.setItem(STORE, JSON.stringify(lib)); } catch {} };
+
+// ── the mannequin ──
+let replay = null;
+const sleevesOf = (s) => (s && typeof s === "object" ? [s.left ?? null, s.right ?? null] : [s ?? null, s ?? null]);
+function viewerKit(k, keeper) {               // viewer.py's kit(): the file's fields in the viewer's
+  const c = k.shirt.colours, [left, right] = sleevesOf(k.shirt.sleeves);
+  return { shirt: c[0], shirt2: c.at(-1), pattern: k.shirt.pattern, sleeve_left: left, sleeve_right: right,
+           shorts: k.shorts, socks: k.socks, boots: k.boots, number: k.print, trim: k.trim || left || k.print,
+           source: "the kit designer", gloves: keeper ? k.gloves : null, palm: keeper ? k.gloves : null,
+           strap: keeper ? k.shorts : null };
+}
+let pending = 0;
+function paint() {
+  cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => {
+    if (!replay) return;
+    const k = lib.kits[current], team = !!k.keeper, gk = team && keeperView;
+    const me = replay.D.players[0];
+    me.position = gk ? "GK" : ""; me.name = preview.name; me.number = Number(preview.number) || 0;
+    const shown = gk ? viewerKit({ ...k, ...k.keeper }, true) : viewerKit(k, false);
+    replay.kits({ home: shown, keepers: { home: shown } });
+  });
+}
+
+// ── the camera: round the mannequin, or held at its front or back ──
+let view = "turn", angle = 0, last = performance.now();
+const AT = [0, 0, 1.05];
+function aim(a) {
+  const r = 3.4;
+  replay.view([AT[0] + r * Math.sin(a), AT[1] - r * Math.cos(a), 1.35], AT, 34);
+}
+function spin(now) {
+  if (replay && view === "turn") { angle += (now - last) / 1000 * 0.45; aim(angle); }
+  last = now;
+  requestAnimationFrame(spin);
+}
+document.getElementById("kd-view").addEventListener("click", (ev) => {
+  const v = ev.target.dataset.view;
+  if (!v || !replay) return;
+  view = v;
+  for (const b of document.querySelectorAll("#kd-view button")) b.classList.toggle("on", b.dataset.view === v);
+  if (v !== "turn") { angle = v === "front" ? 0 : Math.PI; aim(angle); }
+});
+
+// ── the editor ──
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+function colour(label, get, set) {
+  const pick = el("input", { type: "color", value: get() }), hex = el("input", { type: "text", className: "hex", value: get(), spellcheck: false });
+  pick.oninput = () => { hex.value = pick.value; set(pick.value); changed(); };
+  hex.onchange = () => { const v = hex.value.trim().toLowerCase(); if (HEX.test(v)) { pick.value = v; set(v); changed(); } else hex.value = get(); };
+  return el("label", { className: "row" }, el("span", { textContent: label }), pick, hex);
+}
+function choice(label, options, get, set) {
+  const s = el("select");
+  for (const [v, t] of options) s.append(new Option(t, v, false, get() === v));
+  s.onchange = () => { set(s.value); changed(); render(); };
+  return el("label", { className: "row wide" }, el("span", { textContent: label }), s);
+}
+function sleeve(k, side, label) {
+  const [left, right] = sleevesOf(k.shirt.sleeves), mine = side === "left" ? left : right;
+  const put = (v) => {
+    const [l, r] = sleevesOf(k.shirt.sleeves), both = side === "left" ? [v, r] : [l, v];
+    k.shirt.sleeves = both[0] === null && both[1] === null ? null : { left: both[0], right: both[1] };
+  };
+  const rows = [choice(label, [["follow", "Follow the shirt"], ["own", "Own colour"]], () => (mine ? "own" : "follow"),
+                       (v) => put(v === "own" ? (mine ?? k.shirt.colours[0]) : null))];
+  if (mine) rows.push(colour("", () => mine, put));
+  return rows;
+}
+function shirtRows(k, keeper) {
+  const s = k.shirt, out = [];
+  out.push(colour(s.pattern === "halves" ? "Left half" : "Shirt", () => s.colours[0], (v) => { s.colours[0] = v; }));
+  out.push(choice("Pattern", PATTERNS, () => s.pattern, (v) => {
+    s.pattern = v; s.colours = v === "solid" ? [s.colours[0]] : [s.colours[0], s.colours[1] ?? "#ffffff"];
+  }));
+  if (s.pattern !== "solid") {
+    out.push(colour(s.pattern === "halves" ? "Right half" : "2nd colour", () => s.colours[1], (v) => { s.colours[1] = v; }));
+  }
+  out.push(...sleeve(k, "left", "Left sleeve"), ...sleeve(k, "right", "Right sleeve"));
+  for (const [f, label] of [["trim", "Collar & cuffs"], ["shorts", "Shorts"], ["socks", "Socks"], ["boots", "Boots"], ["print", "Name & number"]])
+    out.push(colour(label, () => k[f] ?? k.print, (v) => { k[f] = v; }));
+  if (keeper) out.push(colour("Gloves", () => k.gloves ?? "#f4f4f4", (v) => { k.gloves = v; }));
+  return out;
+}
+function render() {
+  const list = document.getElementById("kd-list");
+  list.replaceChildren(...Object.entries(lib.kits).map(([name, k]) => {
+    const b = el("button", { className: "item" + (name === current ? " on" : "") },
+      el("span", { className: "chip", style: `background:${k.shirt.pattern === "solid" ? k.shirt.colours[0]
+        : `linear-gradient(${k.shirt.pattern === "hoops" ? "180deg" : "90deg"}, ${k.shirt.colours[0]} 50%, ${k.shirt.colours[1]} 50%)`}` }),
+      el("span", { textContent: name }));
+    b.onclick = () => { current = name; render(); paint(); };
+    return b;
+  }));
+  const k = lib.kits[current], ed = document.getElementById("kd-editor"), team = !!k.keeper;
+  const name = el("input", { type: "text", value: current });
+  name.onchange = () => rename(name.value.trim());
+  const kind = el("select");
+  kind.append(new Option("Team", "team", false, team), new Option("Officials", "officials", false, !team));
+  kind.onchange = () => {
+    if (kind.value === "team") k.keeper = NEW_TEAM().keeper; else { delete k.keeper; keeperView = false; }
+    changed(); render();
+  };
+  const parts = [el("h2", { textContent: "This kit" }),
+    el("label", { className: "row wide" }, el("span", { textContent: "Name" }), name),
+    el("label", { className: "row wide" }, el("span", { textContent: "Kind" }), kind)];
+  if (team) {
+    const seg = el("div", { className: "seg" });
+    for (const [v, t] of [[false, "Outfield"], [true, "Goalkeeper"]]) {
+      const b = el("button", { textContent: t, className: keeperView === v ? "on" : "" });
+      b.onclick = () => { keeperView = v; render(); paint(); };
+      seg.append(b);
+    }
+    parts.push(el("div", { className: "buttons" }, seg));
+  }
+  parts.push(el("h3", { textContent: team && keeperView ? "Goalkeeper" : team ? "Outfield" : "Officials" }));
+  parts.push(...shirtRows(team && keeperView ? k.keeper : k, team && keeperView));
+  const pname = el("input", { type: "text", value: preview.name }), pnum = el("input", { type: "number", min: 0, max: 99, value: preview.number });
+  pname.oninput = () => { preview.name = pname.value; paint(); };
+  pnum.oninput = () => { preview.number = pnum.value; paint(); };
+  parts.push(el("h3", { textContent: "On the mannequin" }),
+    el("label", { className: "row wide" }, el("span", { textContent: "Name" }), pname),
+    el("label", { className: "row wide" }, el("span", { textContent: "Number" }), pnum));
+  ed.replaceChildren(...parts);
+
+  const names = Object.keys(lib.kits), teams = names.filter((n) => lib.kits[n].keeper), refs = names.filter((n) => !lib.kits[n].keeper);
+  const match = document.getElementById("kd-match");
+  match.replaceChildren(...[["home", "Home", teams], ["away", "Away", teams], ["officials", "Officials", refs]].map(([side, label, pool]) =>
+    choice(label, [["", "—"], ...pool.map((n) => [n, n])], () => lib[side] ?? "", (v) => { lib[side] = v || undefined; })));
+}
+function changed() { store(); paint(); }
+function unique(base) {
+  let name = base, i = 2;
+  while (lib.kits[name]) name = `${base} ${i++}`;
+  return name;
+}
+function rename(to) {
+  if (!to || to === current || lib.kits[to]) { render(); return; }
+  lib.kits = Object.fromEntries(Object.entries(lib.kits).map(([n, k]) => [n === current ? to : n, k]));
+  for (const side of ["home", "away", "officials"]) if (lib[side] === current) lib[side] = to;
+  current = to; store(); render();
+}
+document.getElementById("kd-new").onclick = () => {
+  current = unique("New kit"); lib.kits[current] = NEW_TEAM(); keeperView = false; changed(); render();
+};
+document.getElementById("kd-copy").onclick = () => {
+  const name = unique(`${current} copy`); lib.kits[name] = structuredClone(lib.kits[current]); current = name; changed(); render();
+};
+document.getElementById("kd-delete").onclick = () => {
+  if (Object.keys(lib.kits).length < 2 || !confirm(`Delete the kit "${current}"?`)) return;
+  delete lib.kits[current];
+  for (const side of ["home", "away", "officials"]) if (lib[side] === current) delete lib[side];
+  current = Object.keys(lib.kits)[0]; changed(); render();
+};
+document.getElementById("kd-save").onclick = () => {
+  const a = el("a", { download: "kits.json", href: URL.createObjectURL(new Blob(
+    [JSON.stringify({ _note: "A library of kits for viewer.py --kits, from the kit designer.", ...lib }, null, 2)],
+    { type: "application/json" })) });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+document.getElementById("kd-open").onclick = () => document.getElementById("kd-file").click();
+document.getElementById("kd-file").onchange = async (ev) => {
+  const f = ev.target.files[0];
+  ev.target.value = "";
+  if (!f) return;
+  const raw = JSON.parse(await f.text());
+  if (!raw.kits) { alert("This is a kits file of sides, not a library: open it with designer.py --kits"); return; }
+  delete raw._note; lib = raw; current = Object.keys(lib.kits)[0]; keeperView = false; changed(); render();
+};
+
+render();
+const wait = setInterval(() => {
+  if (!window.replay) return;
+  clearInterval(wait);
+  replay = window.replay;
+  replay.setPlaying(false);
+  window.dispatchEvent(new Event("resize"));
+  paint();
+  requestAnimationFrame(spin);
+}, 100);
+})();
+</script>

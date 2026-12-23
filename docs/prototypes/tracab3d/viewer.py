@@ -538,13 +538,42 @@ def save_json(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
+def chosen_kits(raw: dict, home: str | None, away: str | None, officials: str | None) -> dict:
+    """A kits file as build.py's KITS reads it. A library ({"kits": {name: kit}}, kit-designer
+    writes one) gives each side the kit named on the command line, else the one the file names
+    for it; a file without "kits" gives the sides' kits itself."""
+    if "kits" not in raw:
+        return raw
+    library = {k: v for k, v in raw["kits"].items() if not k.startswith("_")}
+    out = {k: v for k, v in raw.items() if k not in ("kits", "home", "away", "officials")}
+    for side, name in (("home", home), ("away", away), ("officials", officials)):
+        name = name or raw.get(side)
+        if name is None:
+            continue
+        if name not in library:
+            raise SystemExit(f"no kit {name!r} for {side} in the kits file: it has "
+                             + ", ".join(repr(k) for k in library))
+        out[side] = {k: v for k, v in library[name].items() if k != "name"}
+        print(f"{side} wears {name!r}", file=sys.stderr)
+    return out
+
+
+def sleeve_colours(sleeves: str | dict | None) -> tuple[str | None, str | None]:
+    """A shirt's sleeves, the wearer's left and right: one colour for both, each its own
+    ({"left": .., "right": ..}), or None to follow the shirt's pattern."""
+    if isinstance(sleeves, dict):
+        return sleeves.get("left"), sleeves.get("right")
+    return sleeves, sleeves
+
+
 def kit(k: dict, keeper: bool) -> dict:
     """A kit as build.py resolves it, in the viewer's fields."""
     colours, pattern = k["shirt"]["colours"], k["shirt"].get("pattern", "solid")
+    left, right = sleeve_colours(k["shirt"].get("sleeves"))
     out = {"shirt": colours[0], "shirt2": colours[-1], "pattern": pattern,
-           "sleeves": k["shirt"].get("sleeves"), "shorts": k["shorts"], "socks": k["socks"],
+           "sleeve_left": left, "sleeve_right": right, "shorts": k["shorts"], "socks": k["socks"],
            "boots": k["boots"], "number": k["print"],
-           "trim": k.get("trim") or k["shirt"].get("sleeves") or k["print"],
+           "trim": k.get("trim") or left or k["print"],
            "source": "the kits file", "gloves": None, "palm": None, "strap": None}
     if keeper:
         gloves = k.get("gloves") or "#f4f4f4"
@@ -560,7 +589,11 @@ def main() -> None:
     p.add_argument("--fps", type=int, help="the frame rate, when neither file gives it")
     p.add_argument("--meta", type=Path, help="the match's metadata file (default: the one next "
                    "to the skeletons)")
-    p.add_argument("--kits", type=Path, help="a JSON file of kits (kits.example.json)")
+    p.add_argument("--kits", type=Path, help="a JSON file of kits (kits.example.json), or a "
+                   "library of named kits from the kit designer")
+    p.add_argument("--home", help="the home side's kit, by its name in the --kits library")
+    p.add_argument("--away", help="the away side's kit, by its name in the --kits library")
+    p.add_argument("--officials", help="the officials' kit, by its name in the --kits library")
     p.add_argument("--template", type=Path, help="a page trackviz wrote, to take its avatar from")
     p.add_argument("--out", type=Path, default=HERE / "tracab-viewer.html")
     args = p.parse_args()
@@ -570,7 +603,9 @@ def main() -> None:
     meta_path = args.meta or tracab.find_match_info(args.parquet)
     info = tracab.read_match_info(meta_path) if meta_path else None
     print(f"match metadata: {meta_path or 'none found'}", file=sys.stderr)
-    kits = merged(KITS, json.loads(args.kits.read_text(encoding="utf-8"))) if args.kits else KITS
+    kits = (merged(KITS, chosen_kits(json.loads(args.kits.read_text(encoding="utf-8")),
+                                     args.home, args.away, args.officials))
+            if args.kits else KITS)
     check_kits(kits)
     fps = args.fps or (info.fps if info else None) or meta.get("framerate")
     if not isinstance(fps, int):

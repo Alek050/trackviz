@@ -16,12 +16,18 @@ derivable from the code:
             index in the list. Ids outside `PARTS` are unassigned and dropped.
   AXES      origin at the centre spot, x along the length, y across, z up. The axes are the
             stadium's: which way each team attacks is not in the file.
-  METADATA  frame rate, the halves' first and last frames, the tracking area and the team ids sit
-            in the Parquet file's key-value metadata (`metadata`), read without touching a row.
+  METADATA  the specification puts the frame rate, the halves' frames and the team ids in the
+            Parquet file's key-value metadata (`metadata`), but delivered files can carry none.
+            The match's metadata file, XML or JSON as databallpy reads it, holds them and the
+            team and player names (`read_match_info`, found next to the skeletons by
+            `find_match_info`).
 """
 from __future__ import annotations
 
+import json
 import os
+import pathlib
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 import numpy as np
@@ -77,6 +83,148 @@ def metadata(path: Path) -> dict:
         except ValueError:
             out[key] = value
     return out
+
+
+@dataclass(frozen=True)
+class Player:
+    """One player of a match's metadata file."""
+
+    team: int                  # 1 home, 0 away
+    jersey: int
+    first_name: str
+    last_name: str
+    player_id: int | None
+    start_frame: int | None    # first and last frames on the pitch, None when not given
+    end_frame: int | None
+
+
+@dataclass(frozen=True, eq=False)
+class MatchInfo:
+    """A match's metadata file (TRACAB's XML, as delivered in the Netherlands, or its JSON).
+
+    periods     {period id: (first frame, last frame)}, periods that were not played left out
+    teams       {1: name, 0: name}
+    team_ids    {1: id, 0: id}
+    pitch       (length, width) in metres
+    """
+
+    game_id: int | None
+    fps: int | None
+    pitch: tuple[float, float] | None
+    periods: dict[int, tuple[int, int]]
+    teams: dict[int, str]
+    team_ids: dict[int, int]
+    players: tuple[Player, ...]
+
+    def name(self, team: int, jersey: int) -> str | None:
+        """The last name of the player of `team` wearing `jersey`, None when not listed."""
+        for p in self.players:
+            if p.team == team and p.jersey == jersey:
+                return p.last_name or p.first_name or None
+        return None
+
+
+def _int(text: object) -> int | None:
+    try:
+        return int(str(text).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def read_match_info(path: Path) -> MatchInfo:
+    """A TRACAB metadata file, XML or JSON, as databallpy reads them: the `match` element's
+    attributes, its `period`s and the `HomeTeam` and `AwayTeam` with their `Player`s in XML; the
+    flat GameID, FrameRate, Phase{i}StartFrame and HomeTeam and AwayTeam keys in JSON."""
+    raw = pathlib.Path(path).read_bytes()
+    if raw.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"{"):
+        return _match_info_json(json.loads(raw.decode("utf-8-sig")))
+    return _match_info_xml(ET.fromstring(raw))
+
+
+def _match_info_xml(root: ET.Element) -> MatchInfo:
+    match = root if root.tag == "match" else root.find(".//match")
+    if match is None:
+        raise ValueError("not a TRACAB metadata file: no <match> element")
+    pitch = (match.get("fPitchXSizeMeters"), match.get("fPitchYSizeMeters"))
+    periods = {}
+    for p in root.iter("period"):
+        pid, first, last = (_int(p.get(k)) for k in ("iId", "iStartFrame", "iEndFrame"))
+        if pid is not None and first and last:
+            periods[pid] = (first, last)
+    teams, team_ids, players = {}, {}, []
+    for code, tag in ((1, "HomeTeam"), (0, "AwayTeam")):
+        team = root.find(f".//{tag}")
+        if team is None:
+            continue
+        name = team.findtext("LongName") or team.findtext("ShortName")
+        if name:
+            teams[code] = name.strip()
+        if _int(team.findtext("TeamId")) is not None:
+            team_ids[code] = _int(team.findtext("TeamId"))
+        for p in team.iter("Player"):
+            fields = {e.tag: (e.text or "").strip() for e in p}
+            jersey = _int(fields.get("JerseyNo"))
+            if jersey is None:
+                continue
+            players.append(Player(code, jersey, fields.get("FirstName", ""),
+                                  fields.get("LastName", ""), _int(fields.get("PlayerId")),
+                                  _int(fields.get("StartFrameCount")),
+                                  _int(fields.get("EndFrameCount"))))
+    return MatchInfo(game_id=_int(match.get("iId")), fps=_int(match.get("iFrameRateFps")),
+                     pitch=(float(pitch[0]), float(pitch[1])) if all(pitch) else None,
+                     periods=periods, teams=teams, team_ids=team_ids, players=tuple(players))
+
+
+def _match_info_json(meta: dict) -> MatchInfo:
+    if "GameID" not in meta and "FrameRate" not in meta:
+        raise ValueError("not a TRACAB metadata file: no GameID or FrameRate")
+    periods = {}
+    for i in range(1, 6):
+        first, last = _int(meta.get(f"Phase{i}StartFrame")), _int(meta.get(f"Phase{i}EndFrame"))
+        if first and last:
+            periods[i] = (first, last)
+    teams, team_ids, players = {}, {}, []
+    for code, key in ((1, "HomeTeam"), (0, "AwayTeam")):
+        team = meta.get(key) or {}
+        if team.get("LongName") or team.get("ShortName"):
+            teams[code] = (team.get("LongName") or team.get("ShortName")).strip()
+        if _int(team.get("TeamID")) is not None:
+            team_ids[code] = _int(team.get("TeamID"))
+        for p in team.get("Players", []):
+            jersey = _int(p.get("JerseyNo"))
+            if jersey is not None:
+                players.append(Player(code, jersey, p.get("FirstName") or "",
+                                      p.get("LastName") or "", _int(p.get("PlayerID")),
+                                      _int(p.get("StartFrameCount")),
+                                      _int(p.get("EndFrameCount"))))
+    long_, short = meta.get("PitchLongSide"), meta.get("PitchShortSide")
+    return MatchInfo(game_id=_int(meta.get("GameID")), fps=_int(meta.get("FrameRate")),
+                     pitch=(float(long_) / 100, float(short) / 100) if long_ and short else None,
+                     periods=periods, teams=teams, team_ids=team_ids, players=tuple(players))
+
+
+def find_match_info(parquet: Path) -> Path | None:
+    """The metadata file next to a skeleton file: of the XML and JSON files in its folder that
+    read as TRACAB metadata, the one whose name shares the longest start with the skeleton
+    file's. None when there is none; ValueError when two tie."""
+    parquet = pathlib.Path(parquet)
+    found = []
+    for f in sorted(parquet.parent.iterdir()):
+        if f.suffix.lower() not in (".xml", ".json") or not f.is_file():
+            continue
+        try:
+            read_match_info(f)
+        except (ValueError, ET.ParseError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        shared = len(os.path.commonprefix([f.stem.lower(), parquet.stem.lower()]))
+        found.append((shared, f))
+    if not found:
+        return None
+    found.sort(key=lambda x: -x[0])
+    if len(found) > 1 and found[0][0] == found[1][0]:
+        raise ValueError(f"more than one metadata file next to {parquet.name}: "
+                         f"{found[0][1].name}, {found[1][1].name}; name one")
+    return found[0][1]
 
 
 def read_skeletons(path: Path, first: int | None = None, last: int | None = None,

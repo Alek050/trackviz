@@ -1,0 +1,652 @@
+"""TRACAB skeletons on trackviz's own 3D viewer page: its dressed avatars, pitch, light and cameras.
+
+    .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet [--kits kits.json]
+    .env/bin/python docs/prototypes/tracab3d/viewer.py MATCH.parquet --start F --seconds 60
+
+The whole match is written as a page with its windows in a folder beside it, which the page
+fetches as playback nears them and drops behind it, so a browser holds a few minutes at a time
+(serve the folder, `python -m http.server`: a browser fetches nothing from a page opened as a
+file). With --seconds it is one page with its windows inside, opened as it is.
+
+No fit: TRACAB's 21 points already give the pose. Each body part's turn is read off its points
+(the frame of its bone and its bend, against the same frame on MHR at rest), the spine and neck
+spread between pelvis, chest and head, and each player's proportions fitted once to their median
+bone lengths. MHR's pose correctives, the flesh's give at the joints, come from MHR's own network
+(a sparse layer and a ReLU on each joint's turn, then 3000 blend shapes), which folds onto the
+viewer's 64 corrective components as one 3000 x 64 matrix, built once from MHR's release and
+cached. Everything is numpy: no torch, no pymomentum.
+
+The avatar the viewer dresses (mesh, rig, kit regions, gloves, corrective basis) is the same for
+every match: it is read once from a page trackviz published (`--template`, else the repository's
+gh-pages branch, else GitHub) and cached.
+
+What the TRACAB page leaves out, for now: the officials (the viewer draws 22 bodies), frames
+where a team has other than 11 on the pitch (a red card), events, offside lines and layers, and
+shirt patterns (the viewer paints one shirt colour).
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import gzip
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import pyarrow.parquet as pq
+from scipy import sparse
+from scipy.spatial.transform import Rotation
+
+import trackviz.viewer
+from trackviz import rotations, style
+from trackviz.io import tracab
+from trackviz.viewer import PALETTE, pack, ports
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build import KITS, check_kits, merged, mhr_archive, pitch  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+PAGE = Path(trackviz.viewer.__file__).with_name("page.html")
+TEMPLATE_URL = "https://raw.githubusercontent.com/jaime-oriol/trackviz/gh-pages/viewer/goal.html"
+KEEP = ("avatar", "xthreat_top", "vision", "mark", "drawing", "ports", "events")
+WINDOW_S = 60                     # a window's length; the page keeps a few around the one shown
+TEAM_SIZE = 11
+PERIOD_CLOCK = {1: 0, 2: 45 * 60, 3: 90 * 60, 4: 105 * 60, 5: 120 * 60}
+MHR_V = 18439                     # MHR's LOD 1 vertices: the first rows of the viewer's basis
+TO_PITCH = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+LEFT, FORWARD = np.array([1.0, 0.0, 0.0]), np.array([0.0, -1.0, 0.0])   # MHR at rest, on the pitch
+# each driven joint's turn: its segment's, or a blend of two segments' (the spine, the neck)
+SPREAD = {"root": ("pelvis", "pelvis", 0.0), "c_spine0": ("pelvis", "chest", 0.25),
+          "c_spine1": ("pelvis", "chest", 0.5), "c_spine2": ("pelvis", "chest", 0.75),
+          "c_spine3": ("chest", "chest", 0.0), "c_neck": ("chest", "head", 0.5),
+          "c_head": ("head", "head", 0.0)}
+for _s in "lr":
+    for _b in ("upleg", "lowleg", "foot", "uparm", "lowarm"):
+        SPREAD[f"{_s}_{_b}"] = (f"{_s}_{_b}",) * 2 + (0.0,)
+# the parts of a body Law 11 counts, for each body's hindmost and foremost x
+OFFSIDE_PARTS = [i for i, n in enumerate(tracab.PART_NAMES)
+                 if "elbow" not in n and "wrist" not in n]
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("TRACKVIZ_CACHE", Path.home() / ".cache" / "trackviz"))
+
+
+# ── what every TRACAB page shares with trackviz's ─────────────────────────────────────────────
+
+def template(source: Path | None = None) -> dict:
+    """The avatar and the page's constants from a page trackviz published, cached."""
+    cached = cache_dir() / "viewer-template.json.gz"
+    if source is None and cached.is_file():
+        return json.loads(gzip.decompress(cached.read_bytes()))
+    if source is not None:
+        html = source.read_text(encoding="utf-8")
+    else:
+        git = subprocess.run(["git", "-C", str(REPO), "show", "origin/gh-pages:viewer/goal.html"],
+                             capture_output=True, text=True)
+        if git.returncode == 0:
+            html = git.stdout
+        else:
+            print(f"reading trackviz's avatar from {TEMPLATE_URL}", file=sys.stderr)
+            with urllib.request.urlopen(TEMPLATE_URL) as r:
+                html = r.read().decode("utf-8")
+    start = html.index(pack.DATA_TAG) + len(pack.DATA_TAG)
+    data = json.loads(html[start:html.index("</script>", start)])
+    keep = {k: data[k] for k in KEEP}
+    keep["events"] = {**keep["events"], "rows": [], "missing": []}
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_bytes(gzip.compress(json.dumps(keep).encode(), 6, mtime=0))
+    return keep
+
+
+def write_page(path: Path, data: dict) -> None:
+    """trackviz.viewer.page.write_page, without the modelling imports it sits among."""
+    page = PAGE.read_text(encoding="utf-8")
+    muted = [f"--muted-{r.replace('_', '-')}: {c};" for r, c in style.muted(PALETTE).roles.items()]
+    tokens = "\n".join([style.css(PALETTE), *muted]).replace("\n", "\n    ")
+    scripts = "\n".join(f.read_text() for f in ports.files())
+    credit = ("`The bodies follow SkillCorner's 3D body pose. A player the camera does not see "
+              "is grey. Their position is real and their posture is estimated. ` +\n  "
+              "`Shirt colours come from the match sheet, and the goalkeepers' are chosen to "
+              "stand out.<br><br>` +\n  `Created using SkillCorner Open Data.<br>")
+    assert page.count(credit) == 1, "page.html's credit changed: update viewer.py's copy"
+    page = page.replace(credit, "`The bodies follow TRACAB's 3D skeletons, posed from its 21 "
+                        "points.<br><br>` +\n  `")
+    page = page.replace("/* __PALETTE__ */", tokens).replace("/* __PORTS__ */", scripts)
+    path.write_text(page.replace("__DATA__", json.dumps(data, separators=(",", ":"))),
+                    encoding="utf-8")
+
+
+# ── the rig, as the page composes it ─────────────────────────────────────────────────────────
+
+def quat_matrix(q: list) -> np.ndarray:
+    return Rotation.from_quat(q).as_matrix()
+
+
+class Rig:
+    """The viewer's rig (`Avatar.skeleton`) and its forward kinematics, as page.html's posePlayer:
+    the root turned on the pitch from its rest and moved by its shift, every other joint down
+    from its parent, its rest turn times its own, its offset the rest one plus what the player's
+    proportions add."""
+
+    def __init__(self, avatar: dict) -> None:
+        rig = avatar["rig"]
+        self.names = list(rig["names"])
+        self.parent = np.array(rig["parent"])
+        j = len(self.names)
+        assert all(p < k for k, p in enumerate(self.parent)), "parents come before children"
+        rest = np.frombuffer(base64.b64decode(avatar["rest"]), np.float32).reshape(j, 4, 4)
+        rest = rest.astype(np.float64)
+        self.rest_r, self.rest_p = rest[:, :3, :3], rest[:, :3, 3]
+        self.ql, self.tl = np.tile(np.eye(3), (j, 1, 1)), np.zeros((j, 3))
+        for k in range(1, j):
+            m = np.linalg.inv(rest[self.parent[k]]) @ rest[k]
+            self.ql[k], self.tl[k] = m[:3, :3], m[:3, 3]
+        self.lengths = np.array(rig["lengths"])                       # (9, J, 3)
+        self.root = self.names.index("root")
+        self.root_p = np.array(rig["root"]["position"])
+        self.root_q = quat_matrix(rig["root"]["rotation"])
+        self.slots = list(rig["slots"])                                # 29 joints, the root first
+        self.n_slots = len(self.slots) + rig["twist_slots"]
+        self.curl = {j: quat_matrix(q) for j, q in zip(rig["fingers"], rig["curl"])}
+        self.at = {n: k for k, n in enumerate(self.names)}
+        # how far each proportion moves each joint at rest, for fitting a player's proportions
+        self.reach = np.zeros((len(self.lengths), j, 3))
+        for k in range(1, j):
+            if k != self.root:
+                p = self.parent[k]
+                self.reach[:, k] = self.reach[:, p] + self.lengths[:, k] @ self.rest_r[p].T
+
+    def joint(self, name: str) -> np.ndarray:
+        return self.rest_p[self.at[name]]
+
+    def turns(self, want: dict[str, np.ndarray], n: int) -> tuple[np.ndarray, np.ndarray]:
+        """(n, J, 3, 3) each joint's own turn and (n, J, 3, 3) its world turn, for the driven
+        joints' world turns `want`; every other joint at rest, the fingers curled."""
+        j = len(self.names)
+        ql = np.tile(np.eye(3), (n, j, 1, 1))
+        for k, m in self.curl.items():
+            ql[:, k] = m
+        rw = np.empty((n, j, 3, 3))
+        rw[:, 0] = self.rest_r[0]
+        ql[:, self.root] = want["root"] @ self.root_q.T
+        rw[:, self.root] = want["root"]
+        for k in range(1, j):
+            if k == self.root:
+                continue
+            p = self.parent[k]
+            name = self.names[k]
+            if name in want:
+                ql[:, k] = self.ql[k].T @ np.swapaxes(rw[:, p], -1, -2) @ want[name]
+            rw[:, k] = rw[:, p] @ self.ql[k] @ ql[:, k]
+        return ql, rw
+
+    def places(self, rw: np.ndarray, offsets: np.ndarray, shift: np.ndarray) -> np.ndarray:
+        """(n, J, 3) every joint's place, from the world turns, each body's offsets (n, J, 3)
+        and the root's shift (n, 3)."""
+        pw = np.empty(rw.shape[:2] + (3,))
+        pw[:, 0] = self.rest_p[0]
+        pw[:, self.root] = self.root_p + shift
+        for k in range(1, len(self.names)):
+            if k != self.root:
+                p = self.parent[k]
+                pw[:, k] = np.einsum("nab,nb->na", rw[:, p], offsets[:, k]) + pw[:, p]
+        return pw
+
+    def offsets(self, proportions: np.ndarray) -> np.ndarray:
+        """(n, J, 3) each joint's offset from its parent for proportions (n, 9)."""
+        return self.tl + np.einsum("np,pjc->njc", proportions, self.lengths)
+
+
+# ── posing: TRACAB's points to the rig's turns ──────────────────────────────────────────────
+
+def unit(v: np.ndarray) -> np.ndarray:
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+
+def frame(primary: np.ndarray, second: np.ndarray) -> np.ndarray:
+    """The frame with x along `primary`, y towards `second` in their plane."""
+    x = unit(primary)
+    z = unit(np.cross(x, second))
+    return np.stack([x, np.cross(z, x), z], -1)
+
+
+def limb_normal(upper: np.ndarray, lower: np.ndarray, fallback: np.ndarray) -> np.ndarray:
+    """A limb's bend normal, leaning on `fallback` as the limb straightens."""
+    n = np.cross(upper, lower)
+    s = np.clip(np.linalg.norm(n, axis=-1, keepdims=True)
+                / (np.linalg.norm(upper, axis=-1, keepdims=True)
+                   * np.linalg.norm(lower, axis=-1, keepdims=True) + 1e-9) / 0.3, 0, 1)
+    return unit(unit(n) * s + unit(fallback) * (1 - s))
+
+
+def limb_frame(bone: np.ndarray, normal: np.ndarray) -> np.ndarray:
+    x = unit(bone)
+    z = unit(normal - x * (normal * x).sum(-1, keepdims=True))
+    return np.stack([x, np.cross(z, x), z], -1)
+
+
+def segments(p: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Each segment's frame from points named as TRACAB names them."""
+    up = p["neck"] - p["pelvis"]
+    pelvis_lat = p["left_hip"] - p["right_hip"]
+    chest_lat = p["left_shoulder"] - p["right_shoulder"]
+    ears = (p["left_ear"] + p["right_ear"]) / 2
+    out = {"pelvis": frame(pelvis_lat, up), "chest": frame(chest_lat, up),
+           "head": frame(p["left_ear"] - p["right_ear"], p["nose"] - ears)}
+    for s, side in (("l", "left"), ("r", "right")):
+        ua = p[f"{side}_elbow"] - p[f"{side}_shoulder"]
+        la = p[f"{side}_wrist"] - p[f"{side}_elbow"]
+        na = limb_normal(ua, la, -chest_lat)
+        out[f"{s}_uparm"], out[f"{s}_lowarm"] = limb_frame(ua, na), limb_frame(la, na)
+        ul = p[f"{side}_knee"] - p[f"{side}_hip"]
+        ll = p[f"{side}_ankle"] - p[f"{side}_knee"]
+        nl = limb_normal(ul, ll, pelvis_lat)
+        out[f"{s}_upleg"], out[f"{s}_lowleg"] = limb_frame(ul, nl), limb_frame(ll, nl)
+        out[f"{s}_foot"] = frame(p[f"{side}_toe"] - p[f"{side}_heel"],
+                                 p[f"{side}_ankle"] - p[f"{side}_heel"])
+    return out
+
+
+def rest_points(rig: Rig) -> dict[str, np.ndarray]:
+    """TRACAB's points on MHR at rest: its joints, the ears beside the eyes, the nose ahead of
+    them, and the heel and toe, which MHR has no joint for, 4 cm behind the subtalar joint and
+    6 cm past the ball, 1 cm off the ground."""
+    j = rig.joint
+    head = j("c_head")
+    eyes = (j("l_eye") + j("r_eye")) / 2
+    out = {"pelvis": j("root"), "neck": j("c_neck"), "nose": eyes + 0.08 * FORWARD,
+           "left_ear": np.array([head[0] + 0.08, *eyes[1:]]),
+           "right_ear": np.array([head[0] - 0.08, *eyes[1:]])}
+    out["left_ear"][1] = out["right_ear"][1] = head[1]
+    for s, side in (("l", "left"), ("r", "right")):
+        for part, joint in (("shoulder", "uparm"), ("elbow", "lowarm"), ("wrist", "wrist"),
+                            ("hip", "upleg"), ("knee", "lowleg"), ("ankle", "foot")):
+            out[f"{side}_{part}"] = j(f"{s}_{joint}")
+        out[f"{side}_heel"] = j(f"{s}_subtalar") - 0.04 * FORWARD
+        out[f"{side}_toe"] = j(f"{s}_ball") + 0.06 * FORWARD
+        out[f"{side}_heel"][2] = out[f"{side}_toe"][2] = 0.01
+    return out
+
+
+def rest_segments(rig: Rig) -> dict[str, np.ndarray]:
+    """The segments' frames at rest, built as the data's are, but for the head (its ears are
+    guessed at rest), whose frame is MHR's own left and forward."""
+    p = rest_points(rig)
+    out = segments(p)
+    out["head"] = frame(LEFT, FORWARD)
+    for s in "lr":   # MHR's arms hang straight at rest: their bend leans on the body's right
+        ua = rig.joint(f"{s}_lowarm") - rig.joint(f"{s}_uparm")
+        la = rig.joint(f"{s}_wrist") - rig.joint(f"{s}_lowarm")
+        na = limb_normal(ua, la, -LEFT)
+        out[f"{s}_uparm"], out[f"{s}_lowarm"] = limb_frame(ua, na), limb_frame(la, na)
+        ul = rig.joint(f"{s}_lowleg") - rig.joint(f"{s}_upleg")
+        ll = rig.joint(f"{s}_foot") - rig.joint(f"{s}_lowleg")
+        nl = limb_normal(ul, ll, LEFT)
+        out[f"{s}_upleg"], out[f"{s}_lowleg"] = limb_frame(ul, nl), limb_frame(ll, nl)
+    return out
+
+
+def slerp(a: np.ndarray, b: np.ndarray, t: float) -> np.ndarray:
+    ra = Rotation.from_matrix(a)
+    return (ra * Rotation.from_rotvec(t * (ra.inv() * Rotation.from_matrix(b)).as_rotvec())
+            ).as_matrix()
+
+
+def driven(rig: Rig, rest_frames: dict, points: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Each driven joint's world turn: its segment's turn from rest times its own rest turn."""
+    delta = {k: f @ rest_frames[k].T for k, f in segments(points).items()}
+    out = {}
+    for name, (a, b, t) in SPREAD.items():
+        d = delta[a] if a == b else slerp(delta[a], delta[b], t)
+        out[name] = d @ rig.rest_r[rig.at[name]]
+    return out
+
+
+MEASURES = (("left_hip", "left_knee"), ("right_hip", "right_knee"), ("left_knee", "left_ankle"),
+            ("right_knee", "right_ankle"), ("left_shoulder", "left_elbow"),
+            ("right_shoulder", "right_elbow"), ("left_elbow", "left_wrist"),
+            ("right_elbow", "right_wrist"), ("left_shoulder", "right_shoulder"),
+            ("left_hip", "right_hip"), ("pelvis", "neck"), ("left_heel", "left_toe"),
+            ("right_heel", "right_toe"))
+CARRIED = {"pelvis": "root", "neck": "c_neck"}
+for _s, _side in (("l", "left"), ("r", "right")):
+    CARRIED.update({f"{_side}_shoulder": f"{_s}_uparm", f"{_side}_elbow": f"{_s}_lowarm",
+                    f"{_side}_wrist": f"{_s}_wrist", f"{_side}_hip": f"{_s}_upleg",
+                    f"{_side}_knee": f"{_s}_lowleg", f"{_side}_ankle": f"{_s}_foot",
+                    f"{_side}_heel": f"{_s}_subtalar", f"{_side}_toe": f"{_s}_ball"})
+
+
+def proportions(rig: Rig, points: dict[str, np.ndarray]) -> np.ndarray:
+    """(9,) the proportions whose bones best match the player's median bone lengths, fitted on
+    their linear change at rest, held a little towards none and within -0.5 to 1."""
+    rest = rest_points(rig)
+    rows, gaps = [], []
+    for a, b in MEASURES:
+        d = rest[b] - rest[a]
+        length = np.linalg.norm(d)
+        seen = np.nanmedian(np.linalg.norm(points[b] - points[a], axis=-1))
+        if not np.isfinite(seen):
+            continue
+        move = rig.reach[:, rig.at[CARRIED[b]]] - rig.reach[:, rig.at[CARRIED[a]]]
+        rows.append(move @ (d / length))
+        gaps.append(seen - length)
+    a, g = np.array(rows), np.array(gaps)
+    fit = np.linalg.solve(a.T @ a + 1e-4 * np.eye(a.shape[1]), a.T @ g)
+    return np.clip(fit, -0.5, 1.0)
+
+
+# ── MHR's pose correctives, on the viewer's corrective components ───────────────────────────
+
+def corrective_net(avatar: dict) -> tuple[sparse.csr_matrix, np.ndarray]:
+    """MHR's correctives network as two matrices: its sparse first layer (3000, 750), and its
+    blend shapes (3000, V, 3) folded onto the viewer's components (3000, K), the least-squares
+    coefficients on its basis of each blend shape in metres on the pitch. Built once from MHR's
+    release, streamed a chunk of blend shapes at a time, and cached."""
+    k = avatar["components"]
+    cached = cache_dir() / f"tracab-correctives-{k}.npz"
+    if cached.is_file():
+        z = np.load(cached)
+        return sparse.csr_matrix((z["w"], (z["rows"], z["cols"])), shape=tuple(z["shape"])), z["c"]
+    t0 = time.perf_counter()
+    raw = np.frombuffer(gzip.decompress(base64.b64decode(avatar["basis"])), np.float16)
+    basis = raw.reshape(k, avatar["vertices"], 3)[:, :MHR_V].reshape(k, -1).astype(np.float64)
+    project = basis.T @ np.linalg.inv(basis @ basis.T)                # (3V, K)
+    with zipfile.ZipFile(mhr_archive()) as z:
+        with zipfile.ZipFile(z.open("assets/corrective_activation.npz")) as act:
+            idx = np.load(act.open("0.sparse_indices.npy"))
+            w = np.load(act.open("0.sparse_weight.npy"))
+            shape = np.load(act.open("posedirs_sparse_mask.npy")).shape
+        with zipfile.ZipFile(z.open("assets/corrective_blendshapes_lod1.npz")) as bs, \
+                bs.open("corrective_blendshapes.npy") as f:
+            version = np.lib.format.read_magic(f)
+            (n, v, _), _, dtype = (np.lib.format.read_array_header_1_0(f) if version == (1, 0)
+                                   else np.lib.format.read_array_header_2_0(f))
+            assert v == MHR_V and dtype == np.float32, (v, dtype)
+            c = np.empty((n, k))
+            for i in range(0, n, 100):
+                m = min(100, n - i)
+                chunk = np.frombuffer(f.read(m * v * 3 * 4), np.float32).reshape(m, v, 3)
+                c[i:i + m] = (chunk.astype(np.float64) @ TO_PITCH / 100).reshape(m, -1) @ project
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(cached, w=w, rows=idx[0], cols=idx[1], shape=np.array(shape), c=c.astype(np.float32))
+    print(f"MHR's correctives on the viewer's components in {time.perf_counter() - t0:.0f} s, "
+          f"cached in {cached}", file=sys.stderr)
+    return sparse.csr_matrix((w, (idx[0], idx[1])), shape=shape), c.astype(np.float32)
+
+
+def correctives(net: tuple, ql: np.ndarray) -> np.ndarray:
+    """(n, K) each body's corrective coefficients from its joints' own turns (n, J, 3, 3): the
+    6D features of every joint below the root, as mhr.utils.batch6DFromXYZ, through the net."""
+    first, fold = net
+    turn = ql[:, 2:]
+    six = np.concatenate([turn[..., :, 0], turn[..., :, 1]], -1)
+    six[..., 0] -= 1
+    six[..., 4] -= 1
+    hidden = np.maximum(first @ six.reshape(len(ql), -1).T, 0).T
+    return hidden.astype(np.float32) @ fold
+
+
+# ── a window ─────────────────────────────────────────────────────────────────────────────────
+
+def neutral_offside(p: int) -> dict:
+    """No offside line on any frame: TRACAB's skeletons say nothing of play."""
+    return {"line": [None] * p, "by": [""] * p, "attack": [0] * p, "setter": [-1] * p,
+            "point": [None] * p, "estimated": [False] * p, "attackers": [[] for _ in range(p)],
+            "held": [""] * p, "played": [-1] * p, "plays": []}
+
+
+def window(ctx: dict, s: tracab.Skeletons, cols: list[int], number: int, period: int,
+           f0: int, rows: slice, ends_run: bool) -> tuple[dict, bytes]:
+    """Window `number`: frames `rows` of `s` for the people at `cols`, packed as the viewer
+    reads a window (trackviz.viewer.page.window_blob)."""
+    rig, fps = ctx["rig"], ctx["fps"]
+    pts = s.points[rows][:, cols]                                   # (F, 22, 21, 3)
+    f, n = pts.shape[:2]
+    pts = fill(pts)
+    named = {name: pts[:, :, i].reshape(f * n, 3) for i, name in enumerate(tracab.PART_NAMES)}
+    want = driven(rig, ctx["rest"], named)
+    ql, rw = rig.turns(want, f * n)
+    ids = [ctx["ids"][c] for c in (int(s.team[k]) * 1000 + int(s.jersey[k]) for k in cols)]
+    for k, pid in zip(range(n), ids):
+        if pid not in ctx["proportions"]:
+            ctx["proportions"][pid] = proportions(rig, {m: v[:, k] for m, v in
+                                                        ((m, pts[:, :, i]) for i, m in
+                                                         enumerate(tracab.PART_NAMES))})
+    prop = np.array([ctx["proportions"][pid] for pid in ids])
+    offsets = rig.offsets(np.tile(prop, (f, 1)))
+    hips = [rig.at["l_upleg"], rig.at["r_upleg"]]
+    at_zero = rig.places(rw, offsets, np.zeros((f * n, 3)))
+    shift = ((named["left_hip"] + named["right_hip"]) / 2 - at_zero[:, hips].mean(1))
+    q = np.zeros((f * n, rig.n_slots, 4))
+    q[..., 3] = 1
+    q[:, :len(rig.slots)] = Rotation.from_matrix(ql[:, rig.slots].reshape(-1, 3, 3)).as_quat() \
+        .reshape(f * n, len(rig.slots), 4)
+    coef = correctives(ctx["net"], ql).reshape(f, n, -1)
+    scale = np.maximum(np.abs(coef).max((0, 1)) / 127, 1e-12)
+    codes = np.clip(np.rint(coef / scale), -127, 127).astype(np.int8)
+    pelvis = pts[:, :, tracab.PART_NAMES.index("pelvis")]
+    step = np.diff(pelvis[..., :2], axis=0, prepend=pelvis[:1, :, :2])
+    speed = np.linalg.norm(step, axis=-1) * fps
+    speed = np.apply_along_axis(lambda v: np.convolve(v, np.ones(5) / 5, "same"), 0, speed)
+    body_x = pts[:, :, OFFSIDE_PARTS, 0]
+    ball = fill(s.ball[rows][:, None, None])[:, 0, 0]
+    ball = np.where(np.isfinite(ball), ball, 0.0)
+    meta = {"number": number, "period": period, "f0": f0, "frames": f, "pose_frames": f,
+            "offset": 0.0, "clock0": ctx["clock0"](period, f0), "players": ids,
+            "proportions": np.round(prop, 5).tolist(), "corrective_scale": scale.tolist(),
+            "end": f0 + f if not ends_run else f0 + f - 1, "build": [f0, f0 + f - 1]}
+    arrays = {"shift": np.rint(shift.reshape(f, n, 3) * 1e4).astype(np.int32),
+              "correctives": codes, "measured": np.ones((f, n), np.uint8),
+              "xy": np.rint(pelvis[..., :2] * 100).astype(np.int16),
+              "speed": np.rint(speed * 100).astype(np.int16),
+              "ball": np.rint(ball * 1000).astype(np.int32),
+              "extent": np.rint(np.stack([body_x.min(-1), body_x.max(-1)], -1) * 100)
+              .astype(np.int16)}
+    extra = {"events": [], "goals": [], "layers": [], "inputs": [], "flights": [],
+             "offside": neutral_offside(f),
+             "check": {"touches": [], "contacts": [], "kicks": [], "flights": []}}
+    rot = rotations.pack(q.reshape(f, n, rig.n_slots, 4))
+    return meta, pack.encode(meta, arrays, rot, extra)
+
+
+def fill(a: np.ndarray) -> np.ndarray:
+    """`a` (F, ...) with each missing value the last seen, or the next before any is."""
+    out = a.copy()
+    bad = ~np.isfinite(out)
+    if not bad.any():
+        return out
+    idx = np.where(bad, 0, np.arange(len(out)).reshape(-1, *[1] * (out.ndim - 1)))
+    np.maximum.accumulate(idx, axis=0, out=idx)
+    out = np.take_along_axis(out, idx, 0)
+    back = ~np.isfinite(out)
+    if back.any():
+        first = np.argmax(np.isfinite(out), axis=0)
+        out = np.where(back, np.take_along_axis(out, first[None], 0), out)
+    return out
+
+
+# ── the match ────────────────────────────────────────────────────────────────────────────────
+
+def frame_range(path: Path) -> tuple[int, int]:
+    col = pq.read_table(path, columns=["frame_number"])["frame_number"].to_numpy()
+    return int(col.min()), int(col.max())
+
+
+def kit(k: dict, keeper: bool) -> dict:
+    """A kit as build.py resolves it, in the viewer's fields."""
+    shirt = k["shirt"]["colours"][-1]
+    out = {"shirt": shirt, "shorts": k["shorts"], "socks": k["socks"], "boots": k["boots"],
+           "number": k["print"], "trim": k["shirt"].get("sleeves") or k["print"],
+           "source": "the kits file", "gloves": None, "palm": None, "strap": None}
+    if keeper:
+        gloves = k.get("gloves") or "#f4f4f4"
+        out.update(gloves=gloves, palm=gloves, strap=k["shorts"])
+    return out
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("parquet", type=Path, help="a TRACAB TF15 skeleton file")
+    p.add_argument("--start", type=int, help="first TRACAB frame of a clip")
+    p.add_argument("--seconds", type=float, help="a clip this long, in one file")
+    p.add_argument("--fps", type=int, help="the frame rate, when neither file gives it")
+    p.add_argument("--meta", type=Path, help="the match's metadata file (default: the one next "
+                   "to the skeletons)")
+    p.add_argument("--kits", type=Path, help="a JSON file of kits (kits.example.json)")
+    p.add_argument("--template", type=Path, help="a page trackviz wrote, to take its avatar from")
+    p.add_argument("--out", type=Path, default=HERE / "tracab-viewer.html")
+    args = p.parse_args()
+    t_start = time.perf_counter()
+
+    meta = tracab.metadata(args.parquet)
+    meta_path = args.meta or tracab.find_match_info(args.parquet)
+    info = tracab.read_match_info(meta_path) if meta_path else None
+    print(f"match metadata: {meta_path or 'none found'}", file=sys.stderr)
+    kits = merged(KITS, json.loads(args.kits.read_text(encoding="utf-8"))) if args.kits else KITS
+    check_kits(kits)
+    fps = args.fps or (info.fps if info else None) or meta.get("framerate")
+    if not isinstance(fps, int):
+        raise SystemExit("no frame rate in the metadata: give it with --fps")
+
+    tpl = template(args.template)
+    rig = Rig(tpl["avatar"])
+    ctx = {"rig": rig, "fps": fps, "rest": rest_segments(rig), "net": corrective_net(tpl["avatar"]),
+           "proportions": {}, "ids": {}}
+    file_first, file_last = frame_range(args.parquet)
+    periods = dict(info.periods) if info and info.periods else {}
+    if not periods:
+        periods = {1: (file_first, file_last)}
+    if args.start is not None or args.seconds is not None:
+        start = args.start if args.start is not None else periods[min(periods)][0]
+        last = start + round((args.seconds or 60) * fps) - 1
+        spans = [(pid, max(a, start), min(b, last)) for pid, (a, b) in sorted(periods.items())
+                 if a <= last and b >= start]
+    else:
+        spans = [(pid, a, b) for pid, (a, b) in sorted(periods.items())]
+    ctx["clock0"] = lambda period, f0: round(
+        (f0 - periods.get(period, (f0,))[0]) / fps + PERIOD_CLOCK.get(period, 0), 2)
+
+    names = {(pl.team, pl.jersey): pl for pl in (info.players if info else ())}
+    players, keepers = {}, {}
+    metas, blobs, skipped = [], [], 0
+    size = WINDOW_S * fps
+    for period, a, b in spans:
+        for c0 in range(a, b + 1, size):
+            c1 = min(c0 + size - 1, b)
+            s = tracab.read_skeletons(args.parquet, c0, min(c1 + 1, b), teams=(1, 0))
+            if not len(s.frame):
+                continue
+            here = np.isfinite(s.points[:, :, tracab.PART_NAMES.index("pelvis"), 0])
+            # runs of one line-up: a window per run, 11 a side
+            change = np.flatnonzero((here[1:] != here[:-1]).any(1)) + 1
+            bounds = [0, *change.tolist(), len(s.frame)]
+            inside = s.frame <= c1
+            for r0, r1 in zip(bounds[:-1], bounds[1:]):
+                r1 = min(r1, int(inside.sum()))
+                if r1 <= r0:
+                    continue
+                cols = np.flatnonzero(here[r0])
+                home = sorted((k for k in cols if s.team[k] == 1), key=lambda k: s.jersey[k])
+                away = sorted((k for k in cols if s.team[k] == 0), key=lambda k: s.jersey[k])
+                if len(home) != TEAM_SIZE or len(away) != TEAM_SIZE:
+                    skipped += r1 - r0
+                    continue
+                cols = home + away
+                for k in cols:
+                    key = (int(s.team[k]), int(s.jersey[k]))
+                    if key[0] * 1000 + key[1] in ctx["ids"]:
+                        continue
+                    pl = names.get(key)
+                    pid = (pl.player_id if pl and pl.player_id else (key[0] + 1) * 1000 + key[1])
+                    ctx["ids"][key[0] * 1000 + key[1]] = pid
+                    side = tracab.TEAMS[key[0]]
+                    name = (" ".join(x for x in ((pl.first_name[:1] + ".") if pl and pl.first_name
+                                                 else "", pl.last_name if pl else "") if x)
+                            if pl else "") or f"#{key[1]}"
+                    players[pid] = {"id": pid, "side": side, "number": key[1], "name": name,
+                                    "position": ""}
+                # each side's keeper: the kits file's, else the deepest player of the first window
+                for team, side in ((1, "home"), (0, "away")):
+                    if team in keepers:
+                        continue
+                    given = kits["keepers"].get(side)
+                    mine = [k for k in cols if s.team[k] == team]
+                    if given is not None:
+                        keepers[team] = int(given)
+                    else:
+                        depth = [np.nanmedian(np.abs(s.points[r0:r1, k, tracab.PART_NAMES.index(
+                            "pelvis"), 0])) for k in mine]
+                        keepers[team] = int(s.jersey[mine[int(np.argmax(depth))]])
+                ends = r1 >= len(s.frame) or (r1 < len(s.frame) and (here[r1] != here[r1 - 1])
+                                              .any()) or c1 >= b
+                m, blob = window(ctx, s, cols, len(metas), period, int(s.frame[r0]),
+                                 slice(r0, r1), bool(ends))
+                metas.append(m)
+                blobs.append(blob)
+                print(f"window {len(metas) - 1}: frames {m['f0']}-{m['f0'] + m['frames'] - 1}, "
+                      f"{len(blob) / 1e6:.1f} MB", file=sys.stderr)
+    if not metas:
+        raise SystemExit("no frames with 11 a side in the range")
+    if skipped:
+        print(f"{skipped} frames left out: not 11 a side on the pitch", file=sys.stderr)
+    for (team, jersey), pid in ((divmod(k, 1000), v) for k, v in ctx["ids"].items()):
+        if keepers.get(team) == jersey:
+            players[pid]["position"] = "GK"
+
+    inline = args.seconds is not None
+    folder = args.out.with_suffix("")
+    if not inline:
+        folder.mkdir(parents=True, exist_ok=True)
+    t = 0.0
+    bounds_by_period: dict[int, list[float]] = {}
+    for m, blob in zip(metas, blobs):
+        m["t0"], m["dur"] = round(t, 2), (m["end"] - m["f0"]) / fps
+        if inline:
+            m["file"], m["inline"] = None, base64.b64encode(blob).decode()
+        else:
+            name = f"w_{m['number']:03d}.bin"
+            (folder / name).write_bytes(blob)
+            m["file"], m["inline"] = f"{folder.name}/{name}", None
+        lo_hi = bounds_by_period.setdefault(m["period"], [m["t0"], m["t0"]])
+        lo_hi[1] = round(t + m["dur"], 2)
+        t += m["dur"]
+    home_kit, away_kit = kits["home"], kits["away"]
+    sheet = {"home": kit(home_kit, False), "away": kit(away_kit, False),
+             "keepers": {"home": kit({**home_kit, **home_kit["keeper"]}, True),
+                         "away": kit({**away_kit, **away_kit["keeper"]}, True)}}
+    teams = info.teams if info and info.teams else {}
+    home, away = teams.get(1, "Home"), teams.get(0, "Away")
+    length, width = pitch(meta, info)
+    date = ""
+    if meta_path and Path(meta_path).suffix == ".xml":
+        import xml.etree.ElementTree as ET
+        el = ET.fromstring(Path(meta_path).read_bytes()).find(".//match")
+        date = (el.get("dtDate") or "")[:10] if el is not None else ""
+    data = {"title": f"{home} – {away}",
+            "match": {"id": (info.game_id if info and info.game_id else 0), "home": home,
+                      "away": away, "date": date or "2000-01-01", "competition": "TRACAB",
+                      "pitch": [length, width], "fps": fps, "pose_fps": fps},
+            "kits": sheet, **{k: tpl[k] for k in KEEP},
+            "players": [players[pid] for pid in sorted(players, key=lambda i: (
+                players[i]["side"] != "home", players[i]["number"]))],
+            "windows": metas,
+            "periods": [{"period": k, "t0": v[0], "t1": v[1]} for k, v in bounds_by_period.items()],
+            "bands": [], "score0": [0, 0], "marks": [], "panel": [], "presets": [],
+            "kit_marks": {"home": sheet["home"]["shirt"], "away": sheet["away"]["shirt"]}}
+    write_page(args.out, data)
+    total = sum(len(b) for b in blobs)
+    print(f"{args.out}: {len(metas)} windows, {t / 60:.1f} min of play, {total / 1e6:.1f} MB of "
+          f"windows{' inline' if inline else f' in {folder}'}; "
+          f"{time.perf_counter() - t_start:.0f} s", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,34 @@
+{
+  "_note": "Pass with --kits. Every field is optional and replaces build.py's KITS. Colours are CSS hex. keepers picks each side's keeper by jersey ({\"home\": 1}; left empty, the deepest player). players sets a player's own skin tone ({\"away\": {\"7\": {\"skin\": \"#8d5a3b\"}}}). Shirt patterns: solid, halves (the wearer's left half the first colour), stripes, hoops; sleeves null to follow the pattern. The colours below approximate a red-and-white halves home shirt with black shorts and a striped away shirt: set them to the kits worn in the match.",
+  "home": {
+    "shirt": {"pattern": "halves", "colours": ["#ffffff", "#d0021b"], "sleeves": null},
+    "shorts": "#111111",
+    "socks": "#111111",
+    "boots": "#d0021b",
+    "print": "#111111",
+    "keeper": {
+      "shirt": {"pattern": "solid", "colours": ["#7ac143"], "sleeves": null},
+      "shorts": "#7ac143", "socks": "#7ac143", "boots": "#111111",
+      "print": "#111111", "gloves": "#ffffff"
+    }
+  },
+  "away": {
+    "shirt": {"pattern": "stripes", "colours": ["#ffffff", "#9fc4ec"], "sleeves": "#ffffff"},
+    "shorts": "#ffffff",
+    "socks": "#ffffff",
+    "boots": "#ffffff",
+    "print": "#c8102e",
+    "keeper": {
+      "shirt": {"pattern": "solid", "colours": ["#ff7a00"], "sleeves": null},
+      "shorts": "#ff7a00", "socks": "#ff7a00", "boots": "#111111",
+      "print": "#111111", "gloves": "#111111"
+    }
+  },
+  "officials": {
+    "shirt": {"pattern": "solid", "colours": ["#ffd21f"], "sleeves": null},
+    "shorts": "#111111", "socks": "#111111", "boots": "#111111", "print": "#111111"
+  },
+  "skin": "#c99a7d",
+  "keepers": {},
+  "players": {}
+}

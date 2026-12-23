@@ -36,9 +36,7 @@
 <body>
 <div id="status">Loading…</div>
 <div id="top"><h1 id="title"></h1>
-  <div class="legend"><span><span class="dot" style="background:var(--home)"></span>Home</span>
-    <span><span class="dot" style="background:var(--away)"></span>Away</span>
-    <span><span class="dot" style="background:var(--officials)"></span>Officials</span></div></div>
+  <div class="legend" id="legend"></div></div>
 <div id="credit"><details><summary>Body model: MHR (Meta), Apache-2.0</summary>
   <pre id="licence"></pre></details></div>
 <div id="bar">
@@ -49,9 +47,11 @@
     <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
     <option value="1" selected>1×</option><option value="2">2×</option></select>
   <select id="camera" title="Camera">
-    <option value="broadcast">Broadcast</option><option value="top">Top</option>
+    <option value="broadcast">TV camera</option><option value="top">Top</option>
     <option value="goal">Behind goal</option><option value="free">Free</option></select>
-  <label><input id="numbers" type="checkbox" checked> Numbers</label>
+  <select id="tags" title="Tags over the players">
+    <option value="numbers">Numbers</option><option value="names">Names</option>
+    <option value="off">No tags</option></select>
 </div>
 <script type="importmap">
 { "imports": {
@@ -71,9 +71,6 @@ const DATA = /*DATA*/;
 const MESH = /*MESH*/;
 const LICENCE = /*LICENCE*/;
 
-const COLOURS = { 1: "#e0464e", 0: "#3d7be0", 3: "#f2c14e" };
-for (const [team, name] of [[1, "home"], [0, "away"], [3, "officials"]])
-  document.documentElement.style.setProperty(`--${name}`, COLOURS[team]);
 document.getElementById("title").textContent = TITLE;
 document.getElementById("licence").textContent = LICENCE;
 const status = document.getElementById("status");
@@ -93,6 +90,17 @@ const body = raw.slice(4 + headLen);
 const q = new Int16Array(body.buffer, 0, F * P * J * 3);
 const qBall = new Int16Array(body.buffer, F * P * J * 3 * 2, F * 3);
 const part = Object.fromEntries(head.parts.map((n, i) => [n, i]));
+{
+  const legend = document.getElementById("legend");
+  for (const team of [1, 0, 3]) {
+    const who = head.people.find((w) => w.team === team && w.role !== "keeper");
+    if (!who) continue;
+    const span = document.createElement("span"), dot = document.createElement("span");
+    dot.className = "dot"; dot.style.background = who.kit.shirt.colours.at(-1);
+    span.append(dot, team === 3 ? "Officials" : head.teams[team]);
+    legend.append(span);
+  }
+}
 
 function point(f, p, j, out) {          // false when the person is not in frame f
   const k = ((f * P + p) * J + j) * 3;
@@ -237,18 +245,132 @@ const L = head.pitch.length, W = head.pitch.width;
   }
 }
 
-// ---- the people: one MHR each, scaled to their legs, coloured by team ----
-const materials = Object.fromEntries(Object.entries(COLOURS).map(([t, c]) =>
-  [t, new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, metalness: 0.0 })]));
-function numberSprite(text) {
-  const c = document.createElement("canvas"); c.width = 128; c.height = 64;
+// ---- kits: each vertex's region of the body, read once off MHR's skinning at rest ----
+// 0 head and neck, 1 shirt, 2 short sleeve, 3 upper arm below the sleeve, 4 forearm, 5 hand,
+// 6 shorts, 7 thigh below the shorts, 8 knee, 9 sock, 10 boot. A keeper's 3 and 4 are sleeve and
+// 5 glove; everyone else's are skin.
+const REGION = { head: 0, shirt: 1, sleeve: 2, upperArm: 3, forearm: 4, hand: 5, shorts: 6,
+                 thigh: 7, knee: 8, sock: 9, boot: 10 };
+{
+  const g = template.geometry, pos = g.attributes.position, si = g.attributes.skinIndex,
+        sw = g.attributes.skinWeight, names = template.skeleton.bones.map((b) => b.name);
+  const region = new Float32Array(pos.count), v = new THREE.Vector3();
+  const along = (s, from, to) => {      // how far v lies from joint `from` to joint `to`, 0 to 1
+    const a = R(`${s}_${from}`), d = sub(R(`${s}_${to}`), a);
+    return sub(v, a).dot(d) / d.lengthSq();
+  };
+  const WAIST = R("c_spine0").y + 2, SOCK = R("l_lowleg").y - 8, BOOT = R("l_foot").y + 3;
+  for (let i = 0; i < pos.count; i++) {
+    let best = 0, w = -1;
+    for (let k = 0; k < 4; k++) if (sw.getComponent(i, k) > w) {
+      w = sw.getComponent(i, k); best = si.getComponent(i, k); }
+    const bone = names[best], s = bone.slice(0, 1);
+    v.fromBufferAttribute(pos, i);
+    let r = REGION.head;
+    if (/^c_(head|jaw|teeth|tongue|neck)|_eye/.test(bone)) r = REGION.head;
+    else if (/^(root|c_spine|[lr]_clavicle)/.test(bone)) r = v.y > WAIST ? REGION.shirt : REGION.shorts;
+    else if (/_uparm/.test(bone)) r = along(s, "uparm", "lowarm") < 0.5 ? REGION.sleeve : REGION.upperArm;
+    else if (/_(lowarm|wrist_twist)/.test(bone)) r = REGION.forearm;
+    else if (/_(wrist|thumb|index|middle|ring|pinky)/.test(bone)) r = REGION.hand;
+    else if (/_upleg/.test(bone)) r = along(s, "upleg", "lowleg") < 0.42 ? REGION.shorts : REGION.thigh;
+    else if (/_lowleg/.test(bone)) r = v.y > SOCK ? REGION.knee : REGION.sock;
+    else if (/_(foot|talocrural|subtalar|transversetarsal|ball)/.test(bone))
+      r = v.y > BOOT ? REGION.sock : REGION.boot;
+    region[i] = r;
+  }
+  g.setAttribute("aRegion", new THREE.BufferAttribute(region, 1));
+}
+const BACK = { x: 15, y0: R("c_spine1").y - 4, y1: R("c_spine3").y + 4 };  // the print's box, cm
+const PATTERN = { solid: 0, halves: 1, stripes: 2, hoops: 3 };
+const colour = (hex) => new THREE.Color(hex ?? "#000000");
+function backPrint(number, name) {      // the number and name as a mask, white on clear
+  const c = document.createElement("canvas"); c.width = 256; c.height = 384;
   const g = c.getContext("2d");
-  g.fillStyle = "rgba(15,20,27,0.75)"; g.beginPath(); g.roundRect(14, 6, 100, 52, 14); g.fill();
-  g.fillStyle = "#fff"; g.font = "bold 40px system-ui, sans-serif";
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 64, 33);
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+  if (name) {
+    const text = name.toUpperCase();
+    let size = 52;
+    do { g.font = `700 ${size}px system-ui, sans-serif`; size -= 2; }
+    while (g.measureText(text).width > 228 && size > 18);
+    g.fillText(text, 128, 62);
+  }
+  g.font = "800 200px system-ui, sans-serif";
+  g.fillText(String(number), 128, 236);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
+  return tex;
+}
+function kitMaterial(who) {
+  const k = who.kit, shirt = k.shirt, cols = shirt.colours;
+  const uniforms = {
+    uSkin: { value: colour(who.skin) }, uShirtA: { value: colour(cols[0]) },
+    uShirtB: { value: colour(cols[1] ?? cols[0]) },
+    uSleeve: { value: colour(shirt.sleeves ?? cols[0]) },
+    uOwnSleeve: { value: shirt.sleeves ? 1 : 0 }, uPattern: { value: PATTERN[shirt.pattern] ?? 0 },
+    uShorts: { value: colour(k.shorts) }, uSocks: { value: colour(k.socks) },
+    uBoots: { value: colour(k.boots) }, uPrint: { value: colour(k.print) },
+    uGloves: { value: colour(k.gloves ?? who.skin) }, uHasGloves: { value: k.gloves ? 1 : 0 },
+    uLongSleeves: { value: who.role === "keeper" ? 1 : 0 },
+    uBack: { value: backPrint(who.jersey, who.role === "official" ? null : who.name) },
+    uBackBox: { value: new THREE.Vector3(BACK.x, BACK.y0, BACK.y1) },
+  };
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0 });
+  m.userData.uniforms = uniforms;
+  m.onBeforeCompile = function (shader) {
+    Object.assign(shader.uniforms, this.userData.uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+        attribute float aRegion; varying vec3 vRest; varying vec3 vRestN; varying float vRegion;`)
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>
+        vRestN = objectNormal;`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>
+        vRest = position; vRegion = aRegion;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vRest; varying vec3 vRestN; varying float vRegion;
+        uniform vec3 uSkin, uShirtA, uShirtB, uSleeve, uShorts, uSocks, uBoots, uPrint, uGloves;
+        uniform int uOwnSleeve, uPattern, uHasGloves, uLongSleeves;
+        uniform sampler2D uBack; uniform vec3 uBackBox;
+        vec3 shirtAt(vec3 p) {
+          if (uPattern == 1) return p.x > 0.0 ? uShirtA : uShirtB;
+          if (uPattern == 2) return mod(floor((p.x + 400.0) / 8.0), 2.0) < 0.5 ? uShirtA : uShirtB;
+          if (uPattern == 3) return mod(floor(p.y / 9.0), 2.0) < 0.5 ? uShirtA : uShirtB;
+          return uShirtA;
+        }`)
+      .replace("vec4 diffuseColor = vec4( diffuse, opacity );", `
+        int r = int(vRegion + 0.5);
+        vec3 kit = uSkin;
+        if (r == 1) kit = shirtAt(vRest);
+        else if (r == 2 || ((r == 3 || r == 4) && uLongSleeves == 1))
+          kit = uOwnSleeve == 1 ? uSleeve : shirtAt(vRest);
+        else if (r == 5 && uHasGloves == 1) kit = uGloves;
+        else if (r == 6) kit = uShorts;
+        else if (r == 9) kit = uSocks;
+        else if (r == 10) kit = uBoots;
+        if (r == 1 && vRestN.z < -0.15) {
+          vec2 uv = vec2((uBackBox.x - vRest.x) / (2.0 * uBackBox.x),
+                         (vRest.y - uBackBox.y) / (uBackBox.z - uBackBox.y));
+          if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0))))
+            kit = mix(kit, uPrint, texture2D(uBack, uv).a);
+        }
+        vec4 diffuseColor = vec4( kit, opacity );`);
+  };
+  m.customProgramCacheKey = () => "tracab-kit";
+  return m;
+}
+
+// ---- the people: one MHR each, scaled to their legs, in their kit ----
+function tagSprite(text) {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 64;
+  const g = c.getContext("2d");
+  g.font = "600 36px system-ui, sans-serif";
+  const w = Math.min(300, g.measureText(text).width + 36);
+  g.fillStyle = "rgba(15,20,27,0.75)"; g.beginPath(); g.roundRect(160 - w / 2, 6, w, 52, 14);
+  g.fill();
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 160, 33);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c),
                                                         depthTest: false }));
-  s.scale.set(0.9, 0.45, 1); s.renderOrder = 10;
+  s.scale.set(1.8, 0.36, 1); s.renderOrder = 10;
   return s;
 }
 const DRIVEN = ["root", "c_spine0", "c_spine1", "c_spine2", "c_spine3", "c_neck", "c_head",
@@ -266,16 +388,18 @@ const people = head.people.map((who, p) => {
   const scale = legs.length ? legs[legs.length >> 1] / restLeg : 1;
   const holder = new THREE.Group();
   const model = SkeletonUtils.clone(fbx);
-  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = materials[who.team];
+  const material = kitMaterial(who);
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.material = material;
     o.castShadow = true; o.frustumCulled = false; } });
   holder.add(model);
   holder.scale.setScalar(scale / 100);
   scene.add(holder);
   const bones = {};
   model.traverse((o) => { if (o.isBone) bones[o.name] = o; });
-  const label = numberSprite(String(who.jersey));
-  scene.add(label);
-  return { who, scale, holder, bones, label };
+  const tags = { numbers: tagSprite(String(who.jersey)),
+                 names: tagSprite(who.name || String(who.jersey)) };
+  for (const tag of Object.values(tags)) scene.add(tag);
+  return { who, scale, holder, bones, tags };
 });
 
 // ---- posing: each segment's rotation from rest to the data, set bone by bone ----
@@ -370,7 +494,19 @@ function placeBall(t) {
 // ---- playback ----
 let t = 0, playing = false, speed = 1, last = performance.now();
 const seek = document.getElementById("seek"), clock = document.getElementById("clock");
-const playBtn = document.getElementById("play"), numbers = document.getElementById("numbers");
+const playBtn = document.getElementById("play"), tagSel = document.getElementById("tags");
+// the match clock: the period holding the frame, from its own start, plus the periods before it
+const PERIOD_START = { 1: 0, 2: 45, 3: 90, 4: 105, 5: 120 };
+const PERIOD_NAME = { 1: "1st half", 2: "2nd half", 3: "ET 1", 4: "ET 2", 5: "Penalties" };
+function matchClock(frame) {
+  for (const [id, [a, b]] of Object.entries(head.periods)) if (frame >= a && frame <= b) {
+    const s = (frame - a) / head.fps + PERIOD_START[id] * 60;
+    return `${PERIOD_NAME[id] ?? `Period ${id}`} · ${Math.floor(s / 60)}:${String(Math.floor(s % 60))
+      .padStart(2, "0")}`;
+  }
+  const s = (frame - head.frame0) / head.fps;
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+}
 seek.max = F - 1;
 function show(time) {
   t = Math.max(0, Math.min(F - 1, time));
@@ -378,39 +514,58 @@ function show(time) {
     const person = people[p];
     const here = readPoints(t, p);
     person.holder.visible = here;
-    person.label.visible = here && numbers.checked;
+    for (const [mode, tag] of Object.entries(person.tags)) tag.visible = here && tagSel.value === mode;
     if (!here) continue;
     pose(person);
     tmp.set(D.nose.x, Math.max(D.nose.y, D.left_ear.y) + 0.45, D.nose.z);
-    person.label.position.copy(tmp);
+    for (const tag of Object.values(person.tags)) tag.position.copy(tmp);
   }
   placeBall(t);
   seek.value = t;
-  const s = t / head.fps;
-  clock.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1)
-    .padStart(4, "0")} · frame ${head.frame0 + Math.round(t)}`;
+  clock.textContent = `${matchClock(head.frame0 + Math.round(t))} · frame ${head.frame0
+    + Math.round(t)}`;
 }
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play";
                           if (playing && t >= F - 1) t = 0; };
 addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); playBtn.click(); } });
 seek.oninput = () => show(+seek.value);
 document.getElementById("speed").onchange = (e) => { speed = +e.target.value; };
-numbers.onchange = () => show(t);
+tagSel.onchange = () => show(t);
 
+// The TV main camera: fixed on the halfway line in the main stand (the touchline at pitch -y),
+// TV.height up and TV.back behind the line, panning with the ball and framing TV.span metres of
+// pitch across, the angle of a match's main broadcast camera
+const TV = { height: 20, back: 32, span: 42, follow: 2.5 };
+const tvAim = new THREE.Vector3();
+function aimTV(dt) {
+  const want = new THREE.Vector3(0, 0, 0);
+  if (ball.visible) want.set(THREE.MathUtils.clamp(ball.position.x, -L / 2 + 14, L / 2 - 14), 0,
+                             ball.position.z * 0.35);
+  else want.copy(tvAim);
+  tvAim.lerp(want, dt === null ? 1 : 1 - Math.exp(-dt * TV.follow));
+  camera.position.set(0, TV.height, W / 2 + TV.back);
+  controls.target.copy(tvAim);
+  const across = Math.atan(TV.span / 2 / camera.position.distanceTo(tvAim));
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(across) / camera.aspect));
+  camera.updateProjectionMatrix();
+}
 const cameras = {
-  broadcast: [[0, 46, 80], [0, 0, 4]], top: [[0, 105, 0.01], [0, 0, 0]],
-  goal: [[-L / 2 - 14, 9, 0], [0, 0, 0]],
+  top: [[0, 105, 0.01], [0, 0, 0]], goal: [[-L / 2 - 14, 9, 0], [0, 0, 0]],
 };
 const cameraSel = document.getElementById("camera");
 function setCamera(name) {
+  if (name === "broadcast") { aimTV(null); controls.update(); return; }
+  camera.fov = 35; camera.updateProjectionMatrix();
   if (!cameras[name]) return;
   camera.position.set(...cameras[name][0]);
   controls.target.set(...cameras[name][1]);
   controls.update();
 }
 cameraSel.onchange = () => setCamera(cameraSel.value);
-controls.addEventListener("start", () => { cameraSel.value = "free"; });
-setCamera("broadcast");
+controls.addEventListener("start", () => {
+  if (cameraSel.value === "broadcast") { camera.fov = 35; camera.updateProjectionMatrix(); }
+  cameraSel.value = "free";
+});
 
 addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -423,15 +578,29 @@ renderer.setAnimationLoop((now) => {
     if (next >= F - 1) { next = F - 1; playing = false; playBtn.textContent = "Play"; }
     show(next);
   }
+  if (cameraSel.value === "broadcast") aimTV(Math.min(dt, 0.1));
   controls.update();
   renderer.render(scene, camera);
 });
 show(0);
+setCamera("broadcast");
 status.remove();
 
 // For checks: how far the posed joints sit from the data's, in metres, at the current time
 window.tracab3d = {
   frames: F, people: P, show,
+  // a free camera `back` metres behind person p, looking at them
+  focus(p, back = 3.5, side = 0) {
+    if (!readPoints(t, p)) return false;
+    const facing = new THREE.Vector3().subVectors(D.left_hip, D.right_hip).cross(
+      new THREE.Vector3(0, 1, 0)).normalize();
+    cameraSel.value = "free"; camera.fov = 35; camera.updateProjectionMatrix();
+    controls.target.copy(D.pelvis).setY(1.1);
+    camera.position.copy(controls.target).addScaledVector(facing, -back)
+      .add(new THREE.Vector3(0, 0.4, 0)).addScaledVector(new THREE.Vector3(-facing.z, 0, facing.x), side);
+    controls.update();
+    return true;
+  },
   jointError() {
     const pairs = [["l_uparm", "left_shoulder"], ["r_uparm", "right_shoulder"],
       ["l_lowarm", "left_elbow"], ["r_lowarm", "right_elbow"], ["l_wrist", "left_wrist"],

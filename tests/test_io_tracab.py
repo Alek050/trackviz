@@ -1,5 +1,7 @@
 """io/tracab.py against files written here in the TF15 skeleton schema: the parts placed by id,
 the people by (team, jersey), the window, the dropped targets and the units guard."""
+import json
+
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -97,3 +99,66 @@ def test_a_person_twice_in_one_frame_raises(tmp_path):
                                                 None)])
     with pytest.raises(ValueError, match="twice"):
         tracab.read_skeletons(path)
+
+
+_XML = """\ufeff<?xml version="1.0" encoding="utf-8"?>
+<TracabMetaData sVersion="1.0">
+  <match iId="1234" dtDate="2026-12-20 14:30:00" iFrameRateFps="25" fPitchXSizeMeters="105.00"
+         fPitchYSizeMeters="68.00" fTrackingAreaXSizeMeters="111.00"
+         fTrackingAreaYSizeMeters="88.00">
+    <period iId="1" iStartFrame="1307444" iEndFrame="1377444"/>
+    <period iId="2" iStartFrame="1400000" iEndFrame="1475000"/>
+    <period iId="3" iStartFrame="0" iEndFrame="0"/>
+  </match>
+  <HomeTeam><TeamId>1</TeamId><LongName>Feyenoord</LongName><Players>
+    <Player><PlayerId>11</PlayerId><FirstName>Anna</FirstName><LastName>de Vries</LastName>
+      <JerseyNo>4</JerseyNo><StartFrameCount>1307444</StartFrameCount>
+      <EndFrameCount>1475000</EndFrameCount></Player>
+    <Player><PlayerId>12</PlayerId><FirstName></FirstName><LastName>Mono</LastName>
+      <JerseyNo>9</JerseyNo><StartFrameCount>0</StartFrameCount>
+      <EndFrameCount>0</EndFrameCount></Player>
+  </Players></HomeTeam>
+  <AwayTeam><TeamId>2</TeamId><LongName>FC Twente</LongName><Players>
+    <Player><PlayerId>21</PlayerId><FirstName>Bo</FirstName><LastName>Jansen</LastName>
+      <JerseyNo>7</JerseyNo></Player>
+  </Players></AwayTeam>
+</TracabMetaData>
+"""
+
+
+def test_the_xml_metadata_gives_periods_teams_and_names(tmp_path):
+    path = tmp_path / "match_metadata.xml"
+    path.write_text(_XML, encoding="utf-8")
+    info = tracab.read_match_info(path)
+    assert info.game_id == 1234 and info.fps == 25 and info.pitch == (105.0, 68.0)
+    assert info.periods == {1: (1307444, 1377444), 2: (1400000, 1475000)}
+    assert info.teams == {1: "Feyenoord", 0: "FC Twente"} and info.team_ids == {1: 1, 0: 2}
+    assert info.name(1, 4) == "de Vries" and info.name(1, 9) == "Mono"
+    assert info.name(0, 7) == "Jansen" and info.name(0, 4) is None
+
+
+def test_the_json_metadata_reads_the_same(tmp_path):
+    path = tmp_path / "meta.json"
+    path.write_text(json.dumps({
+        "GameID": 5, "FrameRate": 25, "PitchLongSide": 10500, "PitchShortSide": 6800,
+        "Kickoff": "2026-12-20 14:30:00", "Phase1StartFrame": 100, "Phase1EndFrame": 200,
+        "Phase2StartFrame": 0, "Phase2EndFrame": 0,
+        "HomeTeam": {"TeamID": 1, "LongName": "Home FC", "Players": [
+            {"PlayerID": 3, "FirstName": "A", "LastName": "B", "JerseyNo": 10}]},
+        "AwayTeam": {"TeamID": 2, "LongName": "Away FC", "Players": []}}), encoding="utf-8")
+    info = tracab.read_match_info(path)
+    assert info.fps == 25 and info.periods == {1: (100, 200)} and info.pitch == (105.0, 68.0)
+    assert info.teams == {1: "Home FC", 0: "Away FC"} and info.name(1, 10) == "B"
+
+
+def test_the_metadata_file_is_found_next_to_the_skeletons(tmp_path):
+    (tmp_path / "2026-12-20 Feyenoord vs FC Twente skeletal.parquet").write_bytes(b"")
+    (tmp_path / "notes.json").write_text('{"x": 1}', encoding="utf-8")
+    (tmp_path / "other.xml").write_text("<root/>", encoding="utf-8")
+    assert tracab.find_match_info(tmp_path / "2026-12-20 Feyenoord vs FC Twente skeletal"
+                                  ".parquet") is None
+    (tmp_path / "2026-12-20 Feyenoord vs FC Twente metadata.xml").write_text(_XML,
+                                                                            encoding="utf-8")
+    (tmp_path / "zzz.xml").write_text(_XML, encoding="utf-8")
+    found = tracab.find_match_info(tmp_path / "2026-12-20 Feyenoord vs FC Twente skeletal.parquet")
+    assert found.name == "2026-12-20 Feyenoord vs FC Twente metadata.xml"
